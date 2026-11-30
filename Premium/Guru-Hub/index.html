@@ -145,6 +145,15 @@
   .gh-item .gh-item-info { flex:1; min-width:0; }
   .gh-item .gh-item-label { font-weight:700; font-size:13.5px; color:var(--heading); }
   .gh-item .gh-item-url { font-size:11.5px; color:var(--gray-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gh-item.db-off { border-color:#f0b4b4; background:#fff6f6; }
+  .gh-sw-wrap { display:flex; align-items:center; gap:8px; margin-top:5px; font-size:11.5px; font-weight:700; }
+  .gh-sw { position:relative; display:inline-block; width:38px; height:21px; flex-shrink:0; }
+  .gh-sw input { opacity:0; width:0; height:0; position:absolute; }
+  .gh-sw-t { position:absolute; inset:0; background:#c4c9d1; border-radius:21px; cursor:pointer; transition:background .15s; }
+  .gh-sw-t::before { content:''; position:absolute; width:15px; height:15px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform .15s; }
+  .gh-sw input:checked + .gh-sw-t { background:#1f9d55; }
+  .gh-sw input:checked + .gh-sw-t::before { transform:translateX(17px); }
+  .gh-sw input:disabled + .gh-sw-t { opacity:.55; cursor:not-allowed; }
   .gh-empty { text-align:center; color:var(--gray-soft); font-size:13px; padding:20px 10px; }
   .gh-out-wrap { margin-top:16px; }
   .gh-out { display:flex; gap:8px; }
@@ -361,6 +370,17 @@
     color-scheme: dark;
   }
 
+  /* Hasil gambar (PNG) selalu TEMA TERANG walau aplikasi sedang mode gelap:
+     menimpa token warna dengan nilai terang pada elemen yang ditangkap. */
+  .gh-terang {
+    --white:#FFFFFF; --gray-bg:#F3F6FA;
+    --gray-dark:#1E2B3A; --gray-mid:#4A5568; --gray-soft:#8896A5;
+    --gray-line:#DDE3EC; --blue-light:#D1FAE5; --blue-pale:#ECFDF5;
+    --red:#C0392B; --red-light:#FDECEA; --heading:#064E3B;
+    --sh-sm:0 1px 4px rgba(0,0,0,.06); --sh-md:0 4px 16px rgba(0,0,0,.08);
+    color-scheme: light; background:#FFFFFF; color:#1E2B3A;
+  }
+
   .gh-emblem { display:inline-flex; flex-shrink:0; }
   .gh-emblem-img { display:block; width:100%; height:100%; object-fit:contain; }
   .gh-emblem-lg { width:64px; height:64px; margin:0 auto 12px; }
@@ -516,7 +536,7 @@
       </div>
       <h1>Guru <span>Hub</span></h1>
       <p>CBT Kabut Digital · Alat bantu guru</p>
-      <span class="gh-sb-chip" style="margin-top:10px;">✦ Aplikasi Premium Berlangganan</span>
+      <span class="gh-sb-chip" style="margin-top:10px;">✦ Mulai gratis dengan Media Interaktif</span>
     </div>
     <div class="gh-login-body">
       <!-- FITUR (2026-09): login SUNGGUHAN -- guru sign-in pakai akun Google,
@@ -538,7 +558,7 @@
       <div id="gh-google-signin-btn" class="g_id_signin" style="display:flex;justify-content:center;min-height:44px;" data-type="standard" data-size="large" data-theme="outline" data-width="300"></div>
       <div class="gh-status-msg" id="gh-login-status" style="margin-top:14px;"></div>
       <button class="gh-btn gh-btn-ghost" id="gh-btn-login-coba-lagi" style="width:100%;margin-top:6px;display:none;" onclick="ghUiCobaAkunLain()">Coba akun Google lain</button>
-      <p class="gh-hint" style="text-align:center;margin-top:14px;">Belum berlangganan? <a href="https://cbtkabutdigital.com/Premium/landing.html" target="_blank" rel="noopener" style="color:var(--blue-main);font-weight:700;text-decoration:none;">Lihat fitur &amp; harga Guru Hub →</a></p>
+      <p class="gh-hint" style="text-align:center;margin-top:14px;">Baru di sini? Cukup masuk dengan Google, lalu langsung coba Media Interaktif untuk 1 kelas. <a href="https://cbtkabutdigital.com/Premium/landing.html" target="_blank" rel="noopener" style="color:var(--blue-main);font-weight:700;text-decoration:none;">Kenali Guru Hub →</a></p>
     </div>
   </div>
 </div>
@@ -588,7 +608,7 @@
       <button class="gh-theme-toggle" onclick="ghBukaPengaturan()" id="gh-btn-pengaturan">
         <span class="gh-gear">⚙️</span> <span>Pengaturan</span>
       </button>
-      <button class="gh-theme-toggle" onclick="ghUiGotoPage('langganan')" id="gh-nav-langganan">
+      <button class="gh-theme-toggle" onclick="ghUiGotoPage('langganan')" id="gh-nav-langganan" data-lanjut="1">
         <span>💳</span> <span>Langganan</span>
       </button>
       <button class="gh-btn-out" onclick="ghUiLogout()">Keluar</button>
@@ -689,6 +709,15 @@
       <button class="gh-btn gh-btn-primary gh-btn-block gh-span" onclick="ghTambahEntri()">+ Tambah Ujian</button>
     </div>
 
+    <details style="margin:8px 0;font-size:13px"><summary style="cursor:pointer">🖨️ Kop resmi untuk cetak soal (opsional)</summary>
+      <div style="padding:8px 0">
+        <input type="text" id="gh-kop-induk" placeholder="Instansi induk (opsional)" oninput="ghKopSimpan()" style="width:100%;margin-bottom:4px">
+        <input type="text" id="gh-kop-sekolah" placeholder="Nama satuan pendidikan" oninput="ghKopSimpan()" style="width:100%;margin-bottom:4px">
+        <input type="text" id="gh-kop-alamat" placeholder="Alamat dan kontak" oninput="ghKopSimpan()" style="width:100%;margin-bottom:4px">
+        <label style="display:block;margin-bottom:4px">Logo (PNG/JPG, opsional): <input type="file" id="gh-kop-logo" accept="image/png,image/jpeg" onchange="ghKopLogo(this)"></label>
+        <label><input type="checkbox" id="gh-kop-pakai" onchange="ghKopSimpan()"> Cetak dengan kop resmi</label>
+        <div style="color:#64748b;margin-top:4px">Tersimpan di browser ini saja. Kop memakai nama satuan pendidikan; bila kosong, cetakan tanpa kop.</div>
+      </div></details>
     <div class="gh-list" id="gh-list"></div>
 
     <hr class="gh-section-sep">
@@ -836,10 +865,12 @@
       <div class="gh-status-msg" id="gh-bs-setup-status"></div>
 
       <div id="gh-bs-fitur" style="display:none;margin-top:16px;border-top:1px solid var(--gray-line);padding-top:16px;">
+        <input type="text" id="gh-bs-cari-q" placeholder="Ketik sebagian nama spreadsheet (kosongkan untuk 100 terbaru)" style="width:100%;margin-bottom:8px;" onkeydown="if(event.key==='Enter')ghCariSpreadsheet()">
         <button class="gh-btn gh-btn-outline" onclick="ghCariSpreadsheet()" style="width:100%;">🔍 Cari &amp; Impor Soal dari Spreadsheet Lain</button>
         <div id="gh-bs-cari-hasil"></div>
 
         <button class="gh-btn gh-btn-outline" onclick="ghLihatBankSoal()" style="width:100%;margin-top:10px;">📚 Lihat Bank Soal &amp; Generate Ujian</button>
+        <button class="gh-btn gh-btn-outline" onclick="ghPerbaikiBankBergeser()" style="width:100%;margin-top:6px;font-size:12px;">🛠 Perbaiki baris yang terlanjur masuk kolom Y</button>
         <div id="gh-bs-bank-area"></div>
 
         <div class="gh-status-msg" id="gh-bs-status"></div>
@@ -859,6 +890,7 @@
       <button class="ghp-tile" onclick="ghpBukaApp('guruai')"><span class="ghp-ico ghp-ico-guruai"></span><b>GuruAI Builder</b><span class="ghp-sub">Susun perangkat ajar dan konten dengan bantuan AI.</span></button>
       <button class="ghp-tile" onclick="ghpBukaApp('media')"><span class="ghp-ico ghp-ico-media"></span><b>Media Interaktif</b><span class="ghp-sub">Ubah ATP jadi media belajar interaktif: kuis teracak, studi kasus, mode tamu, ekspor soal CBT. Premium: 16 tema ceria 5 warna + ornamen, tautan kustom terbaca Google, tautkan siswa dari Sheet luar, materi bersama antar guru, nilai refleksi otomatis, izin ulang massal. Gratis 1 kelas; 3, 6, atau tanpa batas sesuai paket.</span></button>
     </div>
+    <p class="gh-hint" id="gh-premium-paketlink" style="display:none;text-align:center;margin-top:18px;">Butuh fitur lengkap? <a href="#" onclick="ghUiGotoPage('langganan');return false;" style="color:var(--blue-main);font-weight:600;">Lihat paket premium</a></p>
   </div>
   </div><!-- /gh-page-premium -->
 
@@ -943,6 +975,15 @@
 <!-- FITUR (2026-09): modal Klasifikasi Topik/Bloom/Kesulitan -- menghubungkan
      ke aplikasi topik-bloom-classifier.html lewat <iframe> + postMessage
      (bisa beda domain). Lihat ghBukaKlasifikasi() dkk di script bawah. -->
+<div class="gh-modal-bg" id="gh-modal-paket" style="z-index:520;">
+  <div class="gh-card" style="max-width:420px;width:calc(100% - 32px);max-height:92vh;overflow:auto;">
+    <h3 style="margin:0 0 6px;" id="gh-paket-judul">Fitur Premium</h3>
+    <p class="gh-sub" style="margin-bottom:14px;" id="gh-paket-isi"></p>
+    <button class="gh-btn gh-btn-primary" style="width:100%;margin-bottom:8px;" onclick="ghPaketPilih(true)">Lihat paket premium</button>
+    <button class="gh-btn gh-btn-ghost" style="width:100%;" onclick="ghPaketPilih(false)">Nanti saja</button>
+  </div>
+</div>
+
 <div class="gh-modal-bg" id="gh-modal-simpan" style="z-index:500;">
   <div class="gh-card" style="max-width:440px;width:calc(100% - 32px);max-height:92vh;overflow:auto;">
     <h3 style="margin:0 0 6px;" id="ghp-tanya-judul">Hubungkan Google Drive</h3>
@@ -1115,6 +1156,84 @@ function ghEsc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// FITUR (2026-11): salin URL GAS / link ujian dari daftar Link Ujian (clipboard, cadangan execCommand).
+// FITUR (2026-11): hubungkan ujian CBT ke Database Siswa (Media Interaktif) -> siswa masuk dengan kelas + nama + PIN.
+// ===== Saklar Database Siswa per ujian: hijau = terhubung, merah = belum terhubung =====
+let ghDbSt = {}, ghDbMulai = false;
+function ghDbKunci(x) { return String(x.url || '') + '|' + String(x.tokenAdmin || ''); }
+function ghDbStatus(x) {
+  if (!x.tokenAdmin) return { on: null, ket: 'notoken' };
+  let st = ghDbSt[ghDbKunci(x)];
+  if (st) return st;
+  return { on: null, ket: 'cek' };
+}
+function ghDbSaklarHtml(x, i) {
+  let st = ghDbStatus(x), on = st.on, dis = false, txt, warna;
+  if (st.ket === 'notoken') { dis = true; txt = 'Database siswa: atur Token Admin dulu'; warna = 'var(--gray-soft)'; }
+  else if (st.ket === 'cek') { dis = true; txt = 'Database siswa: memeriksa...'; warna = 'var(--gray-soft)'; }
+  else if (on === true) { txt = 'Database siswa: TERHUBUNG' + (st.mapel ? ' (' + ghEsc(st.mapel) + ')' : ''); warna = '#1f9d55'; }
+  else if (on === false) { txt = 'Database siswa: BELUM TERHUBUNG'; warna = '#d33'; }
+  else { txt = 'Database siswa: status tidak diketahui' + (st.ket === 'err' ? ' (server tidak terjangkau)' : ' (perbarui Library CBT)'); warna = 'var(--gray-mid)'; }
+  return '<div class="gh-sw-wrap" style="color:' + warna + ';"><label class="gh-sw" title="Geser untuk menghubungkan / melepas Database Siswa"><input type="checkbox" ' + (on === true ? 'checked ' : '') + (dis ? 'disabled ' : '') + 'onchange="ghSaklarDatabase(' + i + ', this.checked)"><span class="gh-sw-t"></span></label><span>' + txt + '</span></div>';
+}
+function ghDbRingkasHtml() {
+  let ada = ghEntri.filter(x => x.tokenAdmin), n = 0, blm = 0;
+  ada.forEach(x => { let st = ghDbStatus(x); if (st.on === true) n++; else if (st.on === false) blm++; });
+  if (!ada.length) return '';
+  return '<span style="color:' + (blm ? '#d33' : '#1f9d55') + ';">Database: ' + n + ' dari ' + ghEntri.length + ' terhubung' + (blm ? ' &middot; ' + blm + ' belum' : '') + '</span>';
+}
+async function ghDbCekSatu(x) {
+  try {
+    let resp = await fetch(x.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'statusDatabaseSiswa', token_admin: x.tokenAdmin }) });
+    let h = await resp.json();
+    if (h && h.status === 'ok' && typeof h.terhubung === 'boolean') ghDbSt[ghDbKunci(x)] = { on: h.terhubung, mapel: h.mapel || '' };
+    else if (h && h.status === 'error') ghDbSt[ghDbKunci(x)] = { on: null, ket: 'err' };
+    else ghDbSt[ghDbKunci(x)] = { on: (typeof x.dbOn === 'boolean') ? x.dbOn : null, mapel: x.dbMapel || '', ket: 'lama' };
+  } catch (e) { ghDbSt[ghDbKunci(x)] = { on: null, ket: 'err' }; }
+}
+async function ghDbCekSemua(paksa) {
+  ghDbMulai = true;
+  if (paksa) ghDbSt = {};
+  let daftar = ghEntri.filter(x => x.url && x.tokenAdmin && !ghDbSt[ghDbKunci(x)]);
+  if (paksa) ghRenderList();
+  let idx = 0;
+  async function kerja() { while (idx < daftar.length) { let x = daftar[idx++]; await ghDbCekSatu(x); ghRenderList(); } }
+  await Promise.all([kerja(), kerja(), kerja()]);
+}
+async function ghSaklarDatabase(i, hidup) {
+  let x = ghEntri[i];
+  if (!x || !x.url) { ghToast('Ujian tidak ditemukan.'); ghRenderList(); return; }
+  if (!x.tokenAdmin) { ghToast('Atur Token Admin ujian ini dulu (tombol 🔑).'); ghRenderList(); return; }
+  let t = '', mp = '';
+  if (hidup) {
+    t = prompt('Tempel tautan Google Sheet "Database Siswa" (dari kartu Database Siswa di Media Interaktif):', '');
+    if (t === null || !t.trim()) { ghRenderList(); return; }
+    t = t.trim();
+    mp = prompt('Mata pelajaran ujian ini (mis. IPA), agar nilai CBT masuk ke mapel yang tepat di database. Boleh dikosongkan:', (ghDbStatus(x).mapel || ''));
+    if (mp === null) { ghRenderList(); return; }
+    mp = mp.trim();
+  } else if (!confirm('Lepas Database Siswa dari ujian ini? Siswa kembali mengetik nama manual.')) { ghRenderList(); return; }
+  ghToast(hidup ? 'Menghubungkan database...' : 'Melepas database...');
+  try {
+    let resp = await fetch(x.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(hidup ? { action: 'setDatabaseSiswa', token_admin: x.tokenAdmin, url: t, url_gas: x.url, mapel: mp } : { action: 'lepasDatabaseSiswa', token_admin: x.tokenAdmin }) });
+    let h = await resp.json();
+    if (h.status === 'ok') {
+      x.dbOn = !!hidup; x.dbMapel = hidup ? mp : ''; ghSimpanEntriLokalSaja();
+      ghDbSt[ghDbKunci(x)] = { on: !!hidup, mapel: x.dbMapel };
+      ghToast(hidup ? 'Terhubung: ' + (h.jumlah || 0) + ' siswa. Siswa kini masuk dengan kelas, nama, dan PIN.' : 'Database dilepas.');
+    } else alert(h.msg || 'Gagal mengubah koneksi database.');
+  } catch (e) { alert('Gagal terhubung ke server ujian: ' + e.message); }
+  ghRenderList();
+  ghDbCekSatu(x).then(ghRenderList);
+}
+function ghSalinUrlEntri(i) {
+  let u = (ghEntri[i] || {}).url || '';
+  if (!u) { ghToast('Link kosong.'); return; }
+  let ok = () => ghToast('Link disalin.');
+  let cad = () => { try { let t = document.createElement('textarea'); t.value = u; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); let b = document.execCommand('copy'); t.remove(); b ? ok() : ghToast('Gagal menyalin. Salin manual dari daftar.'); } catch (e) { ghToast('Gagal menyalin. Salin manual dari daftar.'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, cad); else cad();
+}
 function ghToast(msg) {
   let t = document.getElementById('gh-toast');
   t.textContent = msg;
@@ -1181,6 +1300,183 @@ async function ghBukaSpreadsheetEntri(idx) {
   }
 }
 
+// ===== FITUR (2026-11): cetak soal CBT hitam putih, hemat kertas, tanpa kunci/pembahasan =====
+// Format sama dengan cetak kuis Media Interaktif (fungsi cp* disalin dari ct* di Studio). Soal dibaca dari tab "Soal" lewat izin Google guru.
+function cpCss(k){return '@page{size:A4;margin:5mm}*{box-sizing:border-box;color:#000!important;background:#fff!important;box-shadow:none!important;text-shadow:none!important}html,body{margin:0;padding:0}body{font:10pt/1.28 Arial,Helvetica,sans-serif}h1{font-size:13pt;margin:0 0 1mm}h2{font-size:11pt;margin:0 0 1mm}h3{font-size:10pt;margin:0 0 .8mm;border-bottom:.3pt solid #000;padding-bottom:.3mm}p{margin:0 0 1mm}ul,ol{margin:0 0 1mm;padding-left:4.5mm}li{margin:0}.kd{border-style:dashed!important}.k{border:.4pt solid #000;border-radius:1.2mm;padding:1.4mm 2mm;margin:0 0 1.2mm;break-inside:auto;page-break-inside:auto}table{border-collapse:collapse;width:100%;margin:0 0 1mm}th,td{border:.3pt solid #000;padding:.4mm 1.2mm;text-align:left;vertical-align:top;font-size:9pt}.tl{margin:0 0 .8mm}.m{font-size:9pt}.pl{display:flex;gap:4mm;margin:0 0 1.2mm;font-size:10pt}.pl span{flex:1;border-bottom:.4pt solid #000;white-space:nowrap}.g{border-bottom:.3pt solid #000;height:5.2mm}.q{break-inside:auto;page-break-inside:auto;margin:0 0 3.4mm}.q p{margin:0 0 .4mm}.o{margin:0 0 .4mm 3mm}.bx{display:inline-block;width:3.2mm;height:3.2mm;border:.4pt solid #000;vertical-align:-.5mm;margin-right:1mm}.mt{width:100%}.mt td{border:0;padding:.5mm 1mm;font-size:9.5pt}.mt td{vertical-align:middle}.mt .gp{width:9mm}.mt .cc{width:5.5mm;text-align:center;padding:0}.cs{display:inline-block;width:3.6mm;height:3.6mm;border:.4pt solid #000;border-radius:50%;vertical-align:middle}.kc .mt td.cc,.kc .mt td.gp{border-bottom:0}.hv{text-align:center;line-height:6.2mm;font-weight:bold;font-size:10pt}.hw{margin:1mm 0}.hb{display:inline-block;vertical-align:bottom;width:5.5mm;height:6.5mm;border:.4pt solid #000;margin-right:.8mm}.sp{display:inline-block;width:4mm}.hy{display:inline-block;width:3mm;text-align:center}.bk{display:inline-block;white-space:nowrap;margin:0 4mm 1.2mm 0}.ci{display:inline-block;width:5mm;height:5mm;border:.4pt solid #000;border-radius:50%;vertical-align:-1.4mm;margin-right:1.2mm}.cz{border-bottom:.4pt solid #000;padding:0 4mm;font-weight:bold}'+(k=='kuis'?'.m{font-style:italic}.im{display:block;max-width:100%;max-height:75mm;margin:1mm 0;filter:grayscale(1)}.oi{max-width:100%;max-height:30mm;vertical-align:middle;filter:grayscale(1)}.lt{margin:1mm 0 0 3mm}.lt span{display:inline-block;width:6.5mm;height:6.5mm;line-height:6mm;text-align:center;border:.4pt solid #000;border-radius:50%;margin-right:2.5mm;font-weight:bold;font-size:9pt}.kc{column-count:2;column-gap:5mm;column-rule:.3pt solid #000}.kc .q>.o{border-bottom:.4pt dashed #000;padding:.5mm 0 .6mm;margin-left:0;margin-right:0;break-inside:avoid}.kc .q>.o:last-child{border-bottom:0}.kc .mt td{border-bottom:.4pt dashed #000}.kc .mt tr:last-child td{border-bottom:0}.kc .mt .gp{border-bottom:0}.kc .o .g{margin-top:.6mm}':'')}
+function cpAcak(a,sd){var r=a.slice(),s=(sd+7)*9301+49297,i,j,t;for(i=r.length-1;i>0;i--){s=(s*9301+49297)%233280;j=Math.floor(s/233280*(i+1));t=r[i];r[i]=r[j];r[j]=t}
+ if(r.length>1&&r.every(function(x,k){return x===a[k]}))r.push(r.shift());return r}
+function cpOpsi(a,sd){var AK=/^\s*(semua (jawaban )?(di atas )?(adalah )?benar|tidak ada (jawaban )?(yang )?(di atas )?benar)/i,b=a.filter(function(x){return!AK.test(x)}),e=a.filter(function(x){return AK.test(x)});return cpAcak(b,sd).concat(e)}
+function cpBocor(kt,sd){var fr='AEINRTKUDMSLGBHPOYCJWFVZXQ',pos=[],i;for(i=0;i<kt.length;i++)if(/[A-Z0-9]/.test(kt.charAt(i)))pos.push(i);var n=pos.length;if(n<2)return{};var k=n>=8?2:1;
+ var ur=pos.slice().sort(function(a,b){var x=fr.indexOf(kt.charAt(a)),y=fr.indexOf(kt.charAt(b));x=x<0?99:x;y=y<0?99:y;return y-x||a-b});
+ var pool=cpAcak(ur.slice(0,Math.max(k,Math.ceil(n/2))),sd),pil=[],pk={};
+ pool.forEach(function(p){if(pil.length<k&&!pk[kt.charAt(p)]){pil.push(p);pk[kt.charAt(p)]=1}});pool.forEach(function(p){if(pil.length<k&&pil.indexOf(p)<0)pil.push(p)});
+ var o={};pil.forEach(function(p){o[p]=1});return o}
+function cpDaftar(a,hr){return a.map(function(x,j){return'<div class="o">'+(hr?'<b>'+String.fromCharCode(65+j)+'.</b> ':'')+cpE(x)+'</div>'}).join('')}
+function cpKotak(t){return'<div class="o"><span class="bx"></span> '+cpE(t)+'</div>'}
+function cpSoal(s,i){var n=i+1,t=s.tipe,h='<div class="q"><p><b>'+n+'.</b> ',L='';
+ if(t=='pg')return h+cpE(s.soal)+'</p><p class="m">Lingkari huruf satu jawaban yang paling tepat.</p>'+cpDaftar(cpOpsi([s.benar].concat(s.pengecoh||[]),n),1)+'</div>';
+ if(t=='tf')return h+cpE(s.klaim)+'</p><p class="m">Lingkari: <b>BENAR</b> / <b>SALAH</b>. Lalu centang satu alasan yang tepat.</p>'+cpOpsi([s.alasan].concat(s.pengecoh||[]),n).map(cpKotak).join('')+'</div>';
+ if(t=='matching'){var P=s.pasangan||[],R=cpAcak(P.map(function(x){return x[1]}).filter(function(x){return x}).concat(s.pengecoh||[]),n),r='<table class="mt">',m=Math.max(P.length,R.length);
+  for(var k=0;k<m;k++)r+='<tr><td>'+(P[k]?cpE(P[k][0]):'')+'</td><td class="cc">'+(P[k]?'<span class="cs"></span>':'')+'</td><td class="gp"></td><td class="cc">'+(R[k]?'<span class="cs"></span>':'')+'</td><td>'+(R[k]?cpE(R[k]):'')+'</td></tr>';
+  return h+cpE(s.perintah||'Sambungkan pasangan yang sesuai.')+'</p><p class="m">Sambungkan dengan garis. Ada kartu kanan yang tidak punya pasangan.</p>'+r+'</table></div>'}
+ if(t=='word'){var kt=String(s.kata||'').toUpperCase(),b='',bc=cpBocor(kt,n);for(var q=0;q<kt.length;q++){var c=kt.charAt(q);b+=c==' '?'<span class="sp"></span>':c=='-'?'<span class="hy">-</span>':bc[q]?'<span class="hb hv">'+cpE(c)+'</span>':'<span class="hb"></span>'}
+  return h+'Tebak kata: '+cpE(s.petunjuk)+'</p><p class="m">Tulis hurufnya pada kotak kosong (sebagian huruf sudah diberikan).</p><div class="hw">'+b+'</div></div>'}
+ if(t=='order')return h+cpE(s.perintah||'Urutkan dengan benar.')+'</p><p class="m">Tulis nomor urutan (1, 2, 3, ...) pada kotak.</p>'+cpAcak(s.butir||[],n).map(function(x){return'<div class="o"><span class="bx"></span> '+cpE(x)+'</div>'}).join('')+'</div>';
+ if(t=='error')return h+cpE(s.perintah||'Temukan kalimat yang salah.')+'</p><p class="m">Centang kalimat yang salah.</p>'+(s.kalimat||[]).map(function(x){return'<div class="o"><span class="bx"></span> '+cpE(x.teks)+'</div>'}).join('')+'</div>';
+ if(t=='classify'){var K=s.kategori||[];return h+cpE(s.perintah||'Kelompokkan kartu berikut.')+'</p><p class="m">Tulis nomor kategori pada kotak di depan tiap kartu.</p><div class="o">'+K.map(function(x,k){return'<b>'+(k+1)+'.</b> '+cpE(x)}).join(' &nbsp; ')+'</div>'+cpAcak(s.kartu||[],n).map(function(x){return'<div class="o"><span class="bx"></span> '+cpE(x.teks)+'</div>'}).join('')+'</div>'}
+ if(t=='multi')return h+cpE(s.soal)+'</p><p class="m">Centang semua pernyataan yang benar.</p>'+(s.pernyataan||[]).map(function(x){return cpKotak(x.teks)}).join('')+'</div>';
+ if(t=='cloze'){var tx=cpE(s.teks).replace(/\{(\d+)\}/g,function(a,d){return'<span class="cz">('+d+')</span>'});return h+cpE(s.perintah||'Lengkapi celah dengan kata yang tepat.')+'</p><p>'+tx+'</p><p class="m">Bank kata: tulis nomor celah pada lingkaran di depan kata.</p><div class="o">'+cpAcak((s.jawaban||[]).concat(s.pengecoh||[]),n).map(function(x){return'<span class="bk"><span class="ci"></span>'+cpE(x)+'</span>'}).join('')+'</div></div>'}
+ if(t=='branch')return h+cpE(s.skenario)+'</p>'+(s.langkah||[]).map(function(l,k){return'<p class="m"><b>Keputusan '+(k+1)+':</b> '+cpE(l.situasi)+'</p>'+(l.pilihan||[]).map(function(x){return cpKotak(x.teks)}).join('')}).join('')+'</div>';
+ if(t=='number')return h+cpE(s.pertanyaan)+'</p><div class="o">Jawaban: ____________________ '+cpE(s.satuan||'')+'</div></div>';
+ return''}
+function cpE(v) {
+  let s = String(v == null ? '' : v).trim();
+  if (/^https?:\/\//i.test(s) && (/drive\.google\.com/i.test(s) || /\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(s))) return '<img class="oi" src="' + ghEsc(ghGdrivePrev(s)) + '" alt="">';
+  return ghEsc(s).replace(/\n/g, '<br>');
+}
+function cpList(v) { return String(v == null ? '' : v).split(/\s*\|\|\s*/).map(x => x.trim()).filter(x => x); }
+// Satu baris tab Soal (objek berkunci nama header huruf kecil) -> HTML soal bernomor n. TIDAK memuat kunci/pembahasan.
+function cpSoalCbt(r, n) {
+  let t = String(r.tipe || 'pg_gambar').toLowerCase().trim(), q = String(r.pertanyaan || '').trim();
+  let img = String(r.url_gambar || '').trim();
+  let op = ['a','b','c','d','e','f','g','h'].map(l => String(r['opsi_' + l] || '').trim()).filter(x => x);
+  let pas = cpList(r.pasangan), peng = cpList(r.pengecoh), kat = cpList(r.kategori), kunci = cpList(r.kunci);
+  let imgH = img ? '<img class="im" src="' + ghEsc(ghGdrivePrev(img)) + '" alt="">' : '';
+  let h;
+  if (t === 'pg_teks') {
+    h = '<div class="q"><p><b>' + n + '.</b> ' + cpE(q) + '</p>' + imgH + '<p class="m">Lingkari huruf satu jawaban yang paling tepat.</p>' + cpDaftar(op, 1) + '</div>';
+    return h;
+  }
+  if (t === 'pg_gambar') {
+    let lima = op.length > 4 || String(r.opsi_e || '').trim() !== '' || String(r.kunci || '').trim().toUpperCase() === 'E';
+    let L = lima ? ['A','B','C','D','E'] : ['A','B','C','D'];
+    return '<div class="q"><p><b>' + n + '.</b> ' + (q ? cpE(q) : '') + '</p>' + imgH + '<p class="m">Lingkari huruf satu jawaban yang paling tepat.</p><div class="lt">' + L.map(x => '<span>' + x + '</span>').join('') + '</div></div>';
+  }
+  let s = null;
+  switch (t) {
+    case 'isian_kata': s = { tipe: 'word', kata: kunci[0] || '', petunjuk: q }; break;
+    case 'isian_angka': s = { tipe: 'number', pertanyaan: q, satuan: String(r.satuan || '').trim() }; break;
+    case 'pg_kompleks': s = { tipe: 'multi', soal: q, pernyataan: op.map(x => ({ teks: x })) }; break;
+    case 'temukan_kesalahan': s = { tipe: 'error', perintah: q, kalimat: op.map(x => ({ teks: x })) }; break;
+    case 'urutkan': s = { tipe: 'order', perintah: q, butir: op }; break;
+    case 'benar_salah_alasan': s = { tipe: 'tf', klaim: q, alasan: op[0] || '', pengecoh: op.slice(1) }; break;
+    case 'pasangkan': { let P = op.map((x, i) => [x, pas[i] || '']); for (let i = op.length; i < pas.length; i++) P.push(['', pas[i]]); s = { tipe: 'matching', perintah: q, pasangan: P, pengecoh: peng }; break; }
+    case 'klasifikasi': s = { tipe: 'classify', perintah: q, kategori: kat, kartu: op.map(x => ({ teks: x })) }; break;
+    case 'isian_rumpang': s = { tipe: 'cloze', teks: q, jawaban: kunci, pengecoh: peng }; break;
+    case 'kasus_bercabang': {
+      let lg = []; try { lg = JSON.parse(String(r.langkah_bercabang || '[]')); } catch (e) { lg = []; }
+      s = { tipe: 'branch', skenario: q, langkah: (Array.isArray(lg) ? lg : []).map(l => ({ situasi: l && l.situasi, pilihan: ((l && l.pilihan) || []).map(p => ({ teks: p && p.teks })) })) };
+      break;
+    }
+  }
+  if (s) {
+    h = cpSoal(s, n - 1);
+    if (imgH) h = h.replace('</p>', '</p>' + imgH);   // gambar soal tepat di bawah kalimat soal
+    return h;
+  }
+  // esai (dan tipe tak dikenal): pertanyaan, gambar, garis jawaban
+  let g = ''; for (let i = 0; i < 8; i++) g += '<div class="g"></div>';
+  return '<div class="q"><p><b>' + n + '.</b> ' + cpE(q) + '</p>' + imgH + '<p class="m">Jawab pada garis di bawah.</p>' + g + '</div>';
+}
+function cpHtmlSoal(judul, rows) {
+  let h = '<h2>Lembar Soal: ' + ghEsc(judul) + '</h2><div class="pl"><span>Nama:</span><span>Kelas:</span><span>Tanggal:</span></div><p class="m">Kerjakan sendiri dengan pulpen sesuai petunjuk tiap soal.</p><div class="kc">';
+  rows.forEach((r, i) => { h += cpSoalCbt(r, i + 1); });
+  return h + '</div>';
+}
+function cpPastikanToken(paksa) {
+  return new Promise((ok, no) => {
+    if (ghAccessToken && !paksa) { ok(); return; }
+    if (typeof GH_CLIENT_ID === 'undefined' || String(GH_CLIENT_ID).startsWith('GANTI_DENGAN_CLIENT_ID_ASLI')) { no(new Error('Client ID Google belum diatur di kode.')); return; }
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) { no(new Error('Google Identity Services belum termuat; cek internet lalu muat ulang.')); return; }
+    let tc = google.accounts.oauth2.initTokenClient({
+      client_id: GH_CLIENT_ID, scope: GH_SCOPES, hint: (ghProfilAktif || {}).email || undefined,
+      callback: (resp) => { if (resp.error) { no(new Error('Izin Google ditolak: ' + resp.error)); return; } ghAccessToken = resp.access_token; ok(); }
+    });
+    tc.requestAccessToken({ prompt: '' });
+  });
+}
+async function ghCetakEntri(idx) {
+  let e = ghEntri[idx];
+  if (!e) return;
+  try {
+    let url = e.sheetUrl;
+    if (!url) {
+      if (!e.tokenAdmin) { ghToast('Atur dulu Token Admin untuk "' + e.label + '" (klik 🔑); dipakai juga untuk menemukan Spreadsheet soalnya.'); return; }
+      ghToast('Mengambil link Spreadsheet...');
+      let resp = await fetch(e.url + '?action=getSpreadsheetUrl&token_admin=' + encodeURIComponent(e.tokenAdmin));
+      let h = await resp.json();
+      if (h.status !== 'ok' || !h.url) { ghToast('Gagal mengambil link Spreadsheet: ' + (h.msg || 'tidak diketahui')); return; }
+      e.sheetUrl = url = h.url; ghSimpanEntri();
+    }
+    let m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (!m) { ghToast('Link Spreadsheet tidak dikenali.'); return; }
+    await cpPastikanToken(false);
+    ghToast('Membaca soal...');
+    let r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + m[1] + '/values/Soal!A1:AZ2000', { headers: ghHeaderAuth() });
+    if (r.status === 401) { await cpPastikanToken(true); r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + m[1] + '/values/Soal!A1:AZ2000', { headers: ghHeaderAuth() }); }
+    let d = await r.json();
+    if (!r.ok) throw new Error(d.error ? d.error.message : ('HTTP ' + r.status));
+    let v = d.values || [];
+    if (v.length < 2) { ghToast('Tab "Soal" kosong.'); return; }
+    let H = v[0].map(x => String(x || '').trim().toLowerCase());
+    let rows = v.slice(1).map(a => { let o = {}; H.forEach((k, i) => { if (k && o[k] === undefined) o[k] = a[i] == null ? '' : String(a[i]); }); return o; }).filter(o => String(o.no || '').trim() !== '' || String(o.pertanyaan || '').trim() !== '');
+    if (!rows.length) { ghToast('Tidak ada soal terbaca.'); return; }
+    cpCetakHtml(e.label, cpHtmlSoal(e.label, rows));
+  } catch (er) {
+    ghToast('Gagal mencetak: ' + (er && er.message ? er.message : er));
+  }
+}
+
+// ── KOP RESMI CETAK (disimpan di browser) ──
+function ghKopBaca() { try { return JSON.parse(localStorage.getItem('gh_kop') || '{}') || {}; } catch (e) { return {}; } }
+function ghKopSimpan() {
+  let o = ghKopBaca();
+  let g = id => { let e = document.getElementById(id); return e ? e.value : ''; };
+  o.induk = g('gh-kop-induk'); o.sekolah = g('gh-kop-sekolah'); o.alamat = g('gh-kop-alamat');
+  let c = document.getElementById('gh-kop-pakai'); o.pakai = c && c.checked ? 'ya' : 'tidak';
+  try { localStorage.setItem('gh_kop', JSON.stringify(o)); } catch (e) {}
+}
+function ghKopMuat() {
+  let o = ghKopBaca(), s = (id, v) => { let e = document.getElementById(id); if (e) e.value = v || ''; };
+  s('gh-kop-induk', o.induk); s('gh-kop-sekolah', o.sekolah); s('gh-kop-alamat', o.alamat);
+  let c = document.getElementById('gh-kop-pakai'); if (c) c.checked = o.pakai !== 'tidak';
+}
+function ghKopLogo(inp) {
+  let f = inp.files && inp.files[0]; if (!f) return;
+  if (!/^image\/(png|jpeg)$/.test(f.type)) { ghToast('Pilih gambar PNG atau JPG.'); return; }
+  let r = new FileReader();
+  r.onload = () => { let im = new Image(); im.onload = () => {
+    let sc = Math.min(1, 120 / im.height), w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+    let c = document.createElement('canvas'); c.width = w; c.height = h; let x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    let u = c.toDataURL('image/png'); if (u.length > 38000) u = c.toDataURL('image/jpeg', 0.8);
+    if (u.length > 38000) { ghToast('Logo terlalu detail. Pakai gambar yang lebih sederhana.'); return; }
+    let o = ghKopBaca(); o.logo = u; try { localStorage.setItem('gh_kop', JSON.stringify(o)); ghToast('Logo kop tersimpan.'); } catch (e) { ghToast('Logo gagal disimpan.'); }
+  }; im.onerror = () => ghToast('Gambar tidak terbaca.'); im.src = r.result; };
+  r.readAsDataURL(f);
+}
+function ghKopHtml() {
+  let o = ghKopBaca(), s = String(o.sekolah || '').trim();
+  if (o.pakai === 'tidak' || !s) return '';
+  let lg = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(o.logo || '');
+  return '<div class="kop' + (lg ? ' lg' : '') + '">' + (lg ? '<div class="kl"><img src="' + o.logo + '"></div>' : '') + '<div class="kt2">' +
+    (o.induk ? '<div class="k1">' + ghEsc(o.induk) + '</div>' : '') + '<div class="k2">' + ghEsc(s) + '</div>' + (o.alamat ? '<div class="k3">' + ghEsc(o.alamat) + '</div>' : '') + '</div></div>';
+}
+const GH_KOPCSS = '.kop{display:flex;align-items:center;gap:3mm;border-bottom:2.5pt double #000;padding-bottom:2mm;margin-bottom:3mm;break-inside:avoid}.kop .kl img{height:16mm;width:auto;display:block}.kop.lg .kt2{margin-right:16mm}.kop .kt2{flex:1;text-align:center}.kop .k1{font-size:10pt;font-weight:bold;text-transform:uppercase}.kop .k2{font-size:14pt;font-weight:bold;text-transform:uppercase}.kop .k3{font-size:8.5pt}';
+setTimeout(ghKopMuat, 0);
+function cpCetakHtml(judul, body) {
+  let d = '<!doctype html><html><head><meta charset="utf-8"><title>' + ghEsc(judul) + '</title><style>' + cpCss('kuis') + GH_KOPCSS + '</style></head><body>' + ghKopHtml() + body + '</body></html>';
+  let f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';
+  document.body.appendChild(f);
+  let w = f.contentWindow; w.document.open(); w.document.write(d); w.document.close();
+  let imgs = [].slice.call(w.document.images);
+  let tunggu = Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; })));
+  Promise.race([tunggu, new Promise(res => setTimeout(res, 12000))]).then(() => {
+    try { w.focus(); w.print(); } catch (x) { ghToast('Cetak gagal: ' + x.message); }
+    setTimeout(() => { if (f.parentNode) f.parentNode.removeChild(f); }, 60000);
+  });
+}
+
 function ghRenderList() {
   let wrap = document.getElementById('gh-list');
   if (ghEntri.length === 0) {
@@ -1196,22 +1492,28 @@ function ghRenderList() {
       '<button class="gh-btn gh-btn-ghost" style="padding:4px 10px;font-size:12px;color:var(--blue-main);" onclick="ghPilihSemuaEntri()">Pilih Semua</button>' +
       '<button class="gh-btn gh-btn-ghost" style="padding:4px 10px;font-size:12px;color:var(--blue-main);" onclick="ghBalikPilihanEntri()">Balik Pilihan</button>' +
       '<span style="flex:1;"></span>' +
+      '<span style="font-size:12px;font-weight:700;" id="gh-db-ringkas">' + ghDbRingkasHtml() + '</span>' +
+      '<button class="gh-btn gh-btn-ghost" style="padding:4px 8px;font-size:12px;" onclick="ghDbCekSemua(true)" title="Periksa ulang status database siswa tiap ujian">&#8635;</button>' +
       '<span style="font-size:12px;font-weight:700;color:var(--gray-mid);" id="gh-hitung-entri-centang"></span>' +
     '</div>' +
     ghEntri.map((x, i) => `
-    <div class="gh-item">
+    <div class="gh-item${ghDbStatus(x).on === false ? ' db-off' : ''}">
       <input type="checkbox" ${x.centang !== false ? 'checked' : ''} onchange="ghToggleEntriCentang(${i}, this.checked)" style="width:17px;height:17px;accent-color:var(--blue-main);flex-shrink:0;">
       <div class="gh-item-info">
         <div class="gh-item-label">${ghEsc(x.label)}</div>
         <div class="gh-item-url">${ghEsc(x.url)}</div>
         <div style="font-size:11px;margin-top:2px;${x.tokenAdmin ? 'color:var(--blue-main);' : 'color:var(--red);'}">${x.tokenAdmin ? '🔑 Token admin diatur' : '⚠️ Token admin belum diatur (perlu untuk Sesi Ujian Aktif)'}</div>
+        ${ghDbSaklarHtml(x, i)}
       </div>
+      <button class="gh-btn gh-btn-ghost" onclick="ghSalinUrlEntri(${i})" title="Salin link / URL GAS ujian ini">📋</button>
+      <button class="gh-btn gh-btn-ghost" onclick="ghCetakEntri(${i})" title="Cetak soal (hitam putih, tanpa kunci)">🖨️</button>
       <button class="gh-btn gh-btn-ghost" onclick="ghBukaSpreadsheetEntri(${i})" title="Buka Spreadsheet ujian ini">📗</button>
       <button class="gh-btn gh-btn-ghost" onclick="ghEditTokenAdminEntri(${i})" title="Atur/ubah Token Admin">🔑</button>
       <button class="gh-btn gh-btn-ghost" onclick="ghHapusEntri(${i})" title="Hapus">✕</button>
     </div>
   `).join('');
   ghUpdateHitungEntriCentang();
+  if (!ghDbMulai) ghDbCekSemua(false);
 }
 
 function ghToggleEntriCentang(i, checked) {
@@ -1562,6 +1864,7 @@ async function ghMuatStatusLangganan() {
       ghProfilAktif = profilPenuh;
       localStorage.setItem(GH_KEY_SESI_LISENSI, JSON.stringify(profilPenuh));
       document.getElementById('gh-langganan-welcome-box').style.display = 'none';
+      ghTampilkanNavLangganan(true);
       ghToast('🎉 Langganan aktif! Semua fitur Guru Hub sudah terbuka.');
     }
 
@@ -2251,6 +2554,13 @@ async function ghJalankanAnalisis() {
   }
 }
 
+// Angka desimal dibatasi maksimal 2 digit di belakang koma (hasil analisis).
+function ghN2(v) {
+  if (v === undefined || v === null || v === '') return v === undefined || v === null ? '-' : '';
+  let n = Number(v);
+  return (isFinite(n) && String(v).trim() !== '') ? String(Math.round(n * 100) / 100) : ghEsc(v);
+}
+
 function ghRenderAnalisis(d) {
   ghAnalisisDataAktif = d;
   document.getElementById('gh-btn-bagikan-analisis').style.display = 'block';
@@ -2259,9 +2569,9 @@ function ghRenderAnalisis(d) {
 
   html += '<div class="gh-an-grid">';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.jumlah_peserta + '</div><div class="gh-an-lbl">Peserta</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.rata_nilai + '</div><div class="gh-an-lbl">Rata-rata</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tertinggi + '</div><div class="gh-an-lbl">Tertinggi</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.terendah + '</div><div class="gh-an-lbl">Terendah</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.rata_nilai) + '</div><div class="gh-an-lbl">Rata-rata</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.tertinggi) + '</div><div class="gh-an-lbl">Tertinggi</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.terendah) + '</div><div class="gh-an-lbl">Terendah</div></div>';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tuntas + '</div><div class="gh-an-lbl">Tuntas (KKM ' + d.kkm + ')</div></div>';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tidak_tuntas + '</div><div class="gh-an-lbl">Belum Tuntas</div></div>';
   html += '</div>';
@@ -2273,7 +2583,7 @@ function ghRenderAnalisis(d) {
   // supaya tidak muncul NaN/undefined. Ini konsekuensi wajar, bukan bug.
   html += '<div class="gh-an-sect"><h4>Ranking Peserta</h4><div class="gh-an-scroll"><table class="gh-an-table">' +
     '<thead><tr><th>#</th><th>Nama</th><th>Nilai</th><th>Poin PG</th><th>Poin Esai</th><th>Durasi</th></tr></thead><tbody>' +
-    (d.ranking || []).map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + ghEsc(r.nama) + '</td><td>' + r.nilai + '</td><td>' + (r.poin_pg !== undefined && r.poin_pg !== null ? r.poin_pg : '-') + '</td><td>' + r.esai_poin + '</td><td>' + (r.durasi !== undefined && r.durasi !== null ? r.durasi : '-') + '</td></tr>').join('') +
+    (d.ranking || []).map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + ghEsc(r.nama) + '</td><td>' + ghN2(r.nilai) + '</td><td>' + (r.poin_pg !== undefined && r.poin_pg !== null ? ghN2(r.poin_pg) : '-') + '</td><td>' + ghN2(r.esai_poin) + '</td><td>' + (r.durasi !== undefined && r.durasi !== null ? ghN2(r.durasi) : '-') + '</td></tr>').join('') +
     '</tbody></table></div></div>';
 
   if (d.soal_stats && d.soal_stats.length) {
@@ -2286,14 +2596,14 @@ function ghRenderAnalisis(d) {
   if (d.pelanggar && d.pelanggar.length) {
     html += '<div class="gh-an-sect"><h4>Peserta dengan Pelanggaran</h4><div class="gh-an-scroll"><table class="gh-an-table">' +
       '<thead><tr><th>Nama</th><th>Jml Pelanggaran</th><th>Nilai</th></tr></thead><tbody>' +
-      d.pelanggar.map(p => '<tr class="gh-an-warn-row"><td>' + ghEsc(p.nama) + '</td><td>' + p.pel + '</td><td>' + p.nilai + '</td></tr>').join('') +
+      d.pelanggar.map(p => '<tr class="gh-an-warn-row"><td>' + ghEsc(p.nama) + '</td><td>' + p.pel + '</td><td>' + ghN2(p.nilai) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
   }
 
   if (d.anomali && d.anomali.length) {
     html += '<div class="gh-an-sect"><h4>⚠️ Deteksi Anomali (nilai tinggi, durasi janggal cepat)</h4><div class="gh-an-scroll"><table class="gh-an-table">' +
       '<thead><tr><th>Nama</th><th>Nilai</th><th>Durasi (menit)</th></tr></thead><tbody>' +
-      d.anomali.map(a => '<tr class="gh-an-warn-row"><td>' + ghEsc(a.nama) + '</td><td>' + a.nilai + '</td><td>' + a.dur + '</td></tr>').join('') +
+      d.anomali.map(a => '<tr class="gh-an-warn-row"><td>' + ghEsc(a.nama) + '</td><td>' + ghN2(a.nilai) + '</td><td>' + ghN2(a.dur) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
   }
 
@@ -2331,7 +2641,8 @@ function _ghBangunKontenGambar(d) {
   // Lebar tetap 760px (jelas dibaca di layar HP mana pun setelah di-zoom/
   // dibagikan, tapi tidak berlebihan) -- TIDAK ada batas tinggi di mana pun
   // di dalam sini, supaya html2canvas menangkap seluruh isi apa adanya.
-  wrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:760px;background:#ffffff;padding:28px 30px;font-family:Poppins,Arial,sans-serif;color:var(--gray-dark);box-sizing:border-box;';
+  wrap.className = 'gh-terang';
+  wrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:760px;background:#ffffff;padding:28px 30px;font-family:Poppins,Arial,sans-serif;color:#1E2B3A;box-sizing:border-box;';
 
   let html = '<div style="text-align:center;margin-bottom:18px;">' +
     '<div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--blue-main);text-transform:uppercase;">Hasil Analisis Ujian</div>' +
@@ -2340,9 +2651,9 @@ function _ghBangunKontenGambar(d) {
 
   html += '<div class="gh-an-grid">';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.jumlah_peserta + '</div><div class="gh-an-lbl">Peserta</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.rata_nilai + '</div><div class="gh-an-lbl">Rata-rata</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tertinggi + '</div><div class="gh-an-lbl">Tertinggi</div></div>';
-  html += '<div class="gh-an-box"><div class="gh-an-num">' + d.terendah + '</div><div class="gh-an-lbl">Terendah</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.rata_nilai) + '</div><div class="gh-an-lbl">Rata-rata</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.tertinggi) + '</div><div class="gh-an-lbl">Tertinggi</div></div>';
+  html += '<div class="gh-an-box"><div class="gh-an-num">' + ghN2(d.terendah) + '</div><div class="gh-an-lbl">Terendah</div></div>';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tuntas + '</div><div class="gh-an-lbl">Tuntas (KKM ' + d.kkm + ')</div></div>';
   html += '<div class="gh-an-box"><div class="gh-an-num">' + d.tidak_tuntas + '</div><div class="gh-an-lbl">Belum Tuntas</div></div>';
   html += '</div>';
@@ -2352,7 +2663,7 @@ function _ghBangunKontenGambar(d) {
   html += '<div class="gh-an-sect"><h4>Ranking Peserta</h4><table class="gh-an-table" style="table-layout:fixed;width:100%;">' +
     '<colgroup><col style="width:8%"><col style="width:40%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"></colgroup>' +
     '<thead><tr><th>#</th><th>Nama</th><th>Nilai</th><th>Poin PG</th><th>Poin Esai</th><th>Durasi</th></tr></thead><tbody>' +
-    (d.ranking || []).map((r, i) => '<tr><td>' + (i + 1) + '</td><td style="word-break:break-word;">' + ghEsc(r.nama) + '</td><td>' + r.nilai + '</td><td>' + (r.poin_pg !== undefined && r.poin_pg !== null ? r.poin_pg : '-') + '</td><td>' + r.esai_poin + '</td><td>' + (r.durasi !== undefined && r.durasi !== null ? r.durasi : '-') + '</td></tr>').join('') +
+    (d.ranking || []).map((r, i) => '<tr><td>' + (i + 1) + '</td><td style="word-break:break-word;">' + ghEsc(r.nama) + '</td><td>' + ghN2(r.nilai) + '</td><td>' + (r.poin_pg !== undefined && r.poin_pg !== null ? ghN2(r.poin_pg) : '-') + '</td><td>' + ghN2(r.esai_poin) + '</td><td>' + (r.durasi !== undefined && r.durasi !== null ? ghN2(r.durasi) : '-') + '</td></tr>').join('') +
     '</tbody></table></div>';
 
   // Analisis Butir Soal SENGAJA DILEWATI di sini (permintaan eksplisit).
@@ -2361,7 +2672,7 @@ function _ghBangunKontenGambar(d) {
     html += '<div class="gh-an-sect"><h4>Peserta dengan Pelanggaran</h4><table class="gh-an-table" style="table-layout:fixed;width:100%;">' +
       '<colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup>' +
       '<thead><tr><th>Nama</th><th>Jml Pelanggaran</th><th>Nilai</th></tr></thead><tbody>' +
-      d.pelanggar.map(p => '<tr class="gh-an-warn-row"><td style="word-break:break-word;">' + ghEsc(p.nama) + '</td><td>' + p.pel + '</td><td>' + p.nilai + '</td></tr>').join('') +
+      d.pelanggar.map(p => '<tr class="gh-an-warn-row"><td style="word-break:break-word;">' + ghEsc(p.nama) + '</td><td>' + p.pel + '</td><td>' + ghN2(p.nilai) + '</td></tr>').join('') +
       '</tbody></table></div>';
   }
 
@@ -2369,7 +2680,7 @@ function _ghBangunKontenGambar(d) {
     html += '<div class="gh-an-sect"><h4>⚠️ Deteksi Anomali (nilai tinggi, durasi janggal cepat)</h4><table class="gh-an-table" style="table-layout:fixed;width:100%;">' +
       '<colgroup><col style="width:55%"><col style="width:22%"><col style="width:23%"></colgroup>' +
       '<thead><tr><th>Nama</th><th>Nilai</th><th>Durasi (menit)</th></tr></thead><tbody>' +
-      d.anomali.map(a => '<tr class="gh-an-warn-row"><td style="word-break:break-word;">' + ghEsc(a.nama) + '</td><td>' + a.nilai + '</td><td>' + a.dur + '</td></tr>').join('') +
+      d.anomali.map(a => '<tr class="gh-an-warn-row"><td style="word-break:break-word;">' + ghEsc(a.nama) + '</td><td>' + ghN2(a.nilai) + '</td><td>' + ghN2(a.dur) + '</td></tr>').join('') +
       '</tbody></table></div>';
   }
 
@@ -2684,7 +2995,9 @@ function ghGambarKanvas(cv, strokes) {
 const GH_CLIENT_ID = '822278229469-7h4hq6d0vpebuu4cldtjdo9jf46nc52j.apps.googleusercontent.com';
 const GH_KEY_BANKSOAL_ID = 'guruhub_banksoal_id_v1';
 const GH_SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly';
-const GH_KOLOM_SOAL = ['No','Tipe','Poin','Pertanyaan','URL_Gambar','Opsi_A','Opsi_B','Opsi_C','Opsi_D','Kunci','Pembahasan','URL_Gambar_Pembahasan','Izin_Gambar','Opsi_E'];
+const GH_KOLOM_SOAL = ['No','Tipe','Poin','Pertanyaan','URL_Gambar','Opsi_A','Opsi_B','Opsi_C','Opsi_D','Kunci','Pembahasan','URL_Gambar_Pembahasan','Izin_Gambar','Opsi_E',
+  // FITUR (2026-11): 10 kolom kontrak bank soal Media Interaktif (di UJUNG, jangan disisip).
+  'Opsi_F','Opsi_G','Opsi_H','Pengecoh','Pasangan','Kategori','Toleransi','Satuan','Perbaikan','Langkah_Bercabang'];
 // FITUR (2026-10): Opsi_E = opsi kelima OPSIONAL untuk soal PG (kosong = soal
 // 4 opsi seperti biasa). SENGAJA di UJUNG skema (kolom ke-14), BUKAN disisip
 // setelah Opsi_D -- pelajaran bencana Rekap_Akhir (2026-09): menyisip kolom
@@ -2708,6 +3021,20 @@ const GH_KOLOM_OPSIONAL_SUMBER = ['Topik', 'Bloom', 'Kesulitan'];
 // permintaan DIK) -- walaupun datanya kosong untuk soal yang belum
 // diklasifikasi, kolomnya tetap ditulis supaya siap dipakai nanti.
 const GH_KOLOM_GENERATE = GH_KOLOM_SOAL.concat(GH_KOLOM_OPSIONAL_SUMBER);
+// FITUR (2026-11): kolom data tambahan (tipe soal Media Interaktif). Dipakai untuk penanda di pratinjau.
+const GH_KOLOM_TAMBAHAN = ['Opsi_F','Opsi_G','Opsi_H','Pengecoh','Pasangan','Kategori','Toleransi','Satuan','Perbaikan','Langkah_Bercabang'];
+// Pastikan jumlah kolom grid sheet cukup (default 26; skema baru butuh lebih).
+async function ghPastikanKolom(id, judulTab, n) {
+  let r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '?fields=sheets.properties', { headers: ghHeaderAuth() });
+  if (!r.ok) return false;
+  let j = await r.json();
+  let sh = (j.sheets || []).map(x => x.properties).filter(x => x.title === judulTab)[0];
+  if (!sh) return false;
+  if (((sh.gridProperties || {}).columnCount || 0) >= n) return true;
+  let u = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + ':batchUpdate', { method: 'POST', headers: ghHeaderAuth(),
+    body: JSON.stringify({ requests: [{ updateSheetProperties: { properties: { sheetId: sh.sheetId, gridProperties: { columnCount: n } }, fields: 'gridProperties.columnCount' } }] }) });
+  return u.ok;
+}
 
 let ghAccessToken = null;   // in-memory SAJA -- token OAuth tidak pernah disimpan ke localStorage (berumur pendek, ~1 jam)
 let ghTokenClient = null;
@@ -2777,17 +3104,23 @@ async function ghMigrasiHeaderBank(id) {
   try {
     let idxE = GH_KOLOM_BANK.indexOf('Opsi_E');
     let lebar = ghKolomHuruf(GH_KOLOM_BANK.length);
+    await ghPastikanKolom(id, 'BankSoal', GH_KOLOM_BANK.length);   // FITUR (2026-11): grid harus cukup lebar untuk kolom baru
     let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/BankSoal!A1:' + lebar + '1', { headers: ghHeaderAuth() });
     if (!resp.ok) return;
     let hasil = await resp.json();
     let h = ((hasil.values || [[]])[0] || []).map(x => (x == null ? '' : x).toString().trim());
     if (h.length < idxE) return;                                   // bukan bank baku (header tidak lengkap) -- jangan disentuh
-    if (h.some(x => x.toLowerCase() === 'opsi_e')) return;         // sudah ada -> tidak menulis ulang
-    if (h[idxE]) return;                                           // sel U1 sudah terisi hal lain -> jangan timpa
-    await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/BankSoal!' + lebar + '1?valueInputOption=RAW', {
-      method: 'PUT', headers: ghHeaderAuth(), body: JSON.stringify({ values: [['Opsi_E']] })
+    // Tulis header yang belum ada, mulai dari kolom pertama yang kosong (Opsi_E s/d kolom tambahan).
+    // Idempoten; tidak menimpa sel yang sudah terisi hal lain; gagal senyap.
+    let mulai = -1;
+    for (let i = idxE; i < GH_KOLOM_BANK.length; i++) { if (!h[i]) { mulai = i; break; } }
+    if (mulai < 0) return;
+    for (let i = mulai; i < GH_KOLOM_BANK.length; i++) { if (h[i]) return; }   // ada sel terisi di sela -> jangan disentuh
+    if (GH_KOLOM_BANK.slice(mulai).some(k => h.some(x => x.toLowerCase() === k.toLowerCase()))) return;
+    await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/BankSoal!' + ghKolomHuruf(mulai + 1) + '1?valueInputOption=RAW', {
+      method: 'PUT', headers: ghHeaderAuth(), body: JSON.stringify({ values: [GH_KOLOM_BANK.slice(mulai)] })
     });
-  } catch (e) { console.warn('Migrasi header Opsi_E dilewati:', e); }
+  } catch (e) { console.warn('Migrasi header bank dilewati:', e); }
 }
 
 async function ghSetBankSoalAktif(id, diam) {
@@ -2822,6 +3155,7 @@ async function ghBuatBankSoalBaru() {
     });
     let hasil = await resp.json();
     if (!resp.ok) throw new Error(hasil.error ? hasil.error.message : ('HTTP ' + resp.status));
+    await ghPastikanKolom(hasil.spreadsheetId, 'BankSoal', GH_KOLOM_BANK.length);
     // Tulis baris header
     await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + hasil.spreadsheetId + '/values/BankSoal!A1:' + ghKolomHuruf(GH_KOLOM_BANK.length) + '1?valueInputOption=RAW', {
       method: 'PUT', headers: ghHeaderAuth(), body: JSON.stringify({ values: [GH_KOLOM_BANK] })
@@ -2863,8 +3197,9 @@ async function ghCariSpreadsheet() {
   statusEl.className = 'gh-status-msg'; statusEl.textContent = 'Mencari spreadsheet Anda di Google Drive...';
   hasilEl.innerHTML = '';
   try {
-    let q = encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
-    let resp = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=30', { headers: ghHeaderAuth() });
+    let kata = ((document.getElementById('gh-bs-cari-q') || {}).value || '').trim().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    let q = encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false" + (kata ? " and name contains '" + kata + "'" : ''));
+    let resp = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=100', { headers: ghHeaderAuth() });
     let hasil = await resp.json();
     if (!resp.ok) throw new Error(hasil.error ? hasil.error.message : ('HTTP ' + resp.status));
     statusEl.textContent = '';
@@ -2891,7 +3226,7 @@ async function ghPilihSpreadsheetSumber(id, nama) {
     // kalau memang ada di sheet sumber (sebagian soal sudah diisi lewat
     // proyek Knowledge Engine Analyzer/KEA, posisinya bisa beda-beda per
     // sekolah), dan tetap aman kalau kolom itu belum ada sama sekali.
-    let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/Soal!A1:Z10000', { headers: ghHeaderAuth() });
+    let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/Soal!A1:AZ10000', { headers: ghHeaderAuth() });
     let hasil = await resp.json();
     if (!resp.ok) throw new Error(hasil.error ? hasil.error.message : ('HTTP ' + resp.status));
     let semua = hasil.values || [];
@@ -2937,10 +3272,49 @@ function ghRenderPreviewImpor() {
       '<div class="gh-bs-soal-item"><input type="checkbox" id="gh-imp-c' + i + '" checked>' +
         '<div class="gh-bs-soal-txt">No.' + ghEsc(r.No) + ' — ' + ghEsc((r.Pertanyaan || '').slice(0, 90)) +
         (r.Pertanyaan && r.Pertanyaan.length > 90 ? '…' : '') +
-        '<div class="gh-bs-soal-meta"><span class="gh-bs-badge">' + ghEsc(r.Tipe) + '</span>' + r.Poin + ' poin</div></div>' +
+        '<div class="gh-bs-soal-meta"><span class="gh-bs-badge">' + ghEsc(r.Tipe) + '</span>' + r.Poin + ' poin' + (GH_KOLOM_TAMBAHAN.some(k => r[k]) ? ' <span class="gh-bs-badge">+ data tipe baru</span>' : '') + '</div></div>' +
       '</div>'
     ).join('') + '</div>' +
     '<button class="gh-btn gh-btn-primary" onclick="ghImporKeBank()" style="width:100%;margin-top:10px;">📥 Impor Soal Terpilih ke Bank Soal</button>';
+}
+
+async function ghSheetIdTab(id, judulTab) {
+  let r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + '?fields=sheets.properties', { headers: ghHeaderAuth() });
+  if (!r.ok) return null;
+  let j = await r.json();
+  let sh = (j.sheets || []).map(x => x.properties).filter(x => x.title === judulTab)[0];
+  return sh ? sh.sheetId : null;
+}
+
+// Perbaiki baris Bank Soal yang terlanjur bergeser ke kolom Y (bug lama): pindahkan ke kolom A.
+async function ghPerbaikiBankBergeser() {
+  let statusEl = document.getElementById('gh-bs-status');
+  if (!ghBankSoalId) return;
+  try {
+    statusEl.className = 'gh-status-msg'; statusEl.textContent = 'Memeriksa baris yang bergeser...';
+    let n = GH_KOLOM_BANK.length, geser = 24;
+    let akhir = ghKolomHuruf(geser + n);
+    let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ghBankSoalId + '/values/BankSoal!A2:' + akhir, { headers: ghHeaderAuth() });
+    let hasil = await resp.json();
+    if (!resp.ok) throw new Error(hasil.error ? hasil.error.message : ('HTTP ' + resp.status));
+    let rows = hasil.values || [], daftar = [];
+    rows.forEach((r, i) => {
+      let kiriKosong = !r.slice(0, geser).some(v => String(v || '').trim() !== '');
+      let kananIsi = r.slice(geser).some(v => String(v || '').trim() !== '');
+      if (kiriKosong && kananIsi) daftar.push({ baris: i + 2, nilai: r.slice(geser, geser + n) });
+    });
+    if (!daftar.length) { statusEl.textContent = '✅ Tidak ada baris yang bergeser.'; return; }
+    if (!confirm(daftar.length + ' baris terdeteksi bergeser ke kolom Y. Pindahkan ke kolom A?')) { statusEl.textContent = ''; return; }
+    let hapus = daftar.map(d => 'BankSoal!' + ghKolomHuruf(geser + 1) + d.baris + ':' + akhir + d.baris);
+    let r1 = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ghBankSoalId + '/values:batchClear', { method: 'POST', headers: ghHeaderAuth(), body: JSON.stringify({ ranges: hapus }) });
+    if (!r1.ok) throw new Error('Gagal membersihkan kolom Y (HTTP ' + r1.status + ')');
+    let data = daftar.map(d => ({ range: 'BankSoal!A' + d.baris + ':' + ghKolomHuruf(n) + d.baris, values: [d.nilai.concat(Array(Math.max(0, n - d.nilai.length)).fill(''))] }));
+    let r2 = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ghBankSoalId + '/values:batchUpdate', { method: 'POST', headers: ghHeaderAuth(), body: JSON.stringify({ valueInputOption: 'RAW', data: data }) });
+    if (!r2.ok) throw new Error('Gagal menulis ke kolom A (HTTP ' + r2.status + ')');
+    statusEl.textContent = '✅ ' + daftar.length + ' baris dipindahkan ke kolom A.';
+  } catch (e) {
+    statusEl.className = 'gh-status-msg err'; statusEl.textContent = '❌ Gagal memperbaiki: ' + e.message;
+  }
 }
 
 async function ghImporKeBank() {
@@ -2962,9 +3336,15 @@ async function ghImporKeBank() {
       GH_KOLOM_SOAL.slice(1).forEach(k => baris.push(r[k] || ''));
       return baris;
     });
-    let lebarBank = ghKolomHuruf(GH_KOLOM_BANK.length);
-    let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ghBankSoalId + '/values/BankSoal!A:' + lebarBank + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
-      method: 'POST', headers: ghHeaderAuth(), body: JSON.stringify({ values: rowsBaru })
+    // PERBAIKAN (2026-11): values:append mendeteksi "tabel" dan bisa menaruh baris
+    // mulai kolom Y (bukan A) bila ada sel terisi di kanan data. appendCells selalu
+    // menulis mulai KOLOM A tepat di bawah baris terakhir.
+    let sid = await ghSheetIdTab(ghBankSoalId, 'BankSoal');
+    if (sid === null) throw new Error('Tab BankSoal tidak ditemukan');
+    let resp = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ghBankSoalId + ':batchUpdate', {
+      method: 'POST', headers: ghHeaderAuth(),
+      body: JSON.stringify({ requests: [{ appendCells: { sheetId: sid, fields: 'userEnteredValue',
+        rows: rowsBaru.map(b => ({ values: b.map(v => ({ userEnteredValue: { stringValue: String(v == null ? '' : v) } })) })) } }] })
     });
     let hasil = await resp.json();
     if (!resp.ok) throw new Error(hasil.error ? hasil.error.message : ('HTTP ' + resp.status));
@@ -4389,6 +4769,7 @@ async function ghGenerateUjian() {
       return baris;
     });
     let lebarKolom = ghKolomHuruf(GH_KOLOM_GENERATE.length);
+    await ghPastikanKolom(target, 'Soal', GH_KOLOM_GENERATE.length);
     // Bersihkan dulu isi lama (kalau data baru lebih pendek dari yang lama,
     // baris sisa dari data lama harus dikosongkan, bukan cuma ditimpa sebagian)
     await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + target + '/values/Soal!A2:' + lebarKolom + '10000:clear', { method: 'POST', headers: ghHeaderAuth() });
@@ -4799,10 +5180,25 @@ async function ghMuatDashboardSesi() {
   }
 }
 
+// ── Tawaran paket yang tenang: halaman harga hanya dibuka bila pengguna sendiri memilihnya ──
+function ghTawarkanPaket(judul, isi) {
+  document.getElementById('gh-paket-judul').textContent = judul;
+  document.getElementById('gh-paket-isi').textContent = isi;
+  document.getElementById('gh-modal-paket').classList.add('on');
+}
+function ghPaketPilih(lihat) {
+  document.getElementById('gh-modal-paket').classList.remove('on');
+  if (lihat) {
+    let welcome = document.getElementById('gh-langganan-welcome-box');
+    if (welcome && ghModeBelumAktif) { welcome.style.display = 'block'; welcome.innerHTML = 'Pilih paket yang sesuai kebutuhan Anda. Pekerjaan di Media Interaktif tetap tersimpan dan langsung bisa dilanjutkan.'; }
+    ghpTutupPanel(true).then(() => ghUiGotoPage('langganan'), () => ghUiGotoPage('langganan'));
+  }
+}
 function ghUiGotoPage(nama) {
   if (ghModeBelumAktif && nama !== 'langganan' && nama !== 'premium') {
-    ghToast('🔒 Aktifkan langganan dulu untuk membuka fitur ini.');
-    nama = 'langganan';
+    // Akun gratis: tidak dilempar ke halaman harga. Tawarkan dengan tenang, pengguna yang memutuskan.
+    ghTawarkanPaket('Fitur ini bagian dari paket Premium', 'Guru Hub lengkap (Link Ujian, Esai, Bank Soal) tersedia untuk pelanggan. Anda tetap bisa memakai Media Interaktif secara gratis untuk 1 kelas, dan semua pekerjaan Anda akan tetap ada bila kelak berlangganan.');
+    nama = 'premium';
   }
   ['dashboard', 'linkujian', 'esai', 'banksoal', 'premium', 'langganan'].forEach(p => {
     let el = document.getElementById('gh-page-' + p);
@@ -4830,7 +5226,12 @@ function ghUiCloseSidebar() {
   document.getElementById('gh-sidebar-backdrop').classList.remove('on');
 }
 
+function ghTampilkanNavLangganan(ya) {
+  let kl = document.getElementById('gh-nav-langganan'); if (kl) kl.style.display = ya ? '' : 'none';
+  let tl = document.getElementById('gh-premium-paketlink'); if (tl) tl.style.display = ya ? 'none' : '';
+}
 function ghUiTampilkanApp(profil) {
+  ghTampilkanNavLangganan(true);
   ghProfilAktif = profil;
   document.getElementById('gh-screen-login').style.display = 'none';
   document.getElementById('gh-screen-app').style.display = '';
@@ -4871,13 +5272,23 @@ function ghUiTampilkanBelumAktif(profil, alasan, akunBaru) {
   let navDash = document.getElementById('gh-nav-dashboard');
   if (navDash) navDash.classList.add('gh-locked');
 
-  ghUiGotoPage('langganan');
+  ghTampilkanNavLangganan(false);
 
   let welcome = document.getElementById('gh-langganan-welcome-box');
-  welcome.style.display = 'block';
-  welcome.innerHTML = akunBaru
-    ? ('👋 <b>Selamat datang di Guru Hub, ' + ghEsc(nama) + '!</b><br>Akun Anda baru saja dibuat. Pilih paket di bawah untuk mulai memakai semua fitur.')
-    : ('🔑 Halo lagi, <b>' + ghEsc(nama) + '</b>. ' + ghEsc(alasan || 'Langganan Anda belum aktif.') + ' Pilih paket di bawah untuk melanjutkan.');
+  let langsungBayar = new URLSearchParams(location.search).get('halaman') === 'langganan';
+  if (langsungBayar) {
+    // Pengguna sengaja datang dari tombol berlangganan: tampilkan halaman paket.
+    ghUiGotoPage('langganan');
+    welcome.style.display = 'block';
+    welcome.innerHTML = akunBaru
+      ? ('👋 <b>Selamat datang, ' + ghEsc(nama) + '!</b><br>Pilih paket di bawah untuk memakai semua fitur.')
+      : ('🔑 Halo lagi, <b>' + ghEsc(nama) + '</b>. ' + ghEsc(alasan || 'Langganan Anda belum aktif.') + ' Pilih paket di bawah untuk melanjutkan.');
+    return;
+  }
+  // Alur biasa: langsung ke Studio Media Interaktif (gratis), tanpa halaman harga.
+  welcome.style.display = 'none';
+  ghUiGotoPage('premium');
+  ghpBukaApp('media');
 }
 
 // ── Verifikasi ke Lisensi (Apps Script) ─────────────────────────────
@@ -5339,12 +5750,13 @@ window.addEventListener('message', function (ev) {
   else if (d.type === 'GHP_MINTA' && Array.isArray(d.kunci) && typeof d.rid === 'string') ghpTanganiMinta(jenis, d, ev);
   else if (d.type === 'GHP_PERUBAHAN' && typeof d.kunci === 'string' && typeof d.versi === 'number') ghpAntrikan(info.app, d.kunci, d.versi, d.nilai === null ? null : String(d.nilai));
   else if (d.type === 'GHP_FLUSH_OK') { /* ditangani ghpTutupPanel lewat jeda tunggu */ }
+  else if (d.type === 'GHP_BUKA_LANGGANAN') { ghPaketPilih(true); }
 });
 
 // ---- panel ----
 async function ghpBukaApp(appId) {
   let app = GH_APP_PREMIUM[appId]; if (!app) return;
-  if (ghModeBelumAktif && !app.gratis) { ghToast('🔒 Aktifkan langganan dulu untuk membuka alat premium.'); ghUiGotoPage('langganan'); return; }
+  if (ghModeBelumAktif && !app.gratis) { ghTawarkanPaket(app.nama + ' untuk pelanggan Premium', 'Alat ini tersedia di paket Premium. Media Interaktif tetap bisa dipakai gratis untuk 1 kelas.'); return; }
   if (!app.gratis) { // gerbang Google Drive: tampil di mana pun alat premium dibuka bila belum ada izin yang sah di sesi ini
     let stD = ghpDriveStatus().aktif;
     if (stD !== 'nanti' && !ghpTokenSah()) { let pilih = await ghpTanyaHubung(appId, stD === true); if (!pilih) return; }
