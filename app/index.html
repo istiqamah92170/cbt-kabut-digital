@@ -3,8 +3,8 @@
   WATERMARK DIGITAL
   Pemilik  : Rapian Hasanuddin
   Kontak   : rapian0279@gmail.com
-  ID Unik  : WM-MX4A73H1CQBQS
-  Tanggal  : 2026-12-01
+  ID Unik  : WM-MXCCQZZGH0RFZ
+  Tanggal  : 2026-12-06
   Hak Cipta: © 2026 Rapian Hasanuddin
   PERINGATAN: Dilarang menyalin, mendistribusikan ulang,
   atau menghapus atribusi ini tanpa izin tertulis dari pemilik.
@@ -14,8 +14,8 @@
 <html lang="id"><head>
 <meta name="author" content="Rapian Hasanuddin">
 <meta name="copyright" content="© 2026 Rapian Hasanuddin">
-<meta name="protection-id" content="WM-MX4A73H1CQBQS">
-<meta name="_wm" content="WM-MX4A73H1CQBQS"><meta name="_bh" content="64b625f0">
+<meta name="protection-id" content="WM-MXCCQZZGH0RFZ">
+<meta name="_wm" content="WM-MXCCQZZGH0RFZ"><meta name="_bh" content="64b625f0">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -32,7 +32,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
-<style>/* __WM:WM-MX4A73H1CQBQS:080d0e00 */
+<style>/* __WM:WM-MXCCQZZGH0RFZ:6a39fde4 */
 :root {
   --font-arab:20px;
   --blue-deep:#064E3B; --blue-main:#059669; --blue-mid:#10B981;
@@ -115,8 +115,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--gray-bg);color:
    ikut tidak pernah tampil sama sekali walau class 'hide' sudah dilepas --
    penyebab layar terlihat kosong/putih tanpa peringatan apa pun saat
    menyimpan/memuat nilai. Sekarang position:fixed & dipindah ke luar
-   login-screen (jadi anak langsung <body data-wm="WM-MX4A73H1CQBQS" data-owner="UmFwaWFuIEhhc2FudWRkaW4=">
-<!-- OWNER:WM-MX4A73H1CQBQS:Rapian%20Hasanuddin:2026-12-01 --><span style="display:none!important;position:absolute;left:-9999px" data-wm="WM-MX4A73H1CQBQS">WM-MX4A73H1CQBQS</span>
+   login-screen (jadi anak langsung <body data-wm="WM-MXCCQZZGH0RFZ" data-owner="UmFwaWFuIEhhc2FudWRkaW4=">
+<!-- OWNER:WM-MXCCQZZGH0RFZ:Rapian%20Hasanuddin:2026-12-06 --><span style="display:none!important;position:absolute;left:-9999px" data-wm="WM-MXCCQZZGH0RFZ">WM-MXCCQZZGH0RFZ</span>
 ) supaya selalu bisa tampil di
    layar mana pun. */
 .load-overlay{position:fixed;inset:0;background:rgba(243,246,250,.85);z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
@@ -719,18 +719,25 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radi
 
 /* ── Tombol toggle mode malam — mengambang, tampil di semua layar ── */
 .theme-toggle-btn{
-  position:fixed;top:14px;right:14px;z-index:10000;
-  width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gray-line);
+  position:fixed;top:10px;right:10px;z-index:10000;
+  width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gray-line);
   background:var(--white);color:var(--gray-dark);box-shadow:var(--sh-md);
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   transition:transform .2s,background .2s;
 }
 .theme-toggle-btn:active{transform:scale(.9);}
-.theme-toggle-btn svg{width:19px;height:19px;}
+.theme-toggle-btn svg{width:17px;height:17px;}
 .theme-toggle-btn .ico-moon{display:none;}
 html[data-theme="dark"] .theme-toggle-btn .ico-sun{display:none;}
 html[data-theme="dark"] .theme-toggle-btn .ico-moon{display:block;}
-@media(max-width:480px){ .theme-toggle-btn{top:10px;right:10px;width:36px;height:36px;} .theme-toggle-btn svg{width:17px;height:17px;} }
+/* Posisi tetap di pojok kanan atas di potret DAN lanskap; header ujian/kuis game menyisakan ruang 54px di kanan supaya tidak menutup timer */
+.exam-hdr,.kg-toolbar{padding-right:54px !important;}
+.notice-inline{position:fixed;left:12px;right:12px;top:56px;z-index:9000;display:flex;gap:10px;align-items:flex-start;background:var(--blue-pale);border:1.5px solid var(--blue-main);border-left-width:5px;color:var(--gray-dark);padding:11px 12px;border-radius:var(--r-md);font-size:13px;font-weight:600;box-shadow:var(--sh-md);}
+.notice-inline .ni-ico{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue-main);color:#fff;display:flex;align-items:center;justify-content:center;}
+.notice-inline .ni-ico svg{width:13px;height:13px;}
+.notice-inline .ni-txt{flex:1;line-height:1.45;}
+.notice-inline .ni-ok{border:none;background:var(--blue-main);color:#fff;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer;font-family:inherit;}
+html[data-theme="dark"] .notice-inline{background:#12261f;border-color:var(--blue-mid);color:#E6EDF3;}
 
 /* ═══════════════════════════════════════════════════════════
    TIPE SOAL BARU (2026-11) -- kuis game di CBT
@@ -879,7 +886,7 @@ html[data-theme="dark"] .kz{--kz-p1-bg:#1E2A44;--kz-p1-bd:#7FA0E8;--kz-p2-bg:#17
 .kz-ch.ok{background:var(--green-light);border-color:var(--green);color:var(--green);}
 .kz-ch.no{background:var(--red-light);border-color:var(--red);color:var(--red);}
 .kz-situasi-rv{margin-bottom:6px;font-size:13px;font-weight:600;line-height:1.5;color:var(--gray-dark);}
-/* _b:080d0e */</style>
+/* _b:6a39fd */</style>
 <meta name="description" content="CBT Kabut Digital: buat ujian online untuk sekolah, kampus, atau perusahaan lewat wizard 5 langkah — tanpa server, pakai Google Sheets sendiri."><meta name="theme-color" content="#daa520"><link rel="manifest" href="./manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="CBT Kabut Digital"><link rel="apple-touch-icon" href="./icons/icon-192.png"><script data-pwa-converter="v2">
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -908,7 +915,7 @@ function _pwaInstall() {
 window.addEventListener('appinstalled', () => {
   const b = document.getElementById('_pwa_banner');
   if (b) b.style.display = 'none';
-});</script><script data-wm-rt="1">(function(){var _id="WM-MX4A73H1CQBQS";var _bh="64b625f0";var _on="Rapian Hasanuddin";var _id8="WM-MX4A7";function _h(s){var h=0;for(var i=0;i<s.length;i++){h=(Math.imul(31,h)+s.charCodeAt(i))|0;}return Math.abs(h).toString(16).padStart(8,"0");}function _warn(r){if(document.getElementById("_wm_warn"))return;var ov=document.createElement("div");ov.id="_wm_warn";ov.style.cssText="position:fixed;top:0;left:0;width:100%;background:rgba(220,38,38,.96);color:#fff;padding:13px 18px;z-index:999999;font-family:sans-serif;font-size:13px;font-weight:600;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.3)";ov.textContent="⚠ Aplikasi ini telah dimodifikasi secara tidak sah — Rapian Hasanuddin";if(document.body)document.body.appendChild(ov);}function _chk(){var _m=document.querySelector("meta[name='_wm']");if(!_m||_m.getAttribute("content")!==_id){_warn("meta-wm");return;}var _bwm=document.body&&document.body.getAttribute("data-wm");if(_bwm&&_bwm!==_id){_warn("body-wm");return;}var _cv=getComputedStyle(document.documentElement).getPropertyValue("--_wm-id").trim();if(_cv&&_cv.replace(/["'"]/g,"").indexOf(_id8)===-1){_warn("css-wm");return;}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(_chk,500);});}else{setTimeout(_chk,500);}setInterval(_chk,5000);})();</script></head>
+});</script><script data-wm-rt="1">(function(){var _id="WM-MXCCQZZGH0RFZ";var _bh="64b625f0";var _on="Rapian Hasanuddin";var _id8="WM-MXCCQ";function _h(s){var h=0;for(var i=0;i<s.length;i++){h=(Math.imul(31,h)+s.charCodeAt(i))|0;}return Math.abs(h).toString(16).padStart(8,"0");}function _warn(r){if(document.getElementById("_wm_warn"))return;var ov=document.createElement("div");ov.id="_wm_warn";ov.style.cssText="position:fixed;top:0;left:0;width:100%;background:rgba(220,38,38,.96);color:#fff;padding:13px 18px;z-index:999999;font-family:sans-serif;font-size:13px;font-weight:600;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.3)";ov.textContent="⚠ Aplikasi ini telah dimodifikasi secara tidak sah — Rapian Hasanuddin";if(document.body)document.body.appendChild(ov);}function _chk(){var _m=document.querySelector("meta[name='_wm']");if(!_m||_m.getAttribute("content")!==_id){_warn("meta-wm");return;}var _bwm=document.body&&document.body.getAttribute("data-wm");if(_bwm&&_bwm!==_id){_warn("body-wm");return;}var _cv=getComputedStyle(document.documentElement).getPropertyValue("--_wm-id").trim();if(_cv&&_cv.replace(/["'"]/g,"").indexOf(_id8)===-1){_warn("css-wm");return;}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(_chk,500);});}else{setTimeout(_chk,500);}setInterval(_chk,5000);})();</script></head>
 <body><div id="_pwa_banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#daa520;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.25);z-index:99999;font-family:system-ui,sans-serif;font-size:14px;align-items:center;gap:12px;max-width:calc(100vw - 32px)"><span>📲 Instal CBT Kabut Digital</span><button onclick="_pwaInstall()" style="background:#fff;color:#daa520;border:none;padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px">Instal</button><button onclick="this.parentElement.style.display='none'" style="background:rgba(255,255,255,.25);color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer">✕</button></div>
 
 <!-- ── TOGGLE MODE MALAM — mengambang, tampil di semua layar ── -->
@@ -1061,7 +1068,12 @@ window.addEventListener('appinstalled', () => {
         <div class="lbl">Backup &amp; Pemulihan</div>
         <div class="sub">Ekspor &amp; impor data</div>
       </div>
-      <a id="menu-wizard" class="p-menu-item wizard" href="https://cbtkabutdigital.com/index.html" target="_blank" rel="noopener">
+      <div id="menu-cadangan" class="p-menu-item" onclick="pTampil('portal-cadangan-screen')">
+        <div class="ico-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></div>
+        <div class="lbl">Kirim Cadangan</div>
+        <div class="sub">Jawaban yang gagal terkirim</div>
+      </div>
+      <a id="menu-wizard" class="p-menu-item wizard" href="__CBTKD_WIZARD_URL__" target="_blank" rel="noopener">
         <div class="ico-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"></path></svg></div>
         <div class="txt">
           <div class="lbl">Buat CBT Baru</div>
@@ -1227,6 +1239,51 @@ window.addEventListener('appinstalled', () => {
   </div>
 </div>
 
+<!-- ── KIRIM CADANGAN JAWABAN ── -->
+<div id="portal-cadangan-screen" style="display:none;">
+  <div class="p-wrap">
+    <button class="p-back" onclick="pTampil('portal-screen')">← Kembali</button>
+    <div class="p-card">
+      <div class="p-card-head">
+        <h2>📨 Kirim Cadangan Jawaban</h2>
+        <p>Untuk jawaban ujian yang tadi gagal terkirim ke server</p>
+      </div>
+      <div class="p-card-body">
+        <div class="p-backup-info" style="line-height:1.7">
+          <strong>Panduan singkat</strong><br>
+          1. Saat pengiriman jawaban gagal, tekan <b>Simpan cadangan jawaban</b> di layar ujian. File <b>.json</b> akan tersimpan di HP.<br>
+          2. Buka kartu ini, pilih file cadangan (link soal sudah ada di dalam file), lalu tekan <b>Kirim cadangan</b> dan tunggu sampai muncul tulisan berhasil.<br>
+          3. Soal tidak punya link, atau tetap gagal? Pakai <b>Kirim ke guru via WhatsApp</b> di bawah.<br>
+          <small style="opacity:.8">Jawaban di HP ini juga disimpan otomatis. Jika ada yang tertunda, daftarnya muncul di bawah.</small>
+        </div>
+
+        <div id="cad-tertunda" style="margin:12px 0"></div>
+
+        <div class="p-fg" id="cad-fg-link" style="display:none">
+          <label>Link / kode soal <span style="font-weight:400;opacity:.7">(file ini tidak memuat link soal)</span></label>
+          <input type="text" id="cad-inp-kode" placeholder="Tempel link soal atau kode CBT dari guru..." oninput="_cadKode(this.value)">
+          <div class="p-kode-hint" id="cad-kode-hint"></div>
+        </div>
+        <div class="p-fg">
+          <label>Pilih file cadangan jawaban (.json)</label>
+          <input type="file" id="cad-file" accept=".json,application/json" onchange="_cadPilihBerkas(this)">
+          <div class="p-kode-hint" id="cad-berkas-info"></div>
+        </div>
+        <button class="p-btn primary" id="cad-btn-kirim" onclick="_cadKirim()" disabled="">📨 Kirim cadangan</button>
+        <div id="cad-status" style="margin:8px 0;font-size:13px;line-height:1.5"></div>
+
+        <hr style="border:none;border-top:1px solid var(--gray-line);margin:16px 0;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">Soal tidak punya link? Kirim ke guru lewat WhatsApp</div>
+        <div class="p-fg">
+          <input type="text" id="cad-inp-wa" inputmode="tel" placeholder="Nomor WhatsApp guru (opsional), mis. 0812xxxx">
+        </div>
+        <button class="p-btn secondary" id="cad-btn-wa" onclick="_cadWa()" disabled="">💬 Kirim ke guru via WhatsApp</button>
+        <small style="display:block;margin-top:6px;opacity:.8;line-height:1.5">Pilih dulu jawaban di atas (dari daftar tertunda atau dari file). Jika HP mendukung, daftar aplikasi muncul dan Anda tinggal memilih WhatsApp. Jika tidak, file diunduh lalu WhatsApp dibuka: lampirkan file itu ke chat guru.</small>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ── BACKUP & PEMULIHAN ── -->
 <div id="portal-backup-screen" style="display:none;">
   <div class="p-wrap">
@@ -1295,11 +1352,6 @@ window.addEventListener('appinstalled', () => {
       <!-- Banner sudah mengerjakan -->
       <div class="sudah-banner" id="sudah-banner" style="display:none;"></div>
 
-      <div class="cad-unggah" style="margin:8px 0;font-size:12px;">
-        <label style="cursor:pointer;color:var(--blue,#1058B0);text-decoration:underline;">📂 Unggah cadangan jawaban (jika tadi gagal terkirim)
-          <input type="file" accept=".json,application/json" style="display:none" onchange="_unggahCadangan(this)"></label>
-        <div id="cad-status" style="margin-top:4px;opacity:.85;"></div>
-      </div>
       <div id="form-login-area">
         <div class="fg">
           <label id="lbl-institusi">Institusi / Lembaga</label>
@@ -1351,7 +1403,7 @@ window.addEventListener('appinstalled', () => {
   <div style="font-size:44px;margin-bottom:10px;">⛶</div>
   <h2 style="font-size:20px;font-weight:800;margin-bottom:8px;">Ujian harus dalam layar penuh</h2>
   <p style="font-size:14px;opacity:.85;max-width:340px;line-height:1.6;margin-bottom:18px;">Anda keluar dari layar penuh. Waktu ujian tetap berjalan. Tekan tombol di bawah untuk melanjutkan mengerjakan.</p>
-  <button type="button" onclick="_fsKembali()" style="padding:13px 26px;border:none;border-radius:12px;background:linear-gradient(135deg,#1A73E8,#4F8EF7);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Kembali ke Layar Penuh</button>
+  <button type="button" onclick="_fsKembali()" style="padding:13px 26px;border:none;border-radius:12px;background:linear-gradient(135deg,#059669,#10B981);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Kembali ke Layar Penuh</button>
 </div>
 
 <!-- EXAM -->
@@ -1482,13 +1534,16 @@ window.addEventListener('appinstalled', () => {
 
 <!-- MODAL KONFIRMASI -->
 <div class="modal-ov" id="modal-akhir">
-  <div class="modal-box" style="max-width:420px;text-align:center">
-    <h3>✅ Kamu sudah di soal terakhir</h3>
-    <p style="margin:10px 0 16px;line-height:1.6">Sebelum mengirim, periksa dulu jawabanmu. Buka <b>panel navigasi</b> (tombol panah di tepi layar) untuk melihat soal yang belum dijawab atau ragu-ragu, lalu tekan <b>Selesai Ujian</b> untuk mengirim jawaban.</p>
-    <button class="btn-nav" style="width:100%;margin-bottom:8px" onclick="tutupAkhir();navToggle(true)">Buka panel sekarang</button>
-    <button class="btn-nav" style="width:100%" onclick="tutupAkhir()">Tetap di soal ini</button>
+  <div class="modal-box" style="max-width:420px">
+    <h3 style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue-main);color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>Kamu sudah di soal terakhir</h3>
+    <div class="warn ragu" style="margin-bottom:14px;line-height:1.6;font-weight:500">Sebelum mengirim, periksa dulu jawabanmu. Buka <b>panel navigasi</b> (tombol panah di tepi layar) untuk melihat soal yang belum dijawab atau ragu-ragu, lalu tekan <b>Selesai Ujian</b> untuk mengirim jawaban.</div>
+    <div class="konfirm-btns" style="flex-direction:column">
+      <button class="btn-yakin" style="flex:none;background:var(--blue-main)" onclick="tutupAkhir();navToggle(true)">Buka panel sekarang</button>
+      <button class="btn-batal" style="flex:none" onclick="tutupAkhir()">Tetap di soal ini</button>
+    </div>
   </div>
 </div>
+
 <div class="modal-ov" id="modal-konfirmasi">
   <div class="modal-box">
     <h3>⚠ Konfirmasi Selesai Ujian</h3>
@@ -2434,11 +2489,10 @@ async function mulaiUjian() {
 function _tampilNoticeInline(html) {
   let el = document.getElementById('notice-inline');
   if (!el) {
-    el = document.createElement('div'); el.id = 'notice-inline';
-    el.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#fff8e1;border:1.5px solid #f0c36d;color:#7a5200;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start;';
+    el = document.createElement('div'); el.id = 'notice-inline'; el.className = 'notice-inline'; el.setAttribute('role', 'status');
     document.body.appendChild(el);
   }
-  el.innerHTML = '<div style="flex:1;line-height:1.45;">⏱️ ' + html + '</div><button type="button" style="border:none;background:#f0c36d;color:#5a3d00;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;" onclick="this.parentNode.style.display=\'none\'">OK</button>';
+  el.innerHTML = '<span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><div class="ni-txt">' + html + '</div><button type="button" class="ni-ok" onclick="this.parentNode.style.display=\'none\'">OK</button>';
   el.style.display = 'flex';
   clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 20000);
 }
@@ -4551,34 +4605,29 @@ async function _kirimPaketLengkap(paket, url, opsi) {
   }
   return { ok: false };
 }
-function _teksCadangan() {
-  let p = _bangunPaket();
+function _teksCadangan(p) {
+  p = p || _bangunPaket();
   return JSON.stringify({ fmt: 'cbtkd-cadangan-1', dibuat: new Date().toISOString(), cek: _hash32(JSON.stringify(p)), paket: p });
 }
-function _namaBerkasCadangan() {
-  return 'cadangan-jawaban_' + String(namaSiswa || 'siswa').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 30) + '_' + String(idSesi || '').slice(-6) + '.json';
+function _namaBerkasCadangan(p) {
+  p = p || { siswa: namaSiswa, id_sesi: idSesi };
+  return 'cadangan-jawaban_' + String(p.siswa || 'siswa').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 30) + '_' + String(p.id_sesi || '').slice(-6) + '.json';
 }
-function _unduhCadangan() {
+function _unduhCadangan(p) {
   try {
-    let blob = new Blob([_teksCadangan()], { type: 'application/json' });
+    p = (p && p.items) ? p : null;
+    let blob = new Blob([_teksCadangan(p)], { type: 'application/json' });
     let a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = _namaBerkasCadangan();
+    a.href = URL.createObjectURL(blob); a.download = _namaBerkasCadangan(p);
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   } catch (e) { alert('Perangkat ini tidak bisa mengunduh berkas. Foto layar atau lapor ke guru.'); }
 }
-async function _bagikanCadangan() {
-  try {
-    let f = new File([_teksCadangan()], _namaBerkasCadangan(), { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Cadangan jawaban ujian' }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  _unduhCadangan();
-}
+// Tombol cadangan di layar ujian: HANYA SATU tombol, dan HANYA tampil bila pengiriman mulai gagal
 function _htmlTombolCadangan() {
   return '<div class="cad-aksi">' +
     '<button type="button" class="btn-coba-kirim-ulang" style="background:#1058B0" onclick="_unduhCadangan()">💾 Simpan cadangan jawaban (file)</button>' +
-    '<button type="button" class="btn-coba-kirim-ulang" style="background:#0f766e" onclick="_bagikanCadangan()">📤 Bagikan cadangan ke guru</button>' +
-    '<small style="display:block;margin-top:6px;opacity:.85;">Jawabanmu sudah aman tersimpan di HP ini. File cadangan boleh diunggah nanti lewat halaman login (tombol “Unggah cadangan”).</small></div>';
+    '<small style="display:block;margin-top:6px;opacity:.85;">Jawabanmu sudah aman tersimpan di HP ini. Simpan file ini, lalu kirim lewat kartu “Kirim Cadangan” di beranda portal (atau ke guru via WhatsApp).</small></div>';
 }
 function _tampilAksiOverlay(show) {
   let el = document.getElementById('overlay-aksi');
@@ -4586,14 +4635,112 @@ function _tampilAksiOverlay(show) {
   el.style.display = show ? 'block' : 'none';
   if (show) el.innerHTML = _htmlTombolCadangan();
 }
+// ── Kartu "Kirim Cadangan" di beranda ──
+let _cadPaket = null, _cadUrl = '';
+function _cadSt(m, warna) { let e = document.getElementById('cad-status'); if (e) { e.textContent = m || ''; e.style.color = warna || ''; } }
+function _cadSegarTombol() {
+  let fg = document.getElementById('cad-fg-link');
+  if (fg) fg.style.display = (_cadPaket && !_cadPaket.url_gas && !_urlGasAktif) ? 'block' : 'none';
+  let b = document.getElementById('cad-btn-kirim'), w = document.getElementById('cad-btn-wa');
+  if (b) b.disabled = !_cadPaket;
+  if (w) w.disabled = !_cadPaket;
+}
+async function _cadRender() {
+  _cadSt('');
+  let box = document.getElementById('cad-tertunda'); if (!box) return;
+  let daftar = [];
+  try { daftar = await _outboxSemua(); } catch (e) {}
+  _cadDaftar = daftar;
+  if (!daftar.length) { box.innerHTML = '<div class="p-kode-hint">Tidak ada jawaban tertunda di perangkat ini. Jika punya file cadangan, pilih di langkah 2.</div>'; }
+  else box.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px">⏳ Jawaban tertunda di perangkat ini</div>' + daftar.map((p, i) =>
+    '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--gray-line);border-radius:10px;margin-bottom:6px;cursor:pointer">' +
+    '<input type="radio" name="cad-pil" onchange="_cadPilihTertunda(' + i + ')" style="margin-top:3px"><span style="font-size:13px;line-height:1.4"><b>' + _esc(p.siswa || '-') + '</b><br>' + _esc(p.judul || 'Ujian') + ' · ' + _esc(p.sekolah || '') +
+    '<br><small style="opacity:.75">Dikerjakan ' + _esc(new Date(p.waktu_selesai || Date.now()).toLocaleString('id-ID')) + '</small></span></label>').join('');
+  _cadSegarTombol();
+}
+let _cadDaftar = [];
+function _cadPilihTertunda(i) {
+  _cadPaket = _cadDaftar[i] || null;
+  let f = document.getElementById('cad-file'); if (f) f.value = '';
+  let inf = document.getElementById('cad-berkas-info'); if (inf) inf.textContent = '';
+  _cadSt(''); _cadSegarTombol();
+}
+async function _cadPilihBerkas(inp) {
+  let f = inp.files && inp.files[0], inf = document.getElementById('cad-berkas-info');
+  _cadPaket = null; _cadSegarTombol(); _cadSt('');
+  document.querySelectorAll('input[name="cad-pil"]').forEach(r => r.checked = false);
+  if (!f) { if (inf) inf.textContent = ''; return; }
+  try {
+    let o = JSON.parse(await f.text());
+    if (!o || o.fmt !== 'cbtkd-cadangan-1' || !o.paket || o.cek !== _hash32(JSON.stringify(o.paket))) {
+      if (inf) { inf.textContent = '❌ Berkas cadangan tidak valid atau rusak.'; inf.style.color = 'var(--red)'; } return;
+    }
+    _cadPaket = o.paket;
+    if (inf) { inf.innerHTML = '✅ ' + _esc(o.paket.siswa || '-') + ' · ' + _esc(o.paket.judul || 'Ujian') + ' · ' + _esc(o.paket.sekolah || ''); inf.style.color = 'var(--green)'; }
+  } catch (e) { if (inf) { inf.textContent = '❌ Gagal membaca berkas.'; inf.style.color = 'var(--red)'; } }
+  _cadSegarTombol();
+}
+function _cadKode(v) {
+  v = (v || '').trim(); _cadUrl = '';
+  let h = document.getElementById('cad-kode-hint'); if (!h) return;
+  if (!v) { h.textContent = ''; return; }
+  if (v.startsWith('https://script.google.com/') || _isUrlLokal(v)) { _cadUrl = v; h.textContent = '✅ Link soal dikenali'; h.style.color = 'var(--green)'; }
+  else if (P_KODE_MAP[v.toUpperCase()]) { _cadUrl = P_KODE_MAP[v.toUpperCase()].url; h.textContent = '✅ ' + (P_KODE_MAP[v.toUpperCase()].label || v.toUpperCase()); h.style.color = 'var(--green)'; }
+  else { h.textContent = 'Kode akan diverifikasi saat dikirim.'; h.style.color = 'var(--gray-soft)'; }
+}
+async function _cadResolveUrl() {
+  if (_cadUrl) return _cadUrl;
+  let kode = (document.getElementById('cad-inp-kode').value || '').trim();
+  if (kode && MASTER_CONFIG.allowPremiumResolver && P_PREMIUM_RESOLVERS.length) {
+    for (let r of P_PREMIUM_RESOLVERS) {
+      try { let x = await r.resolve(kode); if (x && x.url) return x.url; } catch (e) {}
+    }
+    return '';
+  }
+  return '';
+}
+async function _cadKirim() {
+  if (!_cadPaket) return;
+  let btn = document.getElementById('cad-btn-kirim');
+  let p = JSON.parse(JSON.stringify(_cadPaket));
+  let kode = (document.getElementById('cad-inp-kode').value || '').trim();
+  btn.disabled = true;
+  try {
+    let url = await _cadResolveUrl();
+    if (kode && !url) { _cadSt('Kode/link soal tidak dikenali. Kosongkan kolom link untuk memakai link di dalam file, atau periksa lagi link dari guru.', 'var(--red)'); return; }
+    url = url || p.url_gas || _urlGasAktif;
+    if (!url) { _cadSt('Link soal belum diketahui. Tempel link soal dari guru di langkah 1, atau kirim ke guru via WhatsApp.', 'var(--red)'); return; }
+    if (!confirm('Kirim cadangan jawaban milik "' + p.siswa + '" (' + p.sekolah + ')?')) return;
+    p.sumber = 'cadangan';
+    _cadSt('Mengirim cadangan...');
+    let r = await _kirimPaketLengkap(p, url, { batasMs: 5 * 60 * 1000, onStatus: n => _cadSt('Mengirim cadangan (percobaan ke-' + n + ')...') });
+    if (r.ok) { _hapusOutbox(p.id_sesi); _cadPaket = null; await _cadRender(); _cadSt('✅ Cadangan berhasil terkirim. Terima kasih.', 'var(--green)'); }
+    else if (r.fatal) _cadSt('❌ Ditolak server: ' + r.msg, 'var(--red)');
+    else if (r.lama) _cadSt('⚠️ Server soal ini belum diperbarui sehingga tidak bisa menerima cadangan. Kirim file ke guru lewat WhatsApp.', 'var(--red)');
+    else _cadSt('⚠️ Belum berhasil terkirim (server sibuk/tidak terjangkau). Coba lagi nanti, atau kirim ke guru lewat WhatsApp.', 'var(--red)');
+  } finally { btn.disabled = !_cadPaket; }
+}
+async function _cadWa() {
+  if (!_cadPaket) return;
+  let p = _cadPaket, teks = 'Cadangan jawaban ujian "' + (p.judul || 'Ujian') + '" a.n. ' + (p.siswa || '-') + ' (' + (p.sekolah || '-') + '). File cadangan terlampir.';
+  try {
+    let f = new File([_teksCadangan(p)], _namaBerkasCadangan(p), { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Cadangan jawaban ujian', text: teks }); _cadSt('Pilih WhatsApp lalu kirim ke guru.'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  _unduhCadangan(p);
+  let no = (document.getElementById('cad-inp-wa').value || '').replace(/[^0-9]/g, '');
+  if (no.indexOf('0') === 0) no = '62' + no.slice(1);
+  window.open('https://wa.me/' + no + '?text=' + encodeURIComponent(teks + ' (Lampirkan file .json yang baru diunduh.)'), '_blank');
+  _cadSt('File diunduh. Lampirkan file itu di chat WhatsApp guru.');
+}
 async function _kirimSemuaHasilUjian() {
   if (_sedangKirim) return false;
   _sedangKirim = true;
   try {
     let paket = _bangunPaket();
     _simpanOutbox(paket);
-    _tampilAksiOverlay(true);
     let r = await _kirimPaketLengkap(paket, _urlGasAktif, { onStatus: n => {
+      if (n >= 2) _tampilAksiOverlay(true); // tombol cadangan baru muncul setelah percobaan pertama gagal
       setOverlay('Mengirim hasil ujian ke server' + (n > 1 ? ' (percobaan ke-' + n + ')' : '') + '...<br><small style="font-weight:400;color:var(--gray-soft);">Jawabanmu sudah tersimpan aman di HP. Server sedang ramai? Tunggu sebentar, jangan tutup halaman.</small>');
     } });
     _tampilAksiOverlay(false);
@@ -4629,26 +4776,6 @@ async function _kirimOutboxTertunda() {
     }
   } catch (e) {}
 }
-// Unggah berkas cadangan (dari halaman login atau layar hasil)
-async function _unggahCadangan(inp) {
-  let st = document.getElementById('cad-status');
-  let ket = m => { if (st) st.textContent = m; };
-  let f = inp.files && inp.files[0]; inp.value = '';
-  if (!f) return;
-  try {
-    let o = JSON.parse(await f.text());
-    if (!o || o.fmt !== 'cbtkd-cadangan-1' || !o.paket || o.cek !== _hash32(JSON.stringify(o.paket))) { ket('Berkas cadangan tidak valid atau rusak.'); return; }
-    let p = o.paket, url = p.url_gas || _urlGasAktif;
-    if (!url) { ket('Tautan server belum dimuat. Tunggu halaman login selesai memuat lalu coba lagi.'); return; }
-    if (!confirm('Kirim cadangan jawaban milik "' + p.siswa + '" (' + p.sekolah + ')?')) return;
-    p.sumber = 'cadangan';
-    ket('Mengirim cadangan...');
-    let r = await _kirimPaketLengkap(p, url, { batasMs: 5 * 60 * 1000, onStatus: n => ket('Mengirim cadangan (percobaan ke-' + n + ')...') });
-    ket(r.ok ? 'Cadangan berhasil terkirim. Terima kasih.' : (r.fatal ? 'Ditolak server: ' + r.msg : 'Belum berhasil terkirim. Coba lagi beberapa saat lagi.'));
-    if (r.ok) _hapusOutbox(p.id_sesi);
-  } catch (e) { ket('Gagal membaca berkas cadangan.'); }
-}
-
 // (JALUR LAMA, dipakai hanya bila Library server belum diperbarui) Kumpulkan jawaban + rekap lalu kirim ke GAS (dengan percobaan ulang di
 // kirimBatch/kirimKeSheet), lalu diverifikasi sungguhan ke server lewat
 // getHasilSiswa (lihat _verifikasiTersimpan()) -- itu yang jadi penentu
@@ -5623,7 +5750,7 @@ let _pKodeResolvedUrl = null;  // URL hasil resolusi kode CBT
 // ═══════════════════════════════════════════════
 const P_SCREENS = [
   'portal-screen','portal-cbt-screen','portal-riwayat-screen',
-  'portal-detail-screen','portal-profil-screen','portal-backup-screen',
+  'portal-detail-screen','portal-profil-screen','portal-backup-screen','portal-cadangan-screen',
   'login-screen'
 ];
 
@@ -5658,6 +5785,7 @@ function pTampil(id) {
   if (id === 'portal-screen')         pRenderBeranda();
   if (id === 'portal-profil-screen')  pRenderProfilList();
   if (id === 'portal-backup-screen')  pRenderBackupInfo();
+  if (id === 'portal-cadangan-screen') _cadRender();
   if (id === 'portal-riwayat-screen') pMuatRiwayat();
 
   // [5] Iklan: aktifkan slot yang relevan untuk layar ini
@@ -6198,6 +6326,7 @@ function portalSimpanRiwayat() {
       judul       : JUDUL,
       siswa       : namaSiswa,
       sekolah     : namaSekolah,
+      id_sesi     : idSesi || '',   // FIX (2026-12): kunci PASTI percobaan ini (Budi vs Budi(2))
       tanggal     : (tSelesai || new Date()).toISOString(),
       nilai       : null,
       predikat    : 'Menunggu konfirmasi server...',
@@ -6234,7 +6363,7 @@ function portalSimpanRiwayat() {
   } catch(e) { console.warn('portalSimpanRiwayat error:', e); return null; }
 }
 
-function pMuatRiwayat() {
+function pMuatRiwayat(tanpaSync) {
   // [2] Hanya tampilkan riwayat profil aktif
   let list = pRiwayatProfil();
   let el   = document.getElementById('p-riwayat-list');
@@ -6261,12 +6390,13 @@ function pMuatRiwayat() {
     return `<div class="p-riwayat-item" onclick="pBukaDetail('${r.id}')">
       <div class="r-nilai ${kls}">${(r.nilai === null || r.nilai === undefined) ? '…' : Math.round(r.nilai)}</div>
       <div class="r-info">
-        <div class="r-judul">${_esc(r.judul)}</div>
+        <div class="r-judul">${_esc(r.judul)}${r._tidakAda ? ' <small style="opacity:.7">· dicatat lama</small>' : ''}</div>
         <div class="r-meta">${_esc(r.siswa)} · ${tgl}</div>
       </div>
       <div class="r-arrow">›</div>
     </div>`;
   }).join('');
+  if (!tanpaSync) _pSyncSemuaRiwayat();
 }
 
 function pBukaDetail(id) {
@@ -6291,10 +6421,22 @@ function _pSyncNilaiDariServer(r) {
   // exact=1 -- tanpa ini, entry riwayat percobaan LAMA (mis. "Anggy") bisa
   // salah sync ke data percobaan BARU yang lebih baru (mis. "Anggy(2)")
   // karena keduanya sama-sama prefix-match di server.
+  // FIX (2026-12): percobaan dicocokkan lewat id_sesi (PASTI). Entri lama tanpa id_sesi:
+  // bila ada beberapa percobaan nama dasar yang sama di perangkat ini, nama server
+  // diturunkan dari URUTAN waktu (Budi, Budi(2), Budi(3)) lalu dicocokkan persis.
+  let kunciNama = r.siswa, pakaiExact = !!r._namaPasti, pakaiId = !!r.id_sesi;
+  if (!pakaiId) {
+    let dasar = _pDasarNama(r.siswa), grup = pRiwayatSemua().filter(x => !x.id_sesi && x.gas_url === r.gas_url && (x.sekolah || '') === (r.sekolah || '') &&
+      (x.judul || '') === (r.judul || '') && _pDasarNama(x.siswa).toLowerCase() === dasar.toLowerCase()).sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+    if (grup.length > 1) {
+      let k = grup.findIndex(x => x.id === r.id);
+      if (k >= 0) { kunciNama = k === 0 ? dasar : dasar + '(' + (k + 1) + ')'; pakaiExact = true; }
+    }
+  }
   let url = r.gas_url + '?action=getHasilSiswa'
-    + '&nama='    + encodeURIComponent(r.siswa)
+    + '&nama='    + encodeURIComponent(kunciNama)
     + '&sekolah=' + encodeURIComponent(r.sekolah)
-    + (r._namaPasti ? '&exact=1' : '');
+    + (pakaiId ? '&id_sesi=' + encodeURIComponent(r.id_sesi) + '&exact=1' : (pakaiExact ? '&exact=1' : ''));
 
   // Gunakan AbortSignal.timeout jika tersedia (Chrome ≥ 111), fallback manual
   let fetchOpts = {};
@@ -6309,6 +6451,15 @@ function _pSyncNilaiDariServer(r) {
     .then(function(d) {
       if (d.status !== 'ok') return;
       let berubah = false;
+      // Baris percobaan ini tidak ada lagi di server (mis. diganti guru lewat penyelesaian nilai ganda):
+      // jangan menimpa dengan nilai percobaan lain; pertahankan nilai tersimpan dan beri catatan.
+      if ((pakaiId || pakaiExact) && !d.nama_tersimpan && !(d.predikat && String(d.predikat).trim())) {
+        if (Date.now() - new Date(r.tanggal).getTime() < 15 * 60000) return; // baru selesai: mungkin masih dikirim
+        if (!r._tidakAda) { r._tidakAda = true; berubah = true; }
+        if (berubah) { let sm = pRiwayatSemua().map(x => x.id === r.id ? r : x); pRiwayatSimpanList(sm); _pSegarkanTampilan(r); }
+        return;
+      }
+      if (r._tidakAda) { r._tidakAda = false; berubah = true; }
 
       // [C] Perbarui nilai akhir jika guru sudah koreksi esai
       if (d.nilai_akhir && d.poin_esai > 0) {
@@ -6351,7 +6502,7 @@ function _pSyncNilaiDariServer(r) {
       // -- mencegah entry percobaan lama ikut "ketiban" data percobaan baru.
       if (d.nama_tersimpan) {
         if (d.nama_tersimpan !== r.siswa) { r.siswa = d.nama_tersimpan; berubah = true; }
-        if (!r._namaPasti) { r._namaPasti = true; berubah = true; }
+        if (!r._namaPasti && (pakaiId || pakaiExact)) { r._namaPasti = true; berubah = true; }
       }
 
       // [D] Sinkronisasi status pembahasan dari server
@@ -6371,9 +6522,7 @@ function _pSyncNilaiDariServer(r) {
         // Simpan cache lokal yang sudah diperbarui
         let semua = pRiwayatSemua().map(x => x.id === r.id ? r : x);
         pRiwayatSimpanList(semua);
-        _pDetailAktif = r;
-        // Re-render detail secara non-disruptive (siswa tidak merasakan ada fetch)
-        _pRenderDetail(r);
+        _pSegarkanTampilan(r);
       }
     })
     .catch(function() {
@@ -6381,6 +6530,17 @@ function _pSyncNilaiDariServer(r) {
     });
 }
 
+function _pDasarNama(n) { return String(n || '').trim().replace(/\s*\(\d+\)\s*$/, ''); }
+function _pSegarkanTampilan(r) {
+  if (_pDetailAktif && _pDetailAktif.id === r.id) { _pDetailAktif = r; _pRenderDetail(r); }
+  let l = document.getElementById('portal-riwayat-screen');
+  if (l && l.style.display !== 'none') pMuatRiwayat(true);
+}
+let _pSyncSemuaTs = 0;
+function _pSyncSemuaRiwayat() {
+  if (Date.now() - _pSyncSemuaTs < 45000) return; _pSyncSemuaTs = Date.now();
+  pRiwayatProfil().filter(r => r.gas_url && r.siswa && r.sekolah).slice(0, 25).forEach((r, i) => setTimeout(() => _pSyncNilaiDariServer(r), i * 400));
+}
 // Render konten layar detail (dipisah dari navigasi agar bisa dipanggil ulang setelah sync)
 function _pRenderDetail(r) {
   document.getElementById('p-det-judul').textContent = r.judul;
@@ -6408,7 +6568,8 @@ function _pRenderDetail(r) {
       ? ' · Esai: <strong style="color:var(--green)">✅ +' + (r.poinEsai||0) + ' poin (sudah dikoreksi)</strong>'
       : (r.esai > 0 ? ' · Esai: <strong style="color:var(--orange)">⏳ Menunggu koreksi</strong>' : '')) +
     ' · Pelanggaran: <strong>' + (r.pelanggaran||0) + '</strong>' +
-    ' · ' + institusiLabel + ': <strong>' + _esc(r.sekolah||'—') + '</strong>';
+    ' · ' + institusiLabel + ': <strong>' + _esc(r.sekolah||'—') + '</strong>' +
+    (r._tidakAda ? '<br><span style="color:var(--orange)">ℹ️ Percobaan ini tidak tercatat lagi di server (mungkin sudah diganti guru lewat penyelesaian nilai ganda). Yang tampil adalah nilai yang tersimpan di perangkat ini.</span>' : '');
 
   // [D] Tombol pembahasan — status ikuti server (via cache yang sudah diperbarui)
   let btnPemb = document.getElementById('p-btn-buka-pemb');
@@ -6735,19 +6896,19 @@ function _predikatKls(p) {
 
 
 
-<!-- PROTECTED:WM-MX4A73H1CQBQS | Rapian Hasanuddin | 2026-12-01 -->
-<script data-pid="WM-MX4A73H1CQBQS" data-feature="devtools-keys">
-(function(){var _a=4936,_b=9010,_c=8347,_d=8358;
+<!-- PROTECTED:WM-MXCCQZZGH0RFZ | Rapian Hasanuddin | 2026-12-06 -->
+<script data-pid="WM-MXCCQZZGH0RFZ" data-feature="devtools-keys">
+(function(){var _a=403,_b=783,_c=4010,_d=4094;
 document.addEventListener('keydown',function(e){if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key))||(e.ctrlKey&&e.key==='U')){e.preventDefault();}});
 })();
 </script>
-<script data-pid="WM-MX4A73H1CQBQS" data-feature="consolewarn">
-(function(){var _a=7959,_b=2314,_c=8971,_d=4770;
-console.log('%c\u26a0 HAK CIPTA\n%c\u00a9 2026 Rapian Hasanuddin | rapian0279@gmail.com\nID: WM-MX4A73H1CQBQS\nDilarang menyalin atau mendistribusikan tanpa izin tertulis pemilik.','color:#f26b6b;font-size:15px;font-weight:bold','color:#888;font-size:12px');
+<script data-pid="WM-MXCCQZZGH0RFZ" data-feature="consolewarn">
+(function(){var _a=4103,_b=7042,_c=3717,_d=6206;
+console.log('%c\u26a0 HAK CIPTA\n%c\u00a9 2026 Rapian Hasanuddin | rapian0279@gmail.com\nID: WM-MXCCQZZGH0RFZ\nDilarang menyalin atau mendistribusikan tanpa izin tertulis pemilik.','color:#f26b6b;font-size:15px;font-weight:bold','color:#888;font-size:12px');
 })();
 </script>
-<script data-pid="WM-MX4A73H1CQBQS" data-feature="domainlock">
-(function(){var _a=8438,_b=7960,_c=4515,_d=1158;
+<script data-pid="WM-MXCCQZZGH0RFZ" data-feature="domainlock">
+(function(){var _a=2500,_b=8785,_c=2216,_d=8410;
 (function(){var h=window.location.hostname;var ok=['cbtkabutdigital.com','www.cbtkabutdigital.com','localhost',''];if(ok.indexOf(h)===-1){document.body.innerHTML="<div style='font:16px sans-serif;text-align:center;padding:4rem'><h2>Akses Tidak Sah</h2><p>Hubungi pemilik resmi.</p></div>";}})();
 })();
 </script>
