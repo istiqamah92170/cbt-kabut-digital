@@ -146,6 +146,25 @@
   .gh-item .gh-item-label { font-weight:700; font-size:13.5px; color:var(--heading); }
   .gh-item .gh-item-url { font-size:11.5px; color:var(--gray-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .gh-item.db-off { border-color:#f0b4b4; background:#fff6f6; }
+  /* Kartu link ujian + menu titik tiga (2026-12) */
+  .gh-item.gh-card { position:relative; align-items:flex-start; background:var(--white); border:1px solid var(--gray-line); box-shadow:0 1px 3px rgba(16,24,40,.06); border-radius:14px; padding:12px 8px 12px 12px; transition:box-shadow .15s, border-color .15s; }
+  .gh-item.gh-card:hover { box-shadow:0 4px 14px rgba(16,24,40,.10); border-color:var(--blue-light); }
+  .gh-item.gh-card.db-off { background:var(--white); border-color:#f0b4b4; }
+  .gh-item.gh-card input[type=checkbox] { margin-top:2px; }
+  .gh-kebab-wrap { position:relative; flex-shrink:0; }
+  .gh-kebab { width:34px; height:34px; border:none; border-radius:50%; background:transparent; color:var(--gray-mid); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .gh-kebab:hover, .gh-kebab[aria-expanded=true] { background:var(--blue-pale); color:var(--blue-main); }
+  .gh-kebab svg { width:20px; height:20px; fill:currentColor; display:block; }
+  .gh-menu { display:none; position:absolute; right:0; top:36px; z-index:60; min-width:224px; background:var(--white); border:1px solid var(--gray-line); border-radius:12px; box-shadow:0 10px 30px rgba(16,24,40,.18); padding:6px; }
+  .gh-menu.on { display:block; animation:ghMenuIn .12s ease-out; }
+  @keyframes ghMenuIn { from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;} }
+  .gh-menu button { width:100%; display:flex; align-items:center; gap:10px; text-align:left; border:none; background:transparent; padding:9px 10px; border-radius:8px; font-size:13px; font-weight:600; color:var(--heading); cursor:pointer; font-family:inherit; }
+  .gh-menu button:hover { background:var(--blue-pale); }
+  .gh-menu button .mi { width:20px; text-align:center; flex-shrink:0; }
+  .gh-menu hr { border:none; border-top:1px solid var(--gray-line); margin:4px 2px; }
+  .gh-menu button.bahaya { color:var(--red); }
+  .gh-menu button.bahaya:hover { background:var(--red-light, #fdecea); }
+  .gh-item-warn { font-size:11px; margin-top:3px; color:var(--orange, #d4550a); font-weight:600; }
   .gh-sw-wrap { display:flex; align-items:center; gap:8px; margin-top:5px; font-size:11.5px; font-weight:700; }
   .gh-sw { position:relative; display:inline-block; width:38px; height:21px; flex-shrink:0; }
   .gh-sw input { opacity:0; width:0; height:0; position:absolute; }
@@ -1497,23 +1516,88 @@ function ghRenderList() {
       '<span style="font-size:12px;font-weight:700;color:var(--gray-mid);" id="gh-hitung-entri-centang"></span>' +
     '</div>' +
     ghEntri.map((x, i) => `
-    <div class="gh-item${ghDbStatus(x).on === false ? ' db-off' : ''}">
+    <div class="gh-item gh-card${ghDbStatus(x).on === false ? ' db-off' : ''}">
       <input type="checkbox" ${x.centang !== false ? 'checked' : ''} onchange="ghToggleEntriCentang(${i}, this.checked)" style="width:17px;height:17px;accent-color:var(--blue-main);flex-shrink:0;">
       <div class="gh-item-info">
         <div class="gh-item-label">${ghEsc(x.label)}</div>
         <div class="gh-item-url">${ghEsc(x.url)}</div>
         <div style="font-size:11px;margin-top:2px;${x.tokenAdmin ? 'color:var(--blue-main);' : 'color:var(--red);'}">${x.tokenAdmin ? '🔑 Token admin diatur' : '⚠️ Token admin belum diatur (perlu untuk Sesi Ujian Aktif)'}</div>
+        ${x.url ? '' : '<div class="gh-item-warn">⚠️ Link GAS belum diisi: buka Spreadsheet salinan → Deploy → Aplikasi web, lalu tempel URL-nya lewat ⋮ → Ubah link.</div>'}
         ${ghDbSaklarHtml(x, i)}
       </div>
-      <button class="gh-btn gh-btn-ghost" onclick="ghSalinUrlEntri(${i})" title="Salin link / URL GAS ujian ini">📋</button>
-      <button class="gh-btn gh-btn-ghost" onclick="ghCetakEntri(${i})" title="Cetak soal (hitam putih, tanpa kunci)">🖨️</button>
-      <button class="gh-btn gh-btn-ghost" onclick="ghBukaSpreadsheetEntri(${i})" title="Buka Spreadsheet ujian ini">📗</button>
-      <button class="gh-btn gh-btn-ghost" onclick="ghEditTokenAdminEntri(${i})" title="Atur/ubah Token Admin">🔑</button>
-      <button class="gh-btn gh-btn-ghost" onclick="ghHapusEntri(${i})" title="Hapus">✕</button>
+      <div class="gh-kebab-wrap">
+        <button class="gh-kebab" aria-label="Menu ujian" aria-haspopup="true" aria-expanded="false" onclick="ghMenuEntri(event, ${i})"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <div class="gh-menu" id="gh-menu-${i}" role="menu">
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghSalinUrlEntri')"><span class="mi">📋</span>Salin link ujian</button>
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghBukaSpreadsheetEntri')"><span class="mi">📗</span>Buka Spreadsheet</button>
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghCetakEntri')"><span class="mi">🖨️</span>Cetak soal</button>
+          <hr>
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghEditTokenAdminEntri')"><span class="mi">🔑</span>Atur Token Admin</button>
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghEditUrlEntri')"><span class="mi">✏️</span>Ubah link / label</button>
+          <button role="menuitem" onclick="ghMenuAksi(${i}, 'ghDuplikatBersihEntri')"><span class="mi">🧬</span>Duplikat &amp; bersihkan data</button>
+          <hr>
+          <button role="menuitem" class="bahaya" onclick="ghMenuAksi(${i}, 'ghHapusEntriKonfirm')"><span class="mi">🗑️</span>Hapus dari daftar</button>
+        </div>
+      </div>
     </div>
   `).join('');
   ghUpdateHitungEntriCentang();
   if (!ghDbMulai) ghDbCekSemua(false);
+}
+
+// ===== Menu titik tiga di kartu link ujian =====
+function ghMenuTutup() {
+  document.querySelectorAll('.gh-menu.on').forEach(m => m.classList.remove('on'));
+  document.querySelectorAll('.gh-kebab[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+function ghMenuEntri(ev, i) {
+  ev.stopPropagation();
+  let m = document.getElementById('gh-menu-' + i), buka = m && !m.classList.contains('on');
+  ghMenuTutup();
+  if (buka) {
+    m.classList.add('on'); ev.currentTarget.setAttribute('aria-expanded', 'true');
+    // bila menu terpotong di bawah layar, buka ke atas
+    let r = m.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 8 && r.height < r.top) { m.style.top = 'auto'; m.style.bottom = '36px'; } else { m.style.top = ''; m.style.bottom = ''; }
+  }
+}
+function ghMenuAksi(i, fn) { ghMenuTutup(); try { let r = window[fn](i); if (r && r.catch) r.catch(e => ghToast('❌ ' + (e && e.message || e))); } catch (e) { ghToast('❌ ' + e.message); } }
+document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.gh-kebab-wrap')) ghMenuTutup(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ghMenuTutup(); });
+
+function ghHapusEntriKonfirm(i) {
+  let x = ghEntri[i]; if (!x) return;
+  if (confirm('Hapus "' + x.label + '" dari daftar Guru Hub?\n\n(Spreadsheet dan datanya di Google Drive TIDAK ikut terhapus.)')) ghHapusEntri(i);
+}
+function ghEditUrlEntri(i) {
+  let x = ghEntri[i]; if (!x) return;
+  let lb = prompt('Label ujian:', x.label || ''); if (lb === null) return;
+  let u = prompt('Link / URL GAS ujian (hasil Deploy > Aplikasi web):', x.url || ''); if (u === null) return;
+  lb = lb.trim(); u = u.trim();
+  if (!lb) { ghToast('Label tidak boleh kosong.'); return; }
+  let urlBerubah = u !== (x.url || '');
+  x.label = lb; x.url = u;
+  if (urlBerubah) { delete x.sheetUrl; }   // URL spreadsheet di-cache ulang dari server baru
+  ghSimpanEntri(); ghRenderList();
+}
+// Duplikat sekaligus bersihkan: server CBT ujian ini menyalin spreadsheetnya (Drive guru) lalu membersihkan SALINANNYA.
+async function ghDuplikatBersihEntri(i) {
+  let x = ghEntri[i]; if (!x) return;
+  if (!x.url) { ghToast('Link GAS ujian ini belum diisi.'); return; }
+  if (!x.tokenAdmin) { ghToast('Atur dulu Token Admin (⋮ → Atur Token Admin).'); return; }
+  let nama = prompt('Nama salinan spreadsheet:', 'Salinan - ' + x.label); if (nama === null) return;
+  if (!confirm('Duplikat "' + x.label + '" dan BERSIHKAN salinannya?\n\n' +
+    '• Dikosongkan (judul tetap): Soal, Jawaban, Rekap_Akhir, sesi terjadwal\n' +
+    '• Dihapus: sheet Analisis_CBT, Arsip_Ganda, Log_Cadangan\n' +
+    '• Dipertahankan: Konfigurasi\n\nSpreadsheet asli tidak diubah.')) return;
+  ghToast('🔄 Menyalin dan membersihkan... (bisa beberapa detik)');
+  let resp = await fetch(x.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'duplikatBersih', token_admin: x.tokenAdmin, nama: nama.trim() }) });
+  let h = await resp.json();
+  if (h.status !== 'ok') { ghToast('❌ ' + (h.msg || 'Gagal menduplikat.')); return; }
+  ghEntri.push({ label: h.nama || nama.trim() || ('Salinan - ' + x.label), url: '', tokenAdmin: x.tokenAdmin, sheetUrl: h.url, centang: false });
+  ghSimpanEntri(); ghRenderList();
+  ghToast('✅ Salinan dibuat: ' + (h.nama || ''));
+  if (confirm('Salinan berhasil dibuat dan dibersihkan.\n\nLangkah berikutnya:\n1. Buka spreadsheet salinan\n2. Ekstensi > Apps Script > Deploy > Deployment baru > Aplikasi web (Jalankan sebagai: Saya, Akses: Siapa saja)\n3. Salin URL-nya, lalu di Guru Hub pilih ⋮ > Ubah link pada kartu salinan\n4. Isi soal baru di sheet Soal\n\nBuka spreadsheet salinan sekarang?')) window.open(h.url, '_blank');
 }
 
 function ghToggleEntriCentang(i, checked) {
