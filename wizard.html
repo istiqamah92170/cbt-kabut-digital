@@ -647,6 +647,8 @@ function onOpen(){
     .addItem('Buka Kunci Semua Sheet', 'bukaKunciSheet')
     .addItem('Pasang Trigger (lakukan sekali)', 'pasangTrigger')
     .addItem('Hapus Cache Soal', 'hapusCache')
+    .addSeparator()
+    .addItem('Bersihkan Data Responden (untuk salinan)', 'bersihkanData')
     .addToUi();
 }
 
@@ -673,6 +675,10 @@ function pasangTrigger(){
 
 function hapusCache(){
   CBTKDLib.hapusCache();
+}
+
+function bersihkanData(){
+  CBTKDLib.bersihkanData(SpreadsheetApp.getActiveSpreadsheet());
 }
 
 function doGet(e){
