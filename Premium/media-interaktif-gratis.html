@@ -14,7 +14,7 @@ header.nvo{height:auto;padding-bottom:var(--nvh,0px)}#vi .tbar{position:sticky;t
 .tbs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:40;background:var(--bg);padding:6px 0;box-shadow:0 6px 8px -8px rgba(15,23,42,.35)}.tb{border:1px solid var(--c);background:var(--sf);color:var(--ct);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.tb.on{background:var(--c);color:#fff}.tb.lk{opacity:.7}.tb i{margin-right:5px}.tb .s,.tbar .btn .s{display:none}@media(max-width:600px){.tb .f,.tbar .btn .f{display:none}.tb .s,.tbar .btn .s{display:inline}.tb{padding:7px 10px;font-size:13px}.tb i{margin-right:3px}.tbar{gap:5px}.tbar .btn{padding:7px 10px;font-size:13px}.tbs{flex-wrap:nowrap;gap:5px}}.simf{width:100%;height:78vh;min-height:420px;border:1px solid var(--b);border-radius:12px;background:#fff;display:block}.mlk ul{margin:6px 0 0 18px}.atp{background:#eef2ff;color:#1e1b4b;border:1px solid #6366f1;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:.92em}.atp ul{margin:4px 0 0 18px;padding:0}
 .simbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.simfs{position:fixed;inset:0;z-index:85;background:var(--sf);color:var(--t);padding:8px;display:flex;flex-direction:column;margin:0}.simfs #simw{flex:1;min-height:0;display:flex;flex-direction:column}.simfs .simf{flex:1;height:auto;min-height:0;border-radius:8px}.simfs #simw p{display:none}
 .simfs #kgw{flex:1;min-height:0;display:flex;flex-direction:column}.simfs #kgw p{display:none}.pp{width:100%;border-collapse:collapse;font-size:14px}.pp th,.pp td{padding:6px 8px;border-bottom:1px solid var(--b);text-align:left}.pp tr.me td{background:#fef3c7;font-weight:700}.pp td:first-child{font-weight:700}textarea.kc{max-height:120px;overflow:auto}.card.fold>*:not(h3){display:none!important}.fh{cursor:pointer;-webkit-user-select:none;user-select:none}.fc{float:right;margin-top:4px;font-size:13px;transition:transform .2s}.card:not(.fold)>.fh .fc{transform:rotate(180deg)}#gd{max-height:60vh;overflow:auto}.lm{display:inline-block;margin:0 0 8px;color:var(--c);font-size:13px;cursor:pointer;text-decoration:underline}
-.m{color:var(--m);font-size:13px}.hide{display:none!important}.tbhid{display:none!important}.tbr{display:flex;gap:4px;margin:8px 0;border-bottom:2px solid var(--b);padding-bottom:6px}.tbr button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.3vw,14px);padding:8px 2px;border-radius:8px}body.blr #isi{filter:blur(18px);pointer-events:none}#blm{display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700;color:#7f1d1d}body.blr #blm{display:flex}#isi.nc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#isi.nc textarea{-webkit-user-select:text;user-select:text}@media print{#isi{display:none!important}}#msg{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--m);font-size:13px}#msg:not(:empty){padding:6px 0}
+.m{color:var(--m);font-size:13px}.hide{display:none!important}.tbhid{display:none!important}.dbh{margin:6px 0 4px;font-size:15px}.tbr{display:flex;gap:4px;margin:8px 0;border-bottom:2px solid var(--b);padding-bottom:6px}.tbr button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.3vw,14px);padding:8px 2px;border-radius:8px}body.blr #isi{filter:blur(18px);pointer-events:none}#blm{display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700;color:#7f1d1d}body.blr #blm{display:flex}#isi.nc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#isi.nc textarea{-webkit-user-select:text;user-select:text}@media print{#isi{display:none!important}}#msg{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--m);font-size:13px}#msg:not(:empty){padding:6px 0}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;font:inherit;margin:4px 0 8px}
 textarea{min-height:110px;font-size:13px}#dt textarea{max-height:220px;overflow-y:auto;resize:vertical}
 .btn{background:var(--c);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
@@ -241,7 +241,7 @@ MJF();</script>
   <details><summary class="m">Atau pakai Sheet yang sudah ada (manual)</summary>
   <p class="m">1) Bagikan Sheet sebagai <b>Editor</b> ke: <b id="al"></b> <button class="btn o sm" onclick="salinTeks($('al').textContent,function(o){T(o?'Email disalin.':'Salin manual.')})">Salin</button> 2) Tempel tautannya di bawah.</p>
   <input id="mu" placeholder="Tautan Google Sheet"><button class="btn o" onclick="akunTambah()">Tambah media</button></details>
-  <hr style="border:0;border-top:1px solid var(--b)"><h3><i class="fa-solid fa-database"></i> Database Siswa (pusat nilai semua media)</h3><div id="dbx" class="m">Memuat...</div><div id="dbs"></div></section>
+  <hr style="border:0;border-top:1px solid var(--b)"><h3><i class="fa-solid fa-database"></i> Database Siswa (pusat nilai semua media)</h3><div id="dbx" class="m">Memuat...</div></section>
 <section id="gv" class="hide"><button class="btn o sm" onclick="balikMedia()">Kembali ke daftar media</button>
   <div class="row" style="margin-bottom:4px"><a id="bsh" class="btn o hide" target="_blank" rel="noopener" style="text-decoration:none"><i class="fa-solid fa-table"></i> Buka Sheet</a></div>
   <div class="card fd" id="pu"><h3>1. Pengaturan utama</h3>
@@ -450,7 +450,7 @@ MJF();</script>
 var MODE='guru',EDISI='gratis',FIT={},$=function(i){return document.getElementById(i)};
 var NL=0;
 function lod(d){NL=Math.max(0,NL+d);var e=$('lo');if(e)e.classList.toggle('hide',NL<=0)}
-var API='https://script.google.com/macros/s/AKfycbx4yPx6LtdCQYqmj9Qi_ULWEjZJ4Ir2sk0D8fBdSh9VXdM7UFfmEpAJZDjbTkObCbBk3g/exec',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
+var API='GANTI_URL_API_MEDIA',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
 function run(fn){var a=[].slice.call(arguments,1),q=fn!='cariNama'&&fn!='siswaLanggar'&&!/^akunDb(Baca|Rencana|Susun|Rekap)/.test(fn);if(q)lod(1);var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},/^akunDb/.test(fn)?170000:60000):0,ab=false;return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a,t:MT,tiket:TK}),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(o){clearTimeout(tm);if(q)lod(-1);if(!o.ok)throw new Error(o.msg||'Gagal.');return o.v},function(e){clearTimeout(tm);if(q)lod(-1);throw new Error(e&&e.name=='AbortError'?'Waktu habis (timeout) saat menghubungi server.':(e instanceof Error&&e.message&&!/fetch|network|Failed|json|JSON|Unexpected/i.test(e.message)?e.message:'Tidak bisa terhubung ke server.'))})}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function T(s){$('msg').textContent=s||''}
@@ -1484,7 +1484,7 @@ function sHitung(){var amb=Math.max(0,Math.min(100,+$('ab').value||0)),P=RS.per.
  var akt=RS.per.map(function(p,i){return!p.uj&&!p.pt&&RS.siswa.some(function(s){return!!s.n[i]})}),atg=RS.per.map(function(p,i){return!p.uj&&!!p.pt&&RS.siswa.some(function(s){return!!s.n[i]})}),Pt=atg.filter(Boolean).length,Pa=akt.filter(Boolean).length,B=RS.bobot||{t:20,uh:30,uts:20,uas:30},DB=(RS.db&&RS.db.siswa)||{};
  return RS.siswa.map(function(s,si){var tun=0,bel=[],rem=[],rem2=[],uhs=0,tps=0,tgx=s.tg;
   s.n.forEach(function(c,i){var no=RS.per[i].no;if(c&&akt[i])uhs+=c.t;if(c&&atg[i])tps+=c.t;if(!c||!c.k){bel.push(no);return}if(c.t>=amb)tun++;else{rem.push(no);if(!c.m)rem2.push(no)}});
-  var blm=bel.concat(rem).sort(function(a,b){return IDX[a]-IDX[b]});if(s.tgs||s.tg===''){var sn=RS.stgN||0;if(sn+Pt)tgx=Math.round(((s.tgs?(+s.tg||0)*sn:0)+tps)/(sn+Pt)*10)/10}var rata=Pa?Math.round(uhs/Pa*10)/10:null,u=DB[sNk(s.nama)]||{},uts=u.uts===undefined?'':u.uts,uas=u.uas===undefined?'':u.uas;
+  var blm=bel.concat(rem).sort(function(a,b){return IDX[a]-IDX[b]});var smn=s.tgn||0,mm=(s.tgm===''||s.tgm===undefined)?null:+s.tgm,den=smn+Pt+(mm===null?0:1);tgx=den?Math.round(((s.tgsum||0)+tps+(mm===null?0:mm))/den*10)/10:'';var rata=Pa?Math.round(uhs/Pa*10)/10:null,u=DB[sNk(s.nama)]||{},uts=u.uts===undefined?'':u.uts,uas=u.uas===undefined?'':u.uas;
   return{i:si,nama:s.nama,n:s.n,tun:tun,bel:bel,rem:rem,rem2:rem2,blm:blm,rata:rata,tg:tgx===undefined?'':tgx,uts:uts,uas:uas,na:nilaiAkhirJs(tgx,rata,uts,uas,B),ok:P>0&&tun==P,pa:Pa}})}
 function sKet(h){if(h.ok)return'Tuntas semua';var t='Belum tuntas: '+h.blm.map(function(n){return LN(n)}).join(', ');return t}
 function sRender(){var q0=$('rfpa');if(q0&&!q0.innerHTML)q0.innerHTML=btnRefPenuhSemua();if(!RS)return;var o=$('ah');
@@ -2039,7 +2039,7 @@ function dbLaporanHtml(g){var l=g&&g.laporan;if(!l)return'';var m=l.media||[],c=
  if(bm.length||bc.length)h+='<button class="btn" onclick="dbUlangGagal()">Ulangi yang gagal / belum terbaca</button>';
  return h+'</div>'}
 var DBR=null,DBRs='';
-function dbRekap(){return DBR?DBR.r:((DBI&&DBI.ringkas&&DBI.ringkas.rekap)||[])}
+function dbRekap(){return DBR&&DBR.r?DBR.r:((DBI&&DBI.ringkas&&DBI.ringkas.rekap)||[])}
 function dbRekapMuat(){if(DBR){dbFilterIsi();dbSaring();return}run('akunDbRekap').then(function(r){DBR=r;dbFilterIsi();dbSaring()}).catch(function(){})}
 function dbFilterIsi(){var g=DBI&&DBI.ringkas;if(!g)return;var R=dbRekap(),ks={},ms={};R.forEach(function(x){ks[String(x[2]||'-')]=1;ms[String(x[0]||'')]=1});
  function isi(id,v,pre){var o=$(id);if(!o)return;var cur=o.value;o.innerHTML=pre+v;o.value=cur}
@@ -2051,37 +2051,71 @@ function dbTampil(){var r=DBI,h='';
  if(r&&r.sinkron!==DBRs){DBR=null;DBRs=r.sinkron}
  if(!r||!r.ada){h='<p class="m">Satu Google Sheet di Drive Anda yang menjadi pusat semua nilai: siswa per mapel dan media, nilai per pertemuan, dan ujian. Tersedia untuk akun gratis dan premium. PIN siswa tidak disalin.</p><button class="btn" onclick="dbBuat()">Buat Database Siswa otomatis</button> <details style="margin-top:6px"><summary class="m">Atau pakai Sheet yang sudah ada</summary><p class="m">Bagikan Sheet kosong sebagai <b>Editor</b> ke akun layanan (sama seperti media), lalu tempel tautannya.</p><input id="dbu" placeholder="Tautan Google Sheet"><button class="btn o" onclick="dbTaut()">Tautkan</button></details>'}
  else{var g=r.ringkas;
-  h='<div class="card" style="margin:0 0 8px"><p style="margin:0"><span class="chip">Terhubung</span> <a href="'+E(r.url)+'" target="_blank" rel="noopener">Buka di Google Sheet</a></p><p class="m" style="margin:4px 0 8px">'+(r.sinkron?'Terakhir sinkron: '+E(r.sinkron):'Belum pernah disinkronkan.')+(g?' | '+g.nSiswa+' siswa, '+g.nNilai+' nilai':'')+'</p><button class="btn" onclick="dbSinkron()"><i class="fa-solid fa-rotate"></i> Sinkronkan semua</button> <button class="btn o" onclick="dbPilihBuka()"><i class="fa-solid fa-list-check"></i> Sinkron sebagian</button> <span class="m">Sinkronkan semua agar nilai terbaru dari semua media dan CBT masuk; sebagian = pilih media tertentu (lebih cepat).</span><div id="dbp"></div></div>';
-  var TB=['Nilai Siswa','Persentase','Sambung CBT','Lainnya'];
-  h+='<div class="tbr">'+TB.map(function(t,k){return'<button class="btn '+(k==DBT?'':'o')+' dbtb" id="dbtb'+k+'" onclick="dbTab('+k+')">'+(k+1)+'. '+t+'</button>'}).join('')+'</div>';
-  /* 1. NILAI SISWA */
-  h+='<div class="dbtab" id="dbtab0" style="display:'+(DBT==0?'block':'none')+'">';
-  if(g){h+='<p class="m">Pilih kelas atau mapel, lihat nilainya, lalu isi kolom Tugas langsung di tabel bila perlu. Nilai akhir menghitung otomatis sesuai tab Persentase.</p><div class="row"><select id="dbfk" onchange="dbSaring()"></select><select id="dbfm" onchange="dbSaring()"></select><select id="dbfc" onchange="dbSaring()"></select></div><input id="dbq" placeholder="Cari nama atau kelas" oninput="dbSaring()"><p class="m" id="dbjml"></p><p class="m" id="dbbb"></p><div style="overflow:auto;max-height:340px"><table class="pp" id="dbt"></table></div><p style="margin-top:8px"><button class="btn" onclick="dbGambarPilih()"><i class="fa-solid fa-image"></i> Buat foto rekap (pilih kelas dan mapel)</button></p><div id="dbg"></div>'}
+  h='<div class="card" style="margin:0 0 8px"><p style="margin:0"><span class="chip">Terhubung</span> <a href="'+E(r.url)+'" target="_blank" rel="noopener">Buka di Google Sheet</a></p><p class="m" style="margin:4px 0 8px">'+(r.sinkron?'Terakhir sinkron: '+E(r.sinkron):'Belum pernah disinkronkan.')+(g?' | '+g.nSiswa+' siswa, '+g.nNilai+' nilai':'')+'</p><button class="btn" onclick="dbSinkron()"><i class="fa-solid fa-rotate"></i> Sinkronkan semua</button> <button class="btn o" onclick="dbPilihBuka()"><i class="fa-solid fa-list-check"></i> Sinkron sebagian</button> <span class="m">Sebagian = pilih media tertentu (lebih cepat).</span><div id="dbp"></div><div id="dbs"></div>'+(g?dbLaporanHtml(g):'')+'</div>';
+  var TB=['Nilai','Tugas','CBT','Lainnya'];
+  h+='<div class="tbr">'+TB.map(function(t,k){return'<button class="btn '+(k==DBT?'':'o')+' dbtb" id="dbtb'+k+'" onclick="dbTab('+k+')">'+t+'</button>'}).join('')+'</div>';
+  /* TAB 1: NILAI (persentase + tabel nilai) */
+  h+='<div class="dbtab" id="dbtab0" style="display:'+(DBT==0?'block':'none')+'"><h4 class="dbh">Nilai siswa dan persentase nilai akhir</h4>';
+  if(g){h+='<p class="m">Pilih media, atur persentasenya, lalu lihat nilai semua siswa. Isian Tugas manual dan persentase tersimpan otomatis.</p>'+dbBobotHtml()+dbKolomHtml()+'<p class="m" id="dbjml"></p><div style="overflow:auto;max-height:420px"><table class="pp" id="dbt"></table></div><p style="margin-top:8px"><button class="btn" onclick="dbGambarPilih()"><i class="fa-solid fa-image"></i> Buat foto rekap (pilih kelas dan mapel)</button></p><div id="dbg"></div>'}
   else h+='<p class="m">Belum ada data. Tekan Sinkronkan semua.</p>';
   h+='</div>';
-  /* 2. PERSENTASE */
-  h+='<div class="dbtab" id="dbtab1" style="display:'+(DBT==1?'block':'none')+'">'+(g?'<p class="m">Atur bobot nilai akhir per media (jumlah harus 100), kolom Tugas, dan ujian/CBT mana yang ditampilkan. Pengaturan ini dipakai tabel dan foto rekap.</p><p class="m"><b>Asal nilai Tugas:</b> '+tugasInfo()+'</p>'+dbKolomHtml():'<p class="m">Sinkronkan dulu.</p>')+'</div>';
-  /* 3. SAMBUNG CBT */
-  h+='<div class="dbtab" id="dbtab2" style="display:'+(DBT==2?'block':'none')+'">'
-   +'<p class="m"><b>Langkah:</b> (a) hubungkan link soal CBT, (b) pasangkan dengan media kelasnya, (c) sinkronkan ulang.</p>'
-   +'<details><summary class="m">(a) Hubungkan soal CBT (login kelas-nama-PIN dan nilai CBT)</summary><p class="m">Tempel link soal CBT (alamat /exec atau link siswa) dan Token Admin ujian. Cocok untuk akun gratis. Siswa lalu masuk CBT dengan memilih kelas, nama, dan PIN, dan nilai CBT ikut masuk saat Sinkronkan.</p><input id="dbc" placeholder="Link soal CBT"><input id="dbk" type="password" placeholder="Token Admin ujian"><input id="dbm" placeholder="Mapel ujian ini (mis. IPA), opsional bila sudah dipasangkan" maxlength="80"><select id="dbpm"></select><button class="btn o" onclick="dbCbt(1)">Hubungkan</button> <button class="btn o sm" onclick="dbCbt(0)">Lepas</button></details>'
-   +'<details style="margin-top:8px"><summary class="m">(b) Pasangan CBT dan media (agar nilai CBT masuk ke media yang tepat)</summary><button class="btn o" onclick="dbPasangBuka()">Atur pasangan</button><div id="dbpg"></div></details>'
-   +'<details style="margin-top:8px"><summary class="m">Nilai ganda CBT (Budi(2), Budi(3), ...)'+(g&&g.cbt&&g.cbt.ganda?' - '+g.cbt.ganda+' menunggu keputusan':'')+'</summary><p class="m">Pengerjaan ulang di CBT diberi angka di belakang nama. Pilih nilai yang dipakai supaya rekap database bersih.</p><button class="btn o" onclick="dbGandaMuat()">Periksa nilai ganda</button><div id="dbn"></div></details></div>';
-  /* 4. LAINNYA */
-  h+='<div class="dbtab" id="dbtab3" style="display:'+(DBT==3?'block':'none')+'">';
-  if(g){h+=dbLaporanHtml(g)+'<p class="m">Ringkasan per media'+(g.cbt?' | CBT: '+g.cbt.ujian+' ujian tersinkron, '+g.cbt.nilai+' nilai':'')+'</p><div style="overflow:auto"><table class="pp"><tr><th>Media</th><th>Mapel</th><th>Siswa</th><th>Rata-rata</th></tr>'+g.media.map(function(m){return'<tr><td>'+E(m.nama)+'</td><td>'+E(m.mapel)+'</td><td>'+m.siswa+'</td><td>'+(m.rata===null?'-':m.rata)+'</td></tr>'}).join('')+'</table></div>'}
-  h+='<p style="margin-top:10px"><button class="btn o sm" onclick="dbLepas()">Lepas database dari media ini</button></p></div>'}
+  /* TAB 2: INFO TUGAS */
+  h+='<div class="dbtab" id="dbtab1" style="display:'+(DBT==1?'block':'none')+'"><h4 class="dbh">Info tugas per kelas</h4><p class="m">Semua tugas yang terhubung, dikelompokkan per kelas dan media tujuannya. Hanya informasi (tanpa nilai akhir). Tekan Muat untuk membaca data terbaru dari media.</p><button class="btn o sm" onclick="dbInfoMuat(1)"><i class="fa-solid fa-rotate"></i> Muat / segarkan</button><div id="dbif"></div></div>';
+  /* TAB 3: CBT */
+  h+='<div class="dbtab" id="dbtab2" style="display:'+(DBT==2?'block':'none')+'"><h4 class="dbh">Sambungkan soal CBT</h4>'
+   +'<details><summary><b>1. Hubungkan soal CBT</b></summary><p class="m">Tempel link soal CBT (alamat /exec atau link siswa) dan Token Admin ujian. Siswa lalu masuk CBT dengan memilih kelas, nama, dan PIN; nilai CBT ikut masuk saat Sinkronkan.</p><input id="dbc" placeholder="Link soal CBT"><input id="dbk" type="password" placeholder="Token Admin ujian"><input id="dbm" placeholder="Mapel ujian ini (mis. IPA), opsional bila sudah dipasangkan" maxlength="80"><select id="dbpm"></select><button class="btn o" onclick="dbCbt(1)">Hubungkan</button> <button class="btn o sm" onclick="dbCbt(0)">Lepas</button></details>'
+   +'<details style="margin-top:8px"><summary><b>2. Pasangkan CBT dengan media</b></summary><p class="m">Agar nilai CBT masuk ke media yang tepat. Tanpa pasangan, nilai dicocokkan lewat nama mapel.</p><button class="btn o" onclick="dbPasangBuka()">Atur pasangan</button><div id="dbpg"></div></details>'
+   +'<details style="margin-top:8px"><summary><b>3. Nilai ganda (pengerjaan ulang)</b>'+(g&&g.cbt&&g.cbt.ganda?' <span class="chip">'+g.cbt.ganda+' menunggu keputusan</span>':'')+'</summary><p class="m">Pengerjaan ulang di CBT diberi angka di belakang nama, mis. Budi(2). Pilih nilai yang dipakai supaya rekap bersih.</p><button class="btn o" onclick="dbGandaMuat()">Periksa nilai ganda</button><div id="dbn"></div></details></div>';
+  /* TAB 4: LAINNYA */
+  h+='<div class="dbtab" id="dbtab3" style="display:'+(DBT==3?'block':'none')+'"><h4 class="dbh">Ringkasan media</h4>';
+  if(g){h+='<p class="m">'+(g.cbt?'CBT: '+g.cbt.ujian+' ujian tersinkron, '+g.cbt.nilai+' nilai.':'')+'</p><div style="overflow:auto"><table class="pp"><tr><th>Media</th><th>Mapel</th><th>Siswa</th><th>Rata-rata UH</th></tr>'+g.media.map(function(m){return'<tr><td>'+E(m.nama)+'</td><td>'+E(m.mapel)+'</td><td>'+m.siswa+'</td><td>'+(m.rata===null?'-':m.rata)+'</td></tr>'}).join('')+'</table></div>'}
+  h+='<h4 class="dbh" style="margin-top:14px">Putuskan database</h4><p class="m">Melepas database dari akun ini. Sheet di Drive Anda tidak dihapus.</p><button class="btn o sm" onclick="dbLepas()">Lepas database dari media ini</button></div>'}
  $('dbx').innerHTML=h;
  var pm=$('dbpm');if(pm)pm.innerHTML='<option value="">Pasangkan dengan media (disarankan)</option>'+((ACC&&ACC.media)||[]).map(function(m){return'<option value="'+E(m.t)+'">'+E(m.nama)+'</option>'}).join('');
  if(r&&r.ada&&r.ringkas){dbFilterIsi();dbSaring();dbRekapMuat();fotoTampil('dbg','db')}}
+
+var DBIF=null,DBIFs={k:'',m:'',j:'',t:'',s:'',q:''};
+function dbInfoMuat(p){var o=$('dbif');if(!o)return;if(DBIF&&!p){dbInfoGambar();return}o.innerHTML='<p class="m">Memuat...</p>';lod(1);run('akunDbTugasInfo').then(function(r){lod(-1);DBIF=r.media;dbInfoGambar()}).catch(function(e){lod(-1);o.innerHTML='<p class="m no">Gagal memuat: '+E(e&&e.message||e)+'</p>'})}
+/* kumpulkan semua item per media: otomatis dari server + kolom CBT/ujian dari rekap + manual */
+function dbInfoSusun(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],us=(g&&g.ujSrc)||[],p=dbPref(),R=dbRekap(),out=[];
+ (DBIF||[]).forEach(function(m){var its=m.items.map(function(x,i){return{j:x.jenis,l:x.label,a:x.asal,i:i,src:'s'}});
+  var cb=[];uj.forEach(function(nm,ci){var ada=R.some(function(r){return r[0]===m.media&&dbAda(r[9+ci])});if(ada)cb.push({j:'CBT/Ujian',l:nm,a:us[ci]||'CBT',ci:ci,src:'c',tg:!!(p.g&&p.g[nm])})});
+  var klp={};m.siswa.forEach(function(s){klp[s.k]=1});
+  var kl=Object.keys(klp).sort().map(function(k){var rows=m.siswa.filter(function(s){return s.k===k}).map(function(s){var rr=R.filter(function(r){return r[0]===m.media&&String(r[2])===s.k&&norm(r[3])===norm(s.n)})[0];
+    var cells=its.map(function(q){return s.v[q.i]}).concat(cb.map(function(q){var v=rr?rr[9+q.ci]:'';return dbAda(v)?+v:null}));
+    return{n:s.n,c:cells,m:s.m===''?null:+s.m,r:rr}});return{k:k,rows:rows}});
+  out.push({media:m.media,mapel:m.mapel,items:its.concat(cb),klp:kl,galat:m.galat})});
+ return out}
+function norm(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim()}
+function dbInfoGambar(){var o=$('dbif');if(!o||!DBIF)return;var S=dbInfoSusun(),F=DBIFs;
+ var kls={},mds=[],jns={},tgs=[];S.forEach(function(m){mds.push(m.media);m.klp.forEach(function(k){kls[k.k]=1});m.items.forEach(function(q){jns[q.j]=1;tgs.push(m.media+' | '+q.l)})});jns['Manual']=1;
+ function opt(a,sel,all){return'<option value="">'+all+'</option>'+a.map(function(v){return'<option'+(v===sel?' selected':'')+'>'+E(v)+'</option>'}).join('')}
+ var bar='<div class="row" style="margin-top:8px"><select onchange="DBIFs.k=this.value;dbInfoGambar()">'+opt(Object.keys(kls).sort(),F.k,'Semua kelas')+'</select><select onchange="DBIFs.m=this.value;dbInfoGambar()">'+opt(mds,F.m,'Semua media')+'</select><select onchange="DBIFs.j=this.value;dbInfoGambar()">'+opt(Object.keys(jns),F.j,'Semua jenis tugas')+'</select></div>'
+  +'<div class="row"><select onchange="DBIFs.t=this.value;dbInfoGambar()">'+opt(tgs,F.t,'Semua tugas')+'</select><select onchange="DBIFs.s=this.value;dbInfoGambar()"><option value="">Semua status</option><option value="b"'+(F.s=='b'?' selected':'')+'>Belum ada nilai</option><option value="a"'+(F.s=='a'?' selected':'')+'>Sudah lengkap</option></select><input placeholder="Cari nama siswa" value="'+E(F.q)+'" oninput="DBIFs.q=this.value;clearTimeout(window.DBQT);window.DBQT=setTimeout(dbInfoGambar,300)"></div>';
+ var h='',nI=0,nB=0,nS=0;
+ S.forEach(function(m){if(F.m&&F.m!==m.media)return;
+  var cols=m.items.map(function(q,i){return{q:q,i:i}}).filter(function(c){return(!F.j||F.j===c.q.j)&&(!F.t||F.t===m.media+' | '+c.q.l)});
+  var showMan=!F.j||F.j==='Manual';if(F.t)showMan=false;
+  m.klp.forEach(function(k){if(F.k&&F.k!==k.k)return;
+   var rows=k.rows.filter(function(r){if(F.q&&norm(r.n).indexOf(norm(F.q))<0)return false;
+    var vs=cols.map(function(c){return r.c[c.i]}).concat(showMan?[r.m]:[]);var kos=vs.some(function(v){return v===null||v===undefined});
+    if(F.s=='b'&&!kos)return false;if(F.s=='a'&&kos)return false;return true});
+   if(!rows.length)return;nS+=rows.length;nI+=cols.length;
+   h+='<div class="card" style="margin:10px 0"><b>Kelas '+E(k.k)+'</b> <span class="m">| masuk ke media: '+E(m.media)+(m.mapel?' ('+E(m.mapel)+')':'')+' | '+rows.length+' siswa</span>';
+   if(m.galat)h+='<p class="m no">Media ini tidak bisa dibaca: '+E(m.galat)+'</p>';
+   if(!cols.length&&!showMan)h+='<p class="m">Belum ada tugas terhubung untuk kelas ini.</p>';
+   else{h+='<div style="overflow:auto"><table class="pp"><tr><th>Siswa</th>'+cols.map(function(c){return'<th>'+E(c.q.l)+'<br><span class="chip">'+E(c.q.j)+'</span><br><span class="m">'+(c.q.src=='c'?'pasangan: '+E(m.media)+(c.q.tg?' (dihitung sebagai Tugas)':' (tidak dihitung sebagai Tugas)'):(c.q.j=='Media lain'?'asal: '+E(c.q.a)+' ➜ Tugas '+E(m.media):'Tugas '+E(m.media)))+'</span></th>'}).join('')+(showMan?'<th>Manual<br><span class="m">isian guru</span></th>':'')+'</tr>'
+     +rows.map(function(r){var cells=cols.map(function(c){var v=r.c[c.i];if(v===null||v===undefined){nB++;return'<td class="m">-</td>'}return'<td>'+v+'</td>'}).join('')+(showMan?(r.m===null?'<td class="m">-</td>':'<td>'+r.m+'</td>'):'');return'<tr><td>'+E(r.n)+'</td>'+cells+'</tr>'}).join('')+'</table></div>'}
+   h+='</div>'})});
+ o.innerHTML=bar+'<p class="m">'+nS+' siswa ditampilkan'+(nB?', '+nB+' sel belum ada nilai (tanda -)':'')+'. Tanda - = belum ada nilai atau kelas itu belum mengerjakan.</p>'+(h||'<p class="m">Tidak ada data sesuai filter.</p>')}
 var DBT=0;
-function dbTab(k){DBT=k;for(var i=0;i<4;i++){var t=$('dbtab'+i),b=$('dbtb'+i);if(t)t.style.display=i==k?'block':'none';if(b)b.className='btn '+(i==k?'':'o')+' dbtb'}if(k==0)dbSaring()}
+function dbTab(k){DBT=k;if(k==1&&!DBIF)dbInfoMuat();for(var i=0;i<4;i++){var t=$('dbtab'+i),b=$('dbtb'+i);if(t)t.style.display=i==k?'block':'none';if(b)b.className='btn '+(i==k?'':'o')+' dbtb'}if(k==0)dbSaring()}
 var DPS=null;
 function dbPasangBuka(){var o=$('dbpg');if(o.innerHTML){o.innerHTML='';return}run('akunDbPilihan').then(function(r){DPS=r;
  o.innerHTML='<div class="card" style="margin:8px 0"><b>Pasangan CBT dan media</b><p class="m">Pasangkan tiap link soal CBT dengan media (kelas) yang sama. Nilai CBT masuk ke rekap media itu: tugas pertemuan dari media, ujian dari CBT. Link yang belum dipasangkan dicocokkan lewat mapel saja.</p>'+(r.cbt.length?r.cbt.map(function(c,i){return'<div class="row"><b>'+E(c.nama)+'</b><span><select id="dpg'+i+'" onchange="dbPasang('+i+')"><option value="">(belum dipasangkan)</option>'+r.media.map(function(m){return'<option value="'+E(m.t)+'"'+(m.t==c.media?' selected':'')+'>'+E(m.nama)+'</option>'}).join('')+'</select></span></div>'}).join(''):'<p class="m">Belum ada link CBT yang terhubung.</p>')+'</div>'}).catch(er)}
 function dbPasang(i){var c=DPS.cbt[i],v=$('dpg'+i).value;run('akunDbPasang',c.i,v).then(function(){c.media=v;T(v?'Dipasangkan. Sinkronkan ulang agar rekap diperbarui.':'Pasangan dilepas.')}).catch(er)}
 var DGS=null;
-function dbRows(forFoto){var q=(($('dbq')||{}).value||'').trim().toLowerCase(),k=forFoto?'':(($('dbfk')||{}).value||''),m=forFoto?'':(($('dbfm')||{}).value||''),c=forFoto?'':(($('dbfc')||{}).value||''),g=DBI&&DBI.ringkas;if(!g)return[];var uj=g.ujian||[],us=g.ujSrc||[];
+function dbRows(forFoto){var q='',k='',m=forFoto?'':((dbBobotMedia()||{}).nama||''),c='',g=DBI&&DBI.ringkas;if(!g)return[];var uj=g.ujian||[],us=g.ujSrc||[];
  function ada(v){return v!==''&&v!==undefined&&v!==null}
  function cbtAda(x){for(var i=0;i<uj.length;i++)if(/CBT/.test(us[i]||'')&&ada(x[9+i]))return true;return false}
  return dbRekap().filter(function(x){if(forFoto&&DGS&&(!DGS.k[String(x[2]||'-')]||!DGS.m[String(x[1]||'')]))return false;
@@ -2104,45 +2138,61 @@ var RE_UTS_C=/\b(uts|pts|sts|ujian\s+tengah)/i,RE_UAS_C=/\b(uas|pas|pat|sas|ujia
 function dbPref(){var p=null;try{p=JSON.parse(localStorage.getItem('dbpref')||'null')}catch(e){}return p&&typeof p=='object'?p:{t:0,h:{},g:{}}}
 function dbPrefSimpan(p){try{localStorage.setItem('dbpref',JSON.stringify(p))}catch(e){}}
 /* kolom ujian: h = disembunyikan (nama kolom), g = dihitung sebagai Tugas (nama kolom). t = tampilkan kolom Tugas. */
-function dbKol(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],p=dbPref(),r={t:!!p.t,uj:[],tg:[]};uj.forEach(function(j,i){if(p.g&&p.g[j])r.tg.push(i);else if(!(p.h&&p.h[j]))r.uj.push(i)});return r}
+function dbTOn(){var g=DBI&&DBI.ringkas,M=(g&&g.media)||[];return M.some(function(m){return m.b&&+m.b.t>0})}
+function dbKol(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],p=dbPref(),r={t:dbTOn(),uj:[],tg:[]};uj.forEach(function(j,i){if(p.g&&p.g[j])r.tg.push(i);else if(!(p.h&&p.h[j]))r.uj.push(i)});return r}
 function dbAda(v){return v!==''&&v!==undefined&&v!==null&&!isNaN(+v)}
 function dbRata(x,ix){var a=0,n=0;ix.forEach(function(i){var v=x[9+i];if(dbAda(v)){a+=+v;n++}});return n?a/n:null}
-function dbTugasNilai(x){if(dbAda(x[7]))return+x[7];var v=dbRata(x,dbKol().tg);return v===null?'':Math.round(v*10)/10}
+function dbEks(x){var g=DBI&&DBI.ringkas,n=((g&&g.ujian)||[]).length,i=9+n;return{man:x[i+2],jml:x[i+3],bn:x[i+4]}}
+function dbTugasInfoX(x){var e=dbEks(x),s=0,c=0,man=null,ada=e.jml!==undefined&&e.jml!=='';
+ if(!ada&&e.bn===undefined){if(dbAda(x[7])){s=+x[7];c=1}}else{s=+e.jml||0;c=+e.bn||0}
+ if(dbAda(e.man)){man=+e.man;s+=man;c++}
+ dbKol().tg.forEach(function(i){var v=x[9+i];if(dbAda(v)){s+=+v;c++}});
+ return{v:c?Math.round(s/c*10)/10:'',n:c,man:man}}
+function dbTugasNilai(x){return dbTugasInfoX(x).v}
 function dbBobot(x){var g=DBI&&DBI.ringkas,b=null;((g&&g.media)||[]).forEach(function(m){if(m.nama===x[0]&&m.b)b=m.b});return b||{t:20,uh:30,uts:20,uas:30}}
 /* hanya kolom yang ada yang dihitung: Tugas tersembunyi -> bobotnya pindah ke UH; UTS kosong -> pindah ke UAS; hasil selalu dinormalkan ke 100% */
 function dbFinal(x,K){if(x[0]==='')return'';K=K||dbKol();var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],b=dbBobot(x),uts=[],uas=[];K.uj.forEach(function(i){if(RE_UTS_C.test(uj[i]))uts.push(i);else if(RE_UAS_C.test(uj[i]))uas.push(i)});
- var tg=K.t?dbTugasNilai(x):null,uh=dbAda(x[5])?+x[5]:0,vs=dbRata(x,uts),va=dbRata(x,uas),wT=K.t?b.t:0,wH=b.uh+(K.t?0:b.t),wS=uts.length?b.uts:0,wA=uas.length?b.uas:0;
+ var tOn=+b.t>0,tg=tOn?dbTugasNilai(x):null,uh=dbAda(x[5])?+x[5]:0,vs=dbRata(x,uts),va=dbRata(x,uas),wT=tOn?+b.t:0,wH=+b.uh,wS=uts.length?+b.uts:0,wA=uas.length?+b.uas:0;
  if(wS&&vs===null){wA+=wS;wS=0}
  var tot=wT+wH+wS+wA;if(!tot)return'';return Math.round(((tg===null||tg===''?0:tg)*wT+uh*wH+(vs||0)*wS+(va||0)*wA)/tot*10)/10}
-function dbBobotInfo(K){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],b=dbBobotMedia(),w=(b&&b.b)||{t:20,uh:30,uts:20,uas:30},h=0,s=0,a=0;
- K.uj.forEach(function(i){if(RE_UTS_C.test(uj[i]))h=1;else if(RE_UAS_C.test(uj[i]))a=1});var T=K.t?w.t:0,H=w.uh+(K.t?0:w.t),S=h?w.uts:0,A=a?w.uas:0,tot=T+H+S+A;if(!tot)return'';
- function p(v){return Math.round(v/tot*1000)/10+'%'}return'Dihitung dari: '+(K.t?'Tugas '+p(T)+', ':'')+'UH '+p(H)+(h?', UTS '+p(S):'')+(a?', UAS '+p(A):'')+' (total 100%). Bila UTS siswa kosong, porsinya pindah ke UAS.'}
+function dbBobotInfo(K){var m=dbBobotMedia(),w=(m&&m.b)||{t:20,uh:30,uts:20,uas:30},g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],h=0,a=0;
+ K.uj.forEach(function(i){if(RE_UTS_C.test(uj[i]))h=1;else if(RE_UAS_C.test(uj[i]))a=1});
+ var P=[];if(+w.t>0)P.push('Tugas '+w.t+'%');P.push('UH '+w.uh+'%');if(h)P.push('UTS '+w.uts+'%');if(a)P.push('UAS '+w.uas+'%');
+ return'Nilai akhir = '+P.join(' + ')+(h||!(+w.uts)?'':' (UTS belum ada nilai: porsinya pindah ke UAS)')+'.'}
 function dbKolomHtml(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],us=(g&&g.ujSrc)||[],p=dbPref();
- return dbBobotHtml()+'<div class="card" style="margin:6px 0"><label><input type="checkbox" id="dbpt"'+(p.t?' checked':'')+' onchange="dbPrefUbah()"> <b>Tampilkan kolom Tugas</b> (bisa diisi langsung di tabel; bila dimatikan, porsinya pindah ke UH)</label>'
- +(uj.length?'<p class="m" style="margin:8px 0 2px"><b>Nilai ujian / CBT yang ditampilkan</b> (centang lebih dari satu). Centang <i>Jadi Tugas</i> untuk memasukkan nilai CBT itu ke kolom Tugas (rata-rata, dengan nama kolom "Tugas"); isian manual tetap didahulukan.</p>'
- +uj.map(function(j,i){return'<div class="row"><label><input type="checkbox" class="dbph" data-i="'+i+'"'+((p.h&&p.h[j])||(p.g&&p.g[j])?'':' checked')+' onchange="dbPrefUbah()"> '+E(j)+' <span class="m">'+E(us[i]||'')+'</span></label><label class="m"><input type="checkbox" class="dbpg" data-i="'+i+'"'+(p.g&&p.g[j]?' checked':'')+' onchange="dbPrefUbah()"> Jadi Tugas</label></div>'}).join('')
- :'<p class="m">Belum ada nilai ujian atau CBT. Hubungkan soal CBT lalu sinkronkan.</p>')+'</div>'}
+ return'<details style="margin:6px 0"><summary><b>Kolom ujian dan CBT</b> <span class="m">(pilih yang tampil, atau dijadikan Tugas)</span></summary>'
+ +(uj.length?'<p class="m">Centang <b>Tampil</b> untuk menampilkan kolomnya. Centang <b>Jadi Tugas</b> agar nilainya ikut dirata-ratakan ke kolom Tugas (berlaku bila Tugas % diisi).</p>'
+ +uj.map(function(j,i){return'<div class="row"><label><input type="checkbox" class="dbph" data-i="'+i+'"'+((p.h&&p.h[j])||(p.g&&p.g[j])?'':' checked')+' onchange="dbPrefUbah()"> Tampil: '+E(j)+' <span class="m">'+E(us[i]||'')+'</span></label><label class="m"><input type="checkbox" class="dbpg" data-i="'+i+'"'+(p.g&&p.g[j]?' checked':'')+' onchange="dbPrefUbah()"> Jadi Tugas</label></div>'}).join('')
+ :'<p class="m">Belum ada nilai ujian atau CBT. Hubungkan soal CBT di tab CBT, lalu sinkronkan.</p>')+'</details>'}
 function dbBobotMedia(){var g=DBI&&DBI.ringkas,n=($('dbbm')||{}).value;return((g&&g.media)||[]).filter(function(m){return m.nama===n})[0]||((g&&g.media)||[])[0]}
 function dbBobotHtml(){var g=DBI&&DBI.ringkas,M=(g&&g.media)||[];if(!M.length)return'';var m=M[0],B=m.b||{t:20,uh:30,uts:20,uas:30};
- function f(id,l,v){return'<label class="m" style="flex:1;min-width:80px">'+l+'<input type="number" id="'+id+'" min="0" max="100" step="1" value="'+v+'" onchange="dbBobotUbah()"></label>'}
- return'<div class="card" style="margin:6px 0"><b>Persentase nilai akhir</b><div class="row"><select id="dbbm" onchange="dbBobotIsi()">'+M.map(function(x){return'<option value="'+E(x.nama)+'">'+E(x.nama)+'</option>'}).join('')+'</select></div><div class="row">'+f('dbwt','Tugas %',B.t)+f('dbwh','UH %',B.uh)+f('dbwu','UTS %',B.uts)+f('dbwa','UAS %',B.uas)+'</div><p class="m" id="dbwi"></p>'+(M.some(function(x){return x.kuis})?'<p class="m"><b>Nilai kuis game yang disinkronkan</b> (diatur di Studio media: Rekap Keseluruhan, lalu sinkronkan ulang):<br>'+M.map(function(x){return E(x.nama)+': '+E(String(x.kuis||'belum tersinkron ulang').replace('Kuis game: ',''))}).join('<br>')+'</p>':'')+'<button class="btn o sm" onclick="dbBobotSimpan()">Simpan persentase</button> <span class="m">Berlaku per media. Kolom yang tidak tampil tidak dihitung dan hasil akhir tetap 100%.</span></div>'}
-function dbBobotIsi(){var m=dbBobotMedia(),B=(m&&m.b)||{t:20,uh:30,uts:20,uas:30};$('dbwt').value=B.t;$('dbwh').value=B.uh;$('dbwu').value=B.uts;$('dbwa').value=B.uas;dbBobotUbah(1)}
-function dbBobotBaca(){return{t:+$('dbwt').value||0,uh:+$('dbwh').value||0,uts:+$('dbwu').value||0,uas:+$('dbwa').value||0}}
-function dbBobotUbah(tanpa){var m=dbBobotMedia();if(!m||!$('dbwt'))return;var B=dbBobotBaca(),t=B.t+B.uh+B.uts+B.uas;if(!tanpa)m.b=B;if($('dbwi'))$('dbwi').innerHTML=t==100?'':'<b class="no">Jumlah persentase harus 100 (sekarang '+t+').</b>';dbSaring()}
-function dbBobotSimpan(){var m=dbBobotMedia(),B=dbBobotBaca(),t=B.t+B.uh+B.uts+B.uas;if(!m)return;if(Math.round(t)!==100){T('Jumlah persentase harus 100 (sekarang '+t+').');return}
- var a=((ACC&&ACC.media)||[]).filter(function(q){return q.nama===m.nama})[0];if(!a){T('Media tidak ditemukan.');return}run('akunDbBobotSimpan',a.t,B).then(function(){m.b=B;T('Persentase '+m.nama+' disimpan.')}).catch(er)}
-function dbPrefUbah(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],p={t:$('dbpt')&&$('dbpt').checked?1:0,h:{},g:{}};
+ function f(id,l,v,ro){return'<label class="m" style="flex:1;min-width:70px">'+l+'<input type="number" id="'+id+'" min="0" max="100" step="1" value="'+v+'"'+(ro?' readonly style="background:#f1f5f9"':' onchange="dbBobotUbah()"')+'></label>'}
+ return'<div class="card" style="margin:6px 0"><div class="row"><b>Media:</b><select id="dbbm" onchange="dbBobotIsi()">'+M.map(function(x){return'<option value="'+E(x.nama)+'">'+E(x.nama)+(x.mapel?' ('+E(x.mapel)+')':'')+'</option>'}).join('')+'</select></div>'
+ +'<p class="m" style="margin:6px 0 2px"><b>Persentase nilai akhir</b> (menjadi rumus utama; jumlahnya otomatis 100, UH mengisi sisanya)</p><div class="row">'+f('dbwt','Tugas %',B.t)+f('dbwu','UTS %',B.uts)+f('dbwa','UAS %',B.uas)+f('dbwh','UH % (otomatis)',B.uh,1)+'</div><p class="m" id="dbwi"></p>'
+ +'<p class="m" id="dbbb"></p><p class="m">Kolom Tugas: <b>kosongkan atau isi 0</b> di Tugas % bila tidak ingin ada kolom Tugas (semua tugas terhubung tidak dihitung). Bila diisi, kolom Tugas muncul dan semua tugas yang terhubung dirata-ratakan; angka manual yang Anda ketik ikut dihitung sebagai satu tugas.</p>'
+ +(M.some(function(x){return x.kuis})?'<p class="m"><b>Nilai kuis game yang disinkronkan:</b> '+M.map(function(x){return E(x.nama)+': '+E(String(x.kuis||'belum tersinkron ulang').replace('Kuis game: ',''))}).join('; ')+' (diatur di Studio: Rekap Keseluruhan).</p>':'')+'</div>'}
+function dbBobotIsi(){var m=dbBobotMedia(),B=(m&&m.b)||{t:20,uh:30,uts:20,uas:30};$('dbwt').value=B.t;$('dbwh').value=B.uh;$('dbwu').value=B.uts;$('dbwa').value=B.uas;$('dbwi').textContent='';dbSaring()}
+function dbBobotBaca(){var t=Math.max(0,Math.min(100,+$('dbwt').value||0)),u=Math.max(0,Math.min(100,+$('dbwu').value||0)),a=Math.max(0,Math.min(100,+$('dbwa').value||0));return{t:t,uts:u,uas:a,uh:100-t-u-a}}
+var DBW=0;
+function dbBobotUbah(){var m=dbBobotMedia();if(!m||!$('dbwt'))return;var B=dbBobotBaca();
+ if(B.uh<0){$('dbwi').innerHTML='<b class="no">Tugas + UTS + UAS tidak boleh lebih dari 100 (sekarang '+(100-B.uh)+'). Kurangi salah satunya.</b>';$('dbwh').value=0;return}
+ $('dbwh').value=B.uh;$('dbwi').textContent='';m.b=B;dbSaring();clearTimeout(DBW);DBW=setTimeout(function(){dbBobotSimpan(1)},800)}
+function dbBobotSimpan(diam){var m=dbBobotMedia();if(!m)return;var B=dbBobotBaca();if(B.uh<0)return;
+ var a=((ACC&&ACC.media)||[]).filter(function(q){return q.nama===m.nama})[0];if(!a){T('Media tidak ditemukan.');return}run('akunDbBobotSimpan',a.t,B).then(function(){m.b=B;T('Persentase '+m.nama+' tersimpan (Tugas '+B.t+'%, UH '+B.uh+'%, UTS '+B.uts+'%, UAS '+B.uas+'%).')}).catch(er)}
+function dbPrefUbah(){var g=DBI&&DBI.ringkas,uj=(g&&g.ujian)||[],p={t:0,h:{},g:{}};
  [].forEach.call(document.querySelectorAll('.dbph'),function(c){if(!c.checked)p.h[uj[+c.getAttribute('data-i')]]=1});
  [].forEach.call(document.querySelectorAll('.dbpg'),function(c){if(c.checked){p.g[uj[+c.getAttribute('data-i')]]=1}});
- dbPrefSimpan(p);dbSaring()}
+ dbPrefSimpan(p);dbSaring();if(DBIF)dbInfoGambar()}
 function dbTugasUbah(el){var x=DBV[+el.getAttribute('data-i')];if(!x)return;var v=el.value.trim(),n=v===''?'':Math.min(100,Math.max(0,+v));if(v!==''&&isNaN(n)){T('Isi angka 0 sampai 100.');return}
  var m=((ACC&&ACC.media)||[]).filter(function(q){return q.nama===x[0]})[0];if(!m){T('Baris ini tidak punya media, Tugas tidak bisa diisi.');return}
- el.disabled=true;run('akunDbTugasSimpan',m.t,x[2],[{n:x[3],v:n}]).then(function(){x[7]=n;el.disabled=false;el.value=n;var c=$('dbn'+el.getAttribute('data-i'));if(c)c.innerHTML='<b>'+dbV(dbFinal(x))+'</b>';T('Tugas '+x[3]+' tersimpan.')}).catch(function(e){el.disabled=false;er(e)})}
-function dbSaring(){var g=DBI&&DBI.ringkas;if(!g||!$('dbt'))return;var uj=g.ujian||[],us=g.ujSrc||[],R=dbRows(),tot=dbRekap().length,K=dbKol();DBV=R;
- if($('dbjml'))$('dbjml').textContent='Menampilkan '+R.length+' dari '+tot+' baris'+(DBR&&DBR.total>tot?' (maksimal '+tot+' baris ditampilkan, selengkapnya di Sheet)':(!DBR&&g.nSiswa>tot?' (memuat selengkapnya...)':''))+'.';
+ var ix=9+((DBI.ringkas.ujian||[]).length)+2;
+ el.disabled=true;run('akunDbTugasSimpan',m.t,x[2],[{n:x[3],v:n}]).then(function(){x[ix]=n;el.disabled=false;el.value=n;var i=el.getAttribute('data-i'),t=dbTugasInfoX(x),c=$('dbn'+i),d=$('dbk'+i);if(c)c.innerHTML='<b>'+dbV(dbFinal(x))+'</b>';if(d)d.innerHTML=dbTgKet(t);T('Tugas '+x[3]+' tersimpan.')}).catch(function(e){el.disabled=false;er(e)})}
+function dbTgKet(t){return t.n?'<span class="m">rata-rata '+t.v+' dari '+t.n+' tugas</span>':'<span class="m">belum ada tugas</span>'}
+function dbSaring(){var g=DBI&&DBI.ringkas;if(!g||!$('dbt'))return;var uj=g.ujian||[],us=g.ujSrc||[],R=dbRows(),tot=dbRekap().length,K=dbKol(),bm=dbBobotMedia(),tOn=!!(bm&&bm.b&&+bm.b.t>0);DBV=R;
+ if($('dbjml'))$('dbjml').textContent=R.length+' siswa'+(DBR&&DBR.total>tot?' (maksimal '+tot+' baris ditampilkan, selengkapnya di Sheet)':(!DBR&&g.nSiswa>tot?' (memuat selengkapnya...)':''))+(bm&&bm.mapel?' | Mapel '+bm.mapel:'')+'.';
  if($('dbbb'))$('dbbb').textContent=dbBobotInfo(K);
- $('dbt').innerHTML='<tr><th>Media</th><th>Mapel</th><th>Kelas</th><th>Nama</th><th>Pertemuan aktif</th><th>UH (media)</th>'+(K.t?'<th>Tugas</th>':'')+K.uj.map(function(i){return'<th>'+E(uj[i])+'<br><span class="m">'+E(us[i]||'')+'</span></th>'}).join('')+'<th>Nilai akhir</th></tr>'+R.map(function(x,ri){return'<tr><td>'+E(x[0])+'</td><td>'+E(x[1])+'</td><td>'+E(x[2])+'</td><td>'+E(x[3])+'</td><td>'+x[4]+'/'+(x[6]||0)+'</td><td>'+dbV(x[5])+'</td>'
-  +(K.t?'<td>'+(x[0]!==''?'<input type="number" min="0" max="100" class="dbtg" style="width:64px" data-i="'+ri+'" value="'+(dbAda(x[7])?x[7]:'')+'" placeholder="'+(dbRata(x,K.tg)===null?'':dbTugasNilai(x))+'" onchange="dbTugasUbah(this)">':dbV(dbTugasNilai(x)))+'</td>':'')
+ $('dbt').innerHTML='<tr><th>Kelas</th><th>Nama</th><th>Pert.</th><th>UH</th>'+(tOn?'<th>Tugas<br><span class="m">isi manual</span></th>':'')+K.uj.map(function(i){return'<th>'+E(uj[i])+'<br><span class="m">'+E(us[i]||'')+'</span></th>'}).join('')+'<th>Nilai akhir</th></tr>'+R.map(function(x,ri){var t=dbTugasInfoX(x);return'<tr><td>'+E(x[2])+'</td><td>'+E(x[3])+'</td><td>'+x[4]+'/'+(x[6]||0)+'</td><td>'+dbV(x[5])+'</td>'
+  +(tOn?'<td>'+(x[0]!==''?'<input type="number" min="0" max="100" class="dbtg" style="width:64px" data-i="'+ri+'" value="'+(t.man===null?'':t.man)+'" placeholder="manual" onchange="dbTugasUbah(this)"><br><span id="dbk'+ri+'">'+dbTgKet(t)+'</span>':dbV(t.v))+'</td>':'')
   +K.uj.map(function(i){return'<td>'+dbV(x[9+i])+'</td>'}).join('')+'<td id="dbn'+ri+'"><b>'+dbV(dbFinal(x,K))+'</b></td></tr>'}).join('')}
 var DGB=[];
 function dbKelompok(R,uj){var kl={},ko=[];R.forEach(function(r){var k=String(r[2]||'-');if(!kl[k]){kl[k]={nama:k,mp:{},mo:[]};ko.push(k)}var m=kl[k],mk=String(r[1]||'');if(!m.mp[mk]){m.mp[mk]={mapel:mk,media:{},rows:[]};m.mo.push(mk)}var g=m.mp[mk];if(r[0])g.media[r[0]]=1;g.rows.push(r)});
