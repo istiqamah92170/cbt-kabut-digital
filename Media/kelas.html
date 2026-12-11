@@ -263,7 +263,7 @@ MJF();</script>
 var MODE='siswa',EDISI='premium',FIT={},$=function(i){return document.getElementById(i)};
 var NL=0;
 function lod(d){NL=Math.max(0,NL+d);var e=$('lo');if(e)e.classList.toggle('hide',NL<=0)}
-var API='https://script.google.com/macros/s/AKfycbx4yPx6LtdCQYqmj9Qi_ULWEjZJ4Ir2sk0D8fBdSh9VXdM7UFfmEpAJZDjbTkObCbBk3g/exec',MT=(new URLSearchParams(location.search)).get('m')||(new URLSearchParams(location.search)).get('t')||'',TK='';
+var API='GANTI_URL_API_MEDIA',MT=(new URLSearchParams(location.search)).get('m')||(new URLSearchParams(location.search)).get('t')||'',TK='';
 function run(fn){var a=[].slice.call(arguments,1),q=fn!='cariNama'&&fn!='siswaLanggar'&&!/^akunDb(Baca|Rencana|Susun|Rekap)/.test(fn);if(q)lod(1);var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},/^akunDb/.test(fn)?170000:60000):0,ab=false;return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a,t:MT,tiket:TK}),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(o){clearTimeout(tm);if(q)lod(-1);if(!o.ok)throw new Error(o.msg||'Gagal.');return o.v},function(e){clearTimeout(tm);if(q)lod(-1);throw new Error(e&&e.name=='AbortError'?'Waktu habis (timeout) saat menghubungi server.':(e instanceof Error&&e.message&&!/fetch|network|Failed|json|JSON|Unexpected/i.test(e.message)?e.message:'Tidak bisa terhubung ke server.'))})}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function T(s){$('msg').textContent=s||''}
@@ -1290,7 +1290,7 @@ function fotoSimpan(j,o){fotoDb(function(d){if(!d)return;try{o.t=Date.now();d.tr
 function fotoMuat(j,cb){fotoDb(function(d){if(!d)return cb(null);try{var r=d.transaction('f').objectStore('f').get(fotoKey(j));r.onsuccess=function(){cb(r.result||null)};r.onerror=function(){cb(null)}}catch(x){cb(null)}})}
 function fotoHtml(o){return'<p class="m"><b>Foto terakhir yang Anda buat</b> ('+E(new Date(o.t).toLocaleString('id-ID'))+'). Isinya bisa sudah tidak terbaru; tekan tombol Buat untuk memperbarui. Jika unduh tidak bekerja, tekan lama (HP) atau klik kanan (komputer) pada gambar lalu simpan.</p>'+(o.a||[]).map(function(x){return'<div style="margin:10px 0">'+(x.j?'<b>'+E(x.j)+'</b><br>':'')+'<img src="'+x.u+'" alt="Foto rekap" style="max-width:100%;border:1px solid var(--b);border-radius:8px"><br><a class="btn" style="display:inline-block;text-decoration:none" download="'+E(x.fn)+'" href="'+x.u+'">Unduh PNG</a></div>'}).join('')}
 function fotoTampil(id,j){setTimeout(function(){var e=$(id);if(!e||e.innerHTML)return;fotoMuat(j,function(o){var e2=$(id);if(o&&e2&&!e2.innerHTML)e2.innerHTML=fotoHtml(o)})},350)}
-function gBagi(){if(GB&&navigator.share)navigator.share({files:[GB],title:'Rekap Nilai'}).catch(function(){})}
+function gBagi(){if(GB&&navigator.share)navigator.share({files:Array.isArray(GB)?GB:[GB],title:'Rekap Nilai'}).catch(function(){})}
 
 /* ---- Rekap keseluruhan: siapa yang belum tuntas, rentang pertemuan, dan gambar ---- */
 var RS=null,RSK='';
@@ -1549,31 +1549,46 @@ function simAktMuat(){var k=$('sg_akk').value,n=SAK.no;run('guruSimAktDaftar',K,
 function simAktNilai(i){var b=SAK.baris[i],v=$('sak_n'+i).value;if(v===''){T('Isi nilai 0 sampai 100.');return}run('guruSimAktNilai',K,SAK.no,SAK.k,b.n,+v,$('sak_c'+i).value).then(function(){b.nilai=+v;T('Nilai '+b.n+' tersimpan.')}).catch(er)}
 function simTugasUbah(){var c=$('sg_tg'),n=NO,v=c.checked;simAktUi();run('guruSimTugasSimpan',K,n,v).then(function(){var dd=D.filter(function(x){return x.no==n})[0];if(dd)dd.st=v?1:0;dtTab();T(v?'Simulasi dijadikan tugas: papan peringkat tampil untuk siswa dan skor mengisi kolom Tugas Database.':'Simulasi tidak lagi menjadi tugas.')}).catch(function(x){c.checked=!v;er(x)})}
 function simHapus(){run('guruSimpanSimulasi',K,NO,'','').then(function(){$('sm').value='';$('sj').value='';$('smi').textContent='';T('Simulasi dihapus.')}).catch(er)}
-var PPN={sim:[],kg:[]};
-function papanBar(j){var ks={};(PPN[j]||[]).forEach(function(x){ks[x.k]=1});return'<div class="row" style="margin-top:8px"><select id="ppk"><option value="">Semua kelas</option>'+Object.keys(ks).sort().map(function(k){return'<option>'+E(k)+'</option>'}).join('')+'</select><button class="btn sm" onclick="papanGambar(\''+j+'\')">Bagikan sebagai gambar</button><button class="btn o sm" onclick="papanRapi(\''+j+'\')">Rapikan hitungan percobaan</button></div><div id="ppg"></div>'}
+var PPN={sim:[],kg:[],sw:[]};
+function papanBar(j){var ks={};(PPN[j]||[]).concat(PPN.sw||[]).forEach(function(x){ks[x.k]=1});return'<div class="row" style="margin-top:8px"><select id="ppk"><option value="">Semua kelas</option>'+Object.keys(ks).sort().map(function(k){return'<option>'+E(k)+'</option>'}).join('')+'</select><select id="ppn"><option value="b">Skor terbaik</option><option value="p">Skor percobaan pertama</option><option value="t">Skor percobaan terakhir</option></select><label class="m"><input type="checkbox" id="ppb" checked> Tampilkan yang belum mengerjakan</label></div><div class="row"><button class="btn sm" onclick="papanGambar(\''+j+'\')">Bagikan sebagai gambar</button><button class="btn o sm" onclick="papanRapi(\''+j+'\')">Rapikan hitungan percobaan</button></div><div id="ppg"></div>'}
 function papanRapi(j){ask('Setel jumlah percobaan semua siswa di papan ini menjadi 1x? Pakai bila hitungan lama terlanjur ganda. Skor tidak berubah.',function(){run('guruSimPercobaanRapikan',K,NO,j=='kg').then(function(r){T(r.n?r.n+' baris dirapikan.':'Tidak ada yang perlu dirapikan.');if(j=='kg')kgHasilS();else simHasil()}).catch(er)})}
-function papanGambar(j){var kl=($('ppk')||{}).value||'',a=(PPN[j]||[]).filter(function(x){return!kl||x.k===kl}).slice(0,50);if(!a.length){T('Belum ada skor untuk dibuat gambar.');return}
- var d=D.filter(function(z){return z.no==NO})[0]||{},W=1000,P=40,SC=2,FN='Inter,Arial,sans-serif',cp=(getComputedStyle(document.documentElement).getPropertyValue('--c')||'').trim()||'#1E3A8A',c=document.createElement('canvas'),x=c.getContext('2d'),mk=['#d4a017','#94a3b8','#b45309'];
+function papanGambar(j){var kl=($('ppk')||{}).value||'',mt=($('ppn')||{}).value||'b',bl=!$('ppb')||$('ppb').checked,MN={b:'Skor terbaik',p:'Skor pertama',t:'Skor terakhir'};
+ function nk(k,n){return String(k).trim().toLowerCase()+'|'+String(n).trim().toLowerCase().replace(/\s+/g,' ')}
+ var a=(PPN[j]||[]).filter(function(x){return!kl||x.k===kl}).slice().sort(function(u,v){return(v[mt]-u[mt])||(u.x-v.x)}),ada={};(PPN[j]||[]).forEach(function(x){ada[nk(x.k,x.n)]=1});
+ var bm=bl?(PPN.sw||[]).filter(function(x){return(!kl||x.k===kl)&&!ada[nk(x.k,x.n)]}).sort(function(u,v){return u.k<v.k?-1:u.k>v.k?1:(u.n<v.n?-1:u.n>v.n?1:0)}):[];
+ if(!a.length&&!bm.length){T('Belum ada data untuk dibuat gambar.');return}
+ var it=[],rk=0,prev=null;a.forEach(function(r,i){if(prev===null||r[mt]!==prev){rk=i+1;prev=r[mt]}it.push({t:'r',rk:rk,r:r})});
+ if(bm.length){it.push({t:'h',s:'Belum mengerjakan ('+bm.length+' siswa)'});bm.forEach(function(r){it.push({t:'n',r:r})})}
+ var PER=25,pg=[];for(var q=0;q<it.length;q+=PER){var sl=it.slice(q,q+PER);if(sl[0].t=='n')sl.unshift({t:'h',s:'Belum mengerjakan (lanjutan)'});pg.push(sl)}
+ var d=D.filter(function(z){return z.no==NO})[0]||{},W=1000,P=40,SC=2,FN='Inter,Arial,sans-serif',cp=(getComputedStyle(document.documentElement).getPropertyValue('--c')||'').trim()||'#1E3A8A',mk=['#d4a017','#94a3b8','#b45309'];
  var bln=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],nw=new Date(),cetak=nw.getDate()+' '+bln[nw.getMonth()]+' '+nw.getFullYear();
- function cut(t,w){x.font='400 20px '+FN;t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'...').width>w)t=t.slice(0,-1);return t+'...'}
- var H=P+38+30+34+30+44+a.length*42+60;c.width=W*SC;c.height=H*SC;x.scale(SC,SC);x.fillStyle='#fff';x.fillRect(0,0,W,H);var y=P;
- x.fillStyle=cp;x.font='700 30px '+FN;x.fillText(CFG.judul||'Media Pembelajaran',P,y+28);y+=38;
- x.fillStyle='#334155';x.font='600 20px '+FN;x.fillText('Papan Peringkat '+(j=='kg'?'Kuis Game':'Simulasi')+(kl?' - Kelas '+kl:'')+(CFG.mapel?' - '+CFG.mapel:''),P,y+22);y+=30;
- x.fillStyle='#475569';x.font='400 17px '+FN;x.fillText(cut((d.no?NM(d):'Pertemuan '+NO)+': '+(d.judul||''),W-2*P),P,y+20);y+=34;
- x.fillStyle=cp;x.fillRect(P,y,W-2*P,3);y+=14;x.fillRect(P,y,W-2*P,40);x.fillStyle='#fff';x.font='700 17px '+FN;x.fillText('Peringkat',P+14,y+26);x.fillText('Nama',P+130,y+26);x.fillText('Kelas',P+640,y+26);x.textAlign='right';x.fillText('Skor terbaik',W-P-14,y+26);x.textAlign='left';y+=44;
- a.forEach(function(r,i){if(i%2==0){x.fillStyle='#f1f5f9';x.fillRect(P,y,W-2*P,42)}
-  if(i<3){x.fillStyle=mk[i];x.beginPath();x.arc(P+34,y+21,15,0,7);x.fill();x.fillStyle='#fff'}else x.fillStyle='#1e293b';x.font='700 17px '+FN;x.textAlign='center';x.fillText(String(i+1),P+34,y+27);x.textAlign='left';
-  x.fillStyle='#0f172a';x.font='400 20px '+FN;x.fillText(cut(r.n,490),P+130,y+28);x.fillStyle='#475569';x.fillText(cut(r.k,150),P+640,y+28);x.fillStyle='#0f172a';x.font='700 20px '+FN;x.textAlign='right';x.fillText(r.b+'%',W-P-14,y+28);x.textAlign='left';y+=42});
- y+=24;x.fillStyle='#64748b';x.font='400 14px '+FN;x.fillText('Urutan: skor terbaik tertinggi. Dibuat '+cetak+'.',P,y);
- var u=c.toDataURL('image/png'),fn='papan-peringkat-'+j+'-P'+NO+(kl?'-'+String(kl).replace(/[^A-Za-z0-9]+/g,''):'')+'.png';
- fotoSimpan('pp|'+j+'|'+NO+'|'+kl,{a:[{u:u,fn:fn,j:'Papan peringkat '+(kl?'kelas '+kl:'semua kelas')}]});
- c.toBlob(function(b){var f=b?new File([b],fn,{type:'image/png'}):null,sh=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));GB=f;
-  $('ppg').innerHTML='<p class="m">Pratinjau gambar. Jika unduh tidak bekerja, tekan lama (HP) atau klik kanan (komputer) pada gambar lalu simpan.</p><img src="'+u+'" alt="Papan peringkat" style="max-width:100%;border:1px solid var(--b);border-radius:8px"><br><a class="btn" style="display:inline-block;text-decoration:none" download="'+fn+'" href="'+u+'">Unduh PNG</a>'+(sh?'<button class="btn o" onclick="gBagi()">Bagikan</button>':'')})}
+ var pre=[],fns=[],fq=0,jenis=(j=='kg'?'kuis':'simulasi');
+ pg.forEach(function(L,pi){var c=document.createElement('canvas'),x=c.getContext('2d');
+  function cut(t,w){x.font='400 20px '+FN;t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'...').width>w)t=t.slice(0,-1);return t+'...'}
+  var H=P+38+30+34+30+44+L.length*42+70;c.width=W*SC;c.height=H*SC;x.scale(SC,SC);x.fillStyle='#fff';x.fillRect(0,0,W,H);var y=P;
+  x.fillStyle=cp;x.font='700 30px '+FN;x.fillText(CFG.judul||'Media Pembelajaran',P,y+28);y+=38;
+  x.fillStyle='#334155';x.font='600 20px '+FN;x.fillText('Papan Peringkat '+(j=='kg'?'Kuis Game':'Simulasi')+(kl?' - Kelas '+kl:'')+(CFG.mapel?' - '+CFG.mapel:''),P,y+22);y+=30;
+  x.fillStyle='#475569';x.font='400 17px '+FN;x.fillText(cut((d.no?NM(d):'Pertemuan '+NO)+': '+(d.judul||''),W-2*P-160),P,y+20);if(pg.length>1){x.textAlign='right';x.fillText('Halaman '+(pi+1)+' dari '+pg.length,W-P,y+20);x.textAlign='left'}y+=34;
+  x.fillStyle=cp;x.fillRect(P,y,W-2*P,3);y+=14;x.fillRect(P,y,W-2*P,40);x.fillStyle='#fff';x.font='700 16px '+FN;x.fillText('Peringkat',P+10,y+26);x.fillText('Nama',P+120,y+26);x.fillText('Kelas',P+500,y+26);x.textAlign='center';x.fillText('Percobaan',P+680,y+26);x.textAlign='right';x.fillText(MN[mt],W-P-12,y+26);x.textAlign='left';y+=44;
+  L.forEach(function(m,i){
+   if(m.t=='h'){x.fillStyle='#fef3c7';x.fillRect(P,y,W-2*P,42);x.fillStyle='#92400e';x.font='700 18px '+FN;x.fillText(m.s,P+12,y+27);y+=42;return}
+   if(i%2==0){x.fillStyle='#f1f5f9';x.fillRect(P,y,W-2*P,42)}
+   if(m.t=='r'){if(m.rk<=3){x.fillStyle=mk[m.rk-1];x.beginPath();x.arc(P+34,y+21,15,0,7);x.fill();x.fillStyle='#fff'}else x.fillStyle='#1e293b';x.font='700 17px '+FN;x.textAlign='center';x.fillText(String(m.rk),P+34,y+27);x.textAlign='left';
+    x.fillStyle='#0f172a';x.font='400 20px '+FN;x.fillText(cut(m.r.n,360),P+120,y+28);x.fillStyle='#475569';x.fillText(cut(m.r.k,150),P+500,y+28);x.textAlign='center';x.fillText(m.r.x+'x',P+680,y+28);x.fillStyle='#0f172a';x.font='700 20px '+FN;x.textAlign='right';x.fillText(m.r[mt]+'%',W-P-12,y+28);x.textAlign='left'}
+   else{x.fillStyle='#64748b';x.font='400 20px '+FN;x.textAlign='center';x.fillText('-',P+34,y+28);x.textAlign='left';x.fillStyle='#0f172a';x.fillText(cut(m.r.n,360),P+120,y+28);x.fillStyle='#475569';x.fillText(cut(m.r.k,150),P+500,y+28);x.textAlign='center';x.fillText('0x',P+680,y+28);x.textAlign='right';x.fillText('-',W-P-12,y+28);x.textAlign='left'}
+   y+=42});
+  y+=24;x.fillStyle='#64748b';x.font='400 14px '+FN;x.fillText('Urutan: '+MN[mt].toLowerCase()+' tertinggi. Dibuat '+cetak+'.',P,y);
+  var fn='papan-'+jenis+'-P'+NO+(kl?'-'+String(kl).replace(/[^A-Za-z0-9]+/g,''):'')+'-'+mt+(pg.length>1?'-hal'+(pi+1):'')+'.png';
+  pre.push({u:c.toDataURL('image/png'),fn:fn,j:'Papan peringkat '+(kl?'kelas '+kl:'semua kelas')+', '+MN[mt].toLowerCase()+(pg.length>1?' - halaman '+(pi+1)+' dari '+pg.length:'')});
+  c.toBlob(function(b){if(b)fns[pi]=new File([b],fn,{type:'image/png'});if(++fq==pg.length)fin()})});
+ function fin(){var fs=fns.filter(Boolean),sh=!!(fs.length&&navigator.canShare&&navigator.canShare({files:fs}));GB=fs;
+  fotoSimpan('pp|'+j+'|'+NO+'|'+kl,{a:pre});
+  $('ppg').innerHTML='<p class="m">'+pg.length+' gambar'+(pg.length>1?' (Halaman 1 sampai '+pg.length+')':'')+'. Jika unduh tidak bekerja, tekan lama (HP) atau klik kanan (komputer) pada gambar lalu simpan.</p>'+pre.map(function(x){return'<div style="margin:10px 0"><b>'+E(x.j)+'</b><br><img src="'+x.u+'" alt="Papan peringkat" style="max-width:100%;border:1px solid var(--b);border-radius:8px"><br><a class="btn" style="display:inline-block;text-decoration:none" download="'+E(x.fn)+'" href="'+x.u+'">Unduh PNG</a></div>'}).join('')+(sh?'<button class="btn o" onclick="gBagi()">Bagikan semua halaman</button>':'')}}
 function simHasil(){run('guruSimPapan',K,NO).then(function(r){var a=r.baris||[];if(!a.length){$('shs').innerHTML='<p class="m">Belum ada siswa yang mengerjakan simulasi ini.</p>';return}
- var sb=0,sx=0;a.forEach(function(x){sb+=x.b;sx+=x.x});var v=a;PPN.sim=a;
+ var sb=0,sx=0;a.forEach(function(x){sb+=x.b;sx+=x.x});var v=a;PPN.sim=a;PPN.sw=r.siswa||[];
  $('shs').innerHTML='<p class="m"><b>'+a.length+' siswa</b> | rata-rata skor terbaik '+Math.round(sb/a.length*10)/10+'% | rata-rata percobaan '+Math.round(sx/a.length*10)/10+'x</p><div style="overflow:auto;max-height:360px"><table class="pp"><tr><th>#</th><th>Kelas</th><th>Nama</th><th>Pertama</th><th>Terbaik</th><th>Terakhir</th><th>Percobaan</th><th>Waktu</th></tr>'+v.map(function(x,i){return'<tr><td>'+(i+1)+'</td><td>'+E(x.k)+'</td><td>'+E(x.n)+'</td><td>'+x.p+'%</td><td><b>'+x.b+'%</b></td><td>'+x.t+'%</td><td>'+x.x+'x</td><td>'+E(x.w)+'</td></tr>'}).join('')+'</table></div>'+papanBar('sim')+'<button class="btn sm o" onclick="simReset()">Reset papan</button>';fotoTampil('ppg','pp|sim|'+NO+'|')}).catch(er)}
 function kgHasilS(){run('guruKuisPapan',K,NO).then(function(r){var a=r.baris||[];if(!a.length){$('khs').innerHTML='<p class="m">Belum ada siswa yang mengerjakan kuis game ini.</p>';return}
- var sb=0,sx=0;a.forEach(function(x){sb+=x.b;sx+=x.x});var v=a;PPN.kg=a;
+ var sb=0,sx=0;a.forEach(function(x){sb+=x.b;sx+=x.x});var v=a;PPN.kg=a;PPN.sw=r.siswa||[];
  $('khs').innerHTML='<p class="m"><b>'+a.length+' siswa</b> | rata-rata skor terbaik '+Math.round(sb/a.length*10)/10+'% | rata-rata percobaan '+Math.round(sx/a.length*10)/10+'x</p><div style="overflow:auto;max-height:360px"><table class="pp"><tr><th>#</th><th>Kelas</th><th>Nama</th><th>Pertama</th><th>Terbaik</th><th>Terakhir</th><th>Percobaan</th><th>Waktu</th></tr>'+v.map(function(x,i){return'<tr><td>'+(i+1)+'</td><td>'+E(x.k)+'</td><td>'+E(x.n)+'</td><td>'+x.p+'%</td><td><b>'+x.b+'%</b></td><td>'+x.t+'%</td><td>'+x.x+'x</td><td>'+E(x.w)+'</td></tr>'}).join('')+'</table></div>'+papanBar('kg')+'<button class="btn sm o" onclick="kgReset()">Reset papan</button>';fotoTampil('ppg','pp|kg|'+NO+'|')}).catch(er)}
 function simReset(){ask('Hapus semua hasil simulasi pertemuan ini? Tidak bisa dibatalkan.',function(){run('guruSimReset',K,NO).then(function(){simHasil();T('Papan direset.')}).catch(er)})}
 function kgReset(){ask('Hapus semua papan peringkat kuis game (nilai resmi tidak ikut terhapus) pertemuan ini? Tidak bisa dibatalkan.',function(){run('guruKuisReset',K,NO).then(function(){kgHasilS();T('Papan direset.')}).catch(er)})}
