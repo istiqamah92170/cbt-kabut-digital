@@ -152,7 +152,7 @@ html[data-tema=gelap] .gp .ib{background:color-mix(in srgb,var(--c) 25%,#111a2b)
 .lo p{margin:0}.sp{width:44px;height:44px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 .tg{position:fixed;right:14px;bottom:14px;width:42px;height:42px;border-radius:50%;border:1px solid var(--b);background:var(--sf);color:var(--ct);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;z-index:30;font-size:16px}
 
-/* ===== MODE GELAP: skema netral arang, mengabaikan tema warna. Warna tema hanya sebagai aksen kecil. Prioritas tertinggi (!important). ===== */
+/* ===== MODE GELAP: latar/kartu/header netral arang (mengabaikan tema warna). Banner, kotak tujuan, tombol dan penanda status (terbuka/terkunci/dll) tetap berwarna. ===== */
 html[data-tema=gelap]{color-scheme:dark;--bg:#121214!important;--hd:#1E1E20!important;--sf:#262629!important;--b:#36363A!important;--l:#303034!important;--t:#E4E4E7!important;--m:#9CA3AF!important;--ct:color-mix(in srgb,var(--c) 45%,#fff)!important;--c2t:color-mix(in srgb,var(--c2) 45%,#fff)!important}
 html[data-tema=gelap] body{background:#121214!important;color:#E4E4E7}
 html[data-tema=gelap] body[data-latar]{background:#121214!important}
@@ -160,24 +160,17 @@ html[data-tema=gelap] header::before{background:#1E1E20!important;border-bottom-
 html[data-tema=gelap] header,html[data-tema=gelap] footer,html[data-tema=gelap] nav,html[data-tema=gelap] #nv.open{background-color:#1E1E20!important;border-color:#36363A!important}
 html[data-tema=gelap] header::before{background:#1E1E20!important}
 html[data-tema=gelap] body[data-nav=bawah] #nv{background:#1E1E20!important;border-top:1px solid #36363A!important;box-shadow:0 -6px 18px rgba(0,0,0,.5)!important}
-html[data-tema=gelap] nav button.on,html[data-tema=gelap] #nv button.on{background:#303034!important;color:var(--ct)!important}
+html[data-tema=gelap] nav button.on,html[data-tema=gelap] #nv button.on{background:color-mix(in srgb,var(--c) 30%,#1E1E20)!important;color:var(--ct)!important}
 html[data-tema=gelap] body[data-nav=bawah] #nv button.on{background:transparent!important;box-shadow:inset 0 3px 0 var(--c)}
 html[data-tema=gelap] nav button:hover,html[data-tema=gelap] #nv button:hover,html[data-tema=gelap] .ib:hover{background:#303034!important}
 html[data-tema=gelap] .card,html[data-tema=gelap] body[data-kartu] .card{background:#262629!important;border-color:#36363A!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-tema=gelap] .hero,html[data-tema=gelap] body[data-gaya] .hero{background:#262629!important;color:#E4E4E7!important;border:1px solid #36363A!important;border-left:8px solid var(--c)!important;box-shadow:none!important}
-html[data-tema=gelap] .hero h2,html[data-tema=gelap] .hero p,html[data-tema=gelap] .hero .m{color:#E4E4E7!important}
-html[data-tema=gelap] .hero .dec,html[data-tema=gelap] .hero .ico{color:var(--c)!important;opacity:.16}
-html[data-tema=gelap] .hero::after{display:none}
-html[data-tema=gelap] .obj{background:#262629!important;border:1px solid #36363A!important;border-left:5px solid var(--c)!important}
-html[data-tema=gelap] .bd,html[data-tema=gelap] .chip,html[data-tema=gelap] .gp .ib{background:#303034!important;color:var(--ct)!important}
 html[data-tema=gelap] .pb{background:#303034!important;border-color:#36363A!important}
 html[data-tema=gelap] input,html[data-tema=gelap] select,html[data-tema=gelap] textarea{background:#1E1E20!important;color:#E4E4E7!important;border-color:#36363A!important}
-html[data-tema=gelap] .op{background:#262629!important;border-color:#36363A!important}
-html[data-tema=gelap] .op.sel,html[data-tema=gelap] .op:has(input:checked){background:#303034!important;border-color:var(--c)!important}
 html[data-tema=gelap] .btn.o,html[data-tema=gelap] .tb:not(.on){background:#262629!important}
 html[data-tema=gelap] #vi .tbar{background:#121214!important}
 html[data-tema=gelap] .tg{background:#262629!important;border-color:#36363A!important}
 html[data-tema=gelap] table.pp th{background:#1E1E20}
+html[data-tema=gelap] .pt.s-Terbuka{background:rgba(34,197,94,.16)}html[data-tema=gelap] .pt.s-Dikunci{background:rgba(248,113,113,.16)}html[data-tema=gelap] .chip.s-Terbuka{background:#16a34a;color:#fff}html[data-tema=gelap] .chip.s-Terjadwal{background:#f59e0b;color:#fff}html[data-tema=gelap] .chip.s-Dikunci{background:#dc2626;color:#fff}
 </style><script>function MJF(){
 if(window.mathRender&&window.mathRender.mj)return;
 var SYM={alpha:'\u03b1',beta:'\u03b2',gamma:'\u03b3',delta:'\u03b4',epsilon:'\u03b5',varepsilon:'\u03b5',zeta:'\u03b6',eta:'\u03b7',theta:'\u03b8',iota:'\u03b9',kappa:'\u03ba',lambda:'\u03bb',mu:'\u03bc',nu:'\u03bd',xi:'\u03be',pi:'\u03c0',rho:'\u03c1',sigma:'\u03c3',tau:'\u03c4',upsilon:'\u03c5',phi:'\u03c6',varphi:'\u03c6',chi:'\u03c7',psi:'\u03c8',omega:'\u03c9',Gamma:'\u0393',Delta:'\u0394',Theta:'\u0398',Lambda:'\u039b',Xi:'\u039e',Pi:'\u03a0',Sigma:'\u03a3',Phi:'\u03a6',Psi:'\u03a8',Omega:'\u03a9',times:'\u00d7',cdot:'\u22c5',div:'\u00f7',pm:'\u00b1',mp:'\u2213',le:'\u2264',leq:'\u2264',ge:'\u2265',geq:'\u2265',ne:'\u2260',neq:'\u2260',approx:'\u2248',equiv:'\u2261',sim:'\u223c',propto:'\u221d',infty:'\u221e',to:'\u2192',rightarrow:'\u2192',leftarrow:'\u2190',leftrightarrow:'\u2194',Rightarrow:'\u21d2',Leftarrow:'\u21d0',Leftrightarrow:'\u21d4',rightleftharpoons:'\u21cc',uparrow:'\u2191',downarrow:'\u2193',partial:'\u2202',nabla:'\u2207',degree:'\u00b0',circ:'\u2218',angle:'\u2220',perp:'\u22a5',parallel:'\u2225',in:'\u2208',notin:'\u2209',subset:'\u2282',supset:'\u2283',cup:'\u222a',cap:'\u2229',forall:'\u2200',exists:'\u2203',therefore:'\u2234',because:'\u2235',ldots:'\u2026',cdots:'\u22ef',dots:'\u2026',prime:'\u2032',hbar:'\u210f',ell:'\u2113',emptyset:'\u2205',lt:'<',gt:'>','{':'{','}':'}','%':'%','&':'&','#':'#','_':'_','$':'$'};
@@ -477,7 +470,7 @@ MJF();</script>
 var MODE='guru',EDISI='gratis',FIT={},$=function(i){return document.getElementById(i)};
 var NL=0;
 function lod(d){NL=Math.max(0,NL+d);var e=$('lo');if(e)e.classList.toggle('hide',NL<=0)}
-var API='https://script.google.com/macros/s/AKfycbx4yPx6LtdCQYqmj9Qi_ULWEjZJ4Ir2sk0D8fBdSh9VXdM7UFfmEpAJZDjbTkObCbBk3g/exec',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
+var API='GANTI_URL_API_MEDIA',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
 function run(fn){var a=[].slice.call(arguments,1),q=fn!='cariNama'&&fn!='siswaLanggar'&&!/^akunDb(Baca|Rencana|Susun|Rekap)/.test(fn);if(q)lod(1);var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},/^akunDb/.test(fn)?170000:60000):0,ab=false;return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a,t:MT,tiket:TK}),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(o){clearTimeout(tm);if(q)lod(-1);if(!o.ok)throw new Error(o.msg||'Gagal.');return o.v},function(e){clearTimeout(tm);if(q)lod(-1);throw new Error(e&&e.name=='AbortError'?'Waktu habis (timeout) saat menghubungi server.':(e instanceof Error&&e.message&&!/fetch|network|Failed|json|JSON|Unexpected/i.test(e.message)?e.message:'Tidak bisa terhubung ke server.'))})}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function T(s){$('msg').textContent=s||''}
