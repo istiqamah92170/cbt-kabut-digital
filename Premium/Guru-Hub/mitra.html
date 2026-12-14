@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Mitra · Guru Hub</title>
+<script>(function(){try{var t=localStorage.getItem('guruhub_tema_v1');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+
+  :root {
+    --blue-deep:#064E3B; --blue-main:#059669; --blue-mid:#10B981;
+    --blue-light:#D1FAE5; --blue-pale:#ECFDF5;
+    --gray-dark:#1E2B3A; --gray-mid:#4A5568; --gray-soft:#8896A5;
+    --gray-line:#DDE3EC; --gray-bg:#F3F6FA; --white:#FFFFFF;
+    --red:#C0392B; --red-light:#FDECEA;
+    --r-sm:6px; --r-md:10px; --r-lg:16px;
+    --sh-sm:0 1px 4px rgba(0,0,0,.06); --sh-md:0 4px 16px rgba(0,0,0,.08);
+    /* FITUR (2026-09, dark mode): dua token KHUSUS yang SENGAJA tidak ikut
+       dibalik oleh tema gelap/terang -- --on-dark dipakai untuk teks/ikon di
+       ATAS permukaan yang SUDAH gelap dengan sendirinya (sidebar, tombol
+       hijau, header gradient) supaya tidak ikut jadi gelap-di-atas-gelap
+       saat --white dibalik untuk dark mode; --heading dipakai untuk judul
+       yang butuh varian lebih terang di dark mode tanpa mengubah --blue-deep
+       (yang juga dipakai sebagai WARNA LATAR gradient sidebar/login). */
+    --on-dark:#FFFFFF;
+    --heading:var(--blue-deep);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--gray-bg); color:var(--gray-dark); line-height:1.5;
+  }
+  :root[data-theme="dark"] {
+    --white:#1B2532; --gray-bg:#0D141D;
+    --gray-dark:#E7ECF2; --gray-mid:#A9B4C2; --gray-soft:#7C8AA0;
+    --gray-line:#2B3644;
+    --blue-light:#123A2E; --blue-pale:#0E251E;
+    --red:#F87171; --red-light:#3A211D;
+    --heading:#6EE7B7;
+    --sh-sm:0 1px 4px rgba(0,0,0,.35); --sh-md:0 6px 24px rgba(0,0,0,.5);
+    /* BUG-FIX (2026-10): tanpa ini, ikon kalender/jam BAWAAN BROWSER di
+       input type=date/time tetap digambar gelap (asumsi browser: latar
+       terang) walau kotaknya sendiri sudah kita buat gelap lewat variabel
+       di atas -- jadi ikonnya nyaris tak kelihatan. color-scheme memberi
+       tahu browser utk menggambar seluruh chrome bawaan form (termasuk
+       ikon itu) dengan palet gelap. */
+    color-scheme: dark;
+  }
+.gh-fg { margin-bottom:12px; min-width:0; } .gh-fg label { display:block; font-size:11.5px; font-weight:700; color:var(--gray-mid); text-transform:uppercase; letter-spacing:.02em; margin-bottom:5px; }
+.gh-fg input[type=text], .gh-fg input[type=number], .gh-fg input[type=date] { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); font-size:14px; color:var(--gray-dark); background:var(--white); font-family:inherit; min-height:42px; }
+.gh-fg input:focus { outline:none; border-color:var(--blue-main); }
+.gh-form-grid { display:grid; gap:12px; margin-bottom:12px; } .gh-form-grid .gh-fg { margin-bottom:0; } .gh-form-grid.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .gh-form-grid .gh-span { grid-column:1 / -1; }
+@media (max-width:560px) { .gh-form-grid.g2 { grid-template-columns:minmax(0,1fr); } }
+.gh-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border:none; border-radius:var(--r-md); font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+.gh-btn:disabled { opacity:.45; cursor:not-allowed; } .gh-btn-primary { background:var(--blue-main); color:#fff; } .gh-btn-outline { background:var(--white); color:var(--blue-main); border:1.5px solid var(--blue-main); } .gh-btn-block { width:100%; padding:12px 16px; }
+.gh-status-msg { font-size:12px; text-align:center; margin-top:10px; min-height:16px; color:var(--blue-main); font-weight:600; } .gh-status-msg.err { color:var(--red); }
+.gh-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1E2B3A; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90vw; z-index:50; } .gh-toast.on { opacity:1; }
+.mh-top { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px; max-width:760px; margin:0 auto; } .mh-top b { font-size:16px; color:var(--heading); } .mh-body { max-width:760px; margin:0 auto; padding:0 16px 60px; }
+/* ═══ Program Mitra (mt-*) -- hanya memakai token warna aplikasi sehingga mode gelap/terang otomatis ikut ═══ */
+.mt-wrap { max-width:760px; margin:0 auto; }
+.mt-hero { background:linear-gradient(135deg,var(--blue-deep),var(--blue-main)); color:var(--on-dark,#fff); border-radius:var(--r-lg); padding:18px 18px 16px; margin-bottom:16px; }
+.mt-hero h2 { margin:0 0 4px; font-size:19px; font-weight:800; color:var(--on-dark,#fff); }
+.mt-hero p { margin:0; font-size:13px; opacity:.92; }
+.mt-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+@media (max-width:640px) { .mt-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.mt-stat { background:var(--white); border:1px solid var(--gray-line); border-radius:var(--r-md); padding:12px 12px 10px; box-shadow:var(--sh-sm); min-width:0; }
+.mt-stat .n { font-size:20px; font-weight:800; color:var(--heading); line-height:1.15; overflow-wrap:anywhere; }
+.mt-stat .s { font-size:11.5px; color:var(--gray-mid); margin-top:2px; }
+.mt-stat .l { font-size:10.5px; color:var(--gray-soft); text-transform:uppercase; letter-spacing:.03em; margin-top:6px; font-weight:700; }
+.mt-stat.hi { border-color:var(--blue-main); background:var(--blue-pale); }
+.mt-card { background:var(--white); border:1px solid var(--gray-line); border-radius:var(--r-lg); padding:16px; margin-bottom:16px; box-shadow:var(--sh-sm); }
+.mt-card h3 { margin:0 0 4px; font-size:15px; font-weight:800; color:var(--heading); }
+.mt-card .sub { margin:0 0 12px; font-size:12.5px; color:var(--gray-soft); }
+.mt-kode { display:flex; gap:8px; flex-wrap:wrap; align-items:stretch; margin-bottom:10px; }
+.mt-kode > div { flex:1 1 180px; min-width:0; border:1.5px dashed var(--blue-main); border-radius:var(--r-md); background:var(--blue-pale); padding:8px 12px; }
+.mt-kode b { display:block; font-size:10.5px; color:var(--gray-soft); text-transform:uppercase; letter-spacing:.03em; }
+.mt-kode code { display:block; font-family:var(--mono,monospace); font-size:14px; color:var(--heading); font-weight:700; overflow-wrap:anywhere; word-break:break-all; }
+.mt-aksi { display:flex; gap:8px; flex-wrap:wrap; }
+.mt-aksi .gh-btn { flex:0 1 auto; }
+.mt-tbl-wrap { overflow-x:auto; border:1px solid var(--gray-line); border-radius:var(--r-md); }
+.mt-tbl { width:100%; border-collapse:collapse; font-size:12.5px; min-width:520px; }
+.mt-tbl th { text-align:left; background:var(--blue-pale); color:var(--gray-mid); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; padding:8px 10px; white-space:nowrap; }
+.mt-tbl td { padding:8px 10px; border-top:1px solid var(--gray-line); color:var(--gray-dark); vertical-align:top; }
+.mt-tbl td.r, .mt-tbl th.r { text-align:right; }
+.mt-pill { display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+.mt-pill.PENDING, .mt-pill.diajukan, .mt-pill.DIPROSES, .mt-pill.diproses { background:#FEF3C7; color:#92400E; }
+.mt-pill.APPROVED, .mt-pill.PAID, .mt-pill.aktif, .mt-pill.DICAIRKAN { background:#D1FAE5; color:#065F46; }
+.mt-pill.DIBATALKAN, .mt-pill.ditolak, .mt-pill.diblokir { background:#FEE2E2; color:#991B1B; }
+.mt-pill.DIBEKUKAN { background:#E0E7FF; color:#3730A3; }
+:root[data-theme="dark"] .mt-pill.PENDING, :root[data-theme="dark"] .mt-pill.diajukan, :root[data-theme="dark"] .mt-pill.DIPROSES, :root[data-theme="dark"] .mt-pill.diproses { background:#4A3410; color:#FCD34D; }
+:root[data-theme="dark"] .mt-pill.APPROVED, :root[data-theme="dark"] .mt-pill.PAID, :root[data-theme="dark"] .mt-pill.aktif, :root[data-theme="dark"] .mt-pill.DICAIRKAN { background:#0F3D2E; color:#6EE7B7; }
+:root[data-theme="dark"] .mt-pill.DIBATALKAN, :root[data-theme="dark"] .mt-pill.ditolak, :root[data-theme="dark"] .mt-pill.diblokir { background:#4A1D1D; color:#FCA5A5; }
+:root[data-theme="dark"] .mt-pill.DIBEKUKAN { background:#2A2F63; color:#C7D2FE; }
+.mt-note { font-size:12px; color:var(--gray-mid); background:var(--blue-pale); border:1px solid var(--blue-light); border-radius:var(--r-md); padding:10px 12px; margin:10px 0; }
+.mt-note.warn { background:var(--red-light); border-color:var(--red); color:var(--red); }
+.mt-rinci { border:1px solid var(--gray-line); border-radius:var(--r-md); padding:10px 12px; margin:10px 0; font-size:13px; }
+.mt-rinci div { display:flex; justify-content:space-between; gap:10px; padding:3px 0; }
+.mt-rinci div.t { border-top:1px solid var(--gray-line); margin-top:4px; padding-top:7px; font-weight:800; color:var(--heading); }
+.mt-kit { border:1px solid var(--gray-line); border-radius:var(--r-md); padding:10px; margin-bottom:10px; }
+.mt-kit b { font-size:12.5px; color:var(--gray-dark); }
+.mt-kit textarea { width:100%; box-sizing:border-box; min-height:92px; margin:6px 0; padding:8px 10px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); background:var(--white); color:var(--gray-dark); font:inherit; font-size:12.5px; resize:vertical; }
+.mt-sk { max-height:170px; overflow:auto; border:1px solid var(--gray-line); border-radius:var(--r-md); padding:10px 12px; font-size:12px; color:var(--gray-mid); background:var(--blue-pale); margin-bottom:10px; }
+.mt-sk li { margin-bottom:4px; }
+.mt-cek { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--gray-dark); margin:8px 0 12px; }
+.mt-cek input { margin-top:3px; }
+.mt-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.mt-tabs button { border:1.5px solid var(--gray-line); background:var(--white); color:var(--gray-mid); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; }
+.mt-tabs button.on { background:var(--blue-main); border-color:var(--blue-main); color:#fff; }
+.mt-adm-item { border:1px solid var(--gray-line); border-radius:var(--r-md); padding:12px; margin-bottom:10px; }
+.mt-adm-item .hd { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:6px; font-size:13px; }
+.mt-adm-item .rek { font-family:var(--mono,monospace); font-size:12.5px; background:var(--blue-pale); border-radius:6px; padding:6px 8px; margin:6px 0; overflow-wrap:anywhere; }
+.mt-ico-cp { cursor:pointer; }
+
+:root { --gold:#C9A227; --mono:'JetBrains Mono',monospace; }
+</style>
+</head>
+<body>
+<div class="mh-top"><b>Guru <span style="color:var(--blue-main)">Hub</span> · Program Mitra</b><span id="mh-user" style="font-size:12.5px;color:var(--gray-mid)"></span></div>
+<div class="mh-body">
+  <div id="mh-login" class="mt-card" style="text-align:center">
+    <h3>Masuk dengan Google</h3>
+    <p class="sub">Pakai akun Google Anda untuk mendaftar atau membuka dashboard mitra. Anda tidak perlu menjadi pengguna Guru Hub.</p>
+    <div id="mh-gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+    <div class="gh-status-msg" id="mh-st"></div>
+  </div>
+  <div id="mt-root"></div>
+</div>
+<div class="gh-toast" id="gh-toast"></div>
+<script>
+/* ═══ KONFIGURASI (samakan dengan guruhub-index.html) ═══ */
+const GH_CLIENT_ID = '822278229469-7h4hq6d0vpebuu4cldtjdo9jf46nc52j.apps.googleusercontent.com';
+const GH_URL_LISENSI = 'https://script.google.com/macros/s/AKfycbwt3_2vHymQRR5VPcyvLZsaze5CKi-7f6VeFSCFjKnRWhg4RtY3RqOndrQtFC_qOlkbNQ/exec';
+/* Alamat Guru Hub yang dibuka calon pengguna lewat tautan mitra: otomatis folder tempat halaman ini berada. Ubah bila Guru Hub ada di alamat lain. */
+const MH_LINK_BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+function ghToast(t) { const e = document.getElementById('gh-toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2600); }
+let MH_TOKEN = '';
+try { const o = JSON.parse(sessionStorage.getItem('mh_tok') || 'null'); if (o && o.t && Date.now() - o.at < 50 * 60 * 1000) MH_TOKEN = o.t; } catch (e) {}
+function mtCfg() { return { url: GH_URL_LISENSI, auth: () => MH_TOKEN ? { idToken: MH_TOKEN } : null, linkBase: () => MH_LINK_BASE }; }
+function mhMasuk(resp) {
+  MH_TOKEN = resp.credential;
+  try { sessionStorage.setItem('mh_tok', JSON.stringify({ t: MH_TOKEN, at: Date.now() })); } catch (e) {}
+  mhTampil();
+}
+function mhTampil() {
+  document.getElementById('mh-login').style.display = MH_TOKEN ? 'none' : '';
+  if (MH_TOKEN) mtMuat().then(() => { if (MT.d && MT.d.email) document.getElementById('mh-user').textContent = MT.d.email; if (!MT.d) { MH_TOKEN = ''; try { sessionStorage.removeItem('mh_tok'); } catch (e) {} document.getElementById('mh-login').style.display = ''; } });
+}
+function mhInit() {
+  if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(mhInit, 300); return; }
+  google.accounts.id.initialize({ client_id: GH_CLIENT_ID, callback: mhMasuk });
+  google.accounts.id.renderButton(document.getElementById('mh-gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+}
+mhInit(); mhTampil();
+</script>
+<script>
+/* ═══ Program Mitra (afiliasi) -- UI bersama Guru Hub dan halaman mitra.html ═══
+   Halaman induk wajib menyediakan:
+     mtCfg() -> { url: <URL Web App Lisensi>, auth: () => ({email,kunciGuru}) | ({idToken}) | null, linkBase: () => '<alamat Guru Hub>' }
+     <div id="mt-root"></div>, serta ghToast(teks) (atau mtToast). */
+const MT = { d: null, view: 'dash', adm: { tab: 'cair', cair: [], mitra: [], kode: [] }, sibuk: false };
+function mtE(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function mtRp(n) { return 'Rp' + Math.round(+n || 0).toLocaleString('id-ID'); }
+function mtTgl(iso) { const d = new Date(iso); if (isNaN(d.getTime()) || d.getFullYear() < 2000) return '-'; return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function mtToast(t) { if (typeof ghToast === 'function') ghToast(t); else alert(t); }
+async function mtPost(aksi, extra) {
+  const c = mtCfg(), a = c.auth();
+  if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
+  const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: aksi }, a, extra || {})) });
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch (e) { throw new Error('Respons server tidak bisa dibaca. Pastikan Apps Script Lisensi sudah di-deploy versi terbaru.'); }
+  if (j.status === 'error') throw new Error(j.msg || 'Gagal.');
+  return j;
+}
+function mtLink(kode) { const b = mtCfg().linkBase(); return b + (b.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(kode); }
+async function mtSalin(teks, pesan) {
+  try { await navigator.clipboard.writeText(teks); }
+  catch (e) { const t = document.createElement('textarea'); t.value = teks; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  mtToast(pesan || 'Tersalin.');
+}
+function mtSalinId(id, pesan) { const el = document.getElementById(id); mtSalin(el ? (el.value !== undefined && el.tagName === 'TEXTAREA' ? el.value : el.textContent) : '', pesan); }
+
+async function mtMuat() {
+  const root = document.getElementById('mt-root');
+  if (!root) return;
+  if (!mtCfg().auth()) { root.innerHTML = '<div class="mt-card"><p class="sub">Masuk dengan akun Google untuk membuka Program Mitra.</p></div>'; return; }
+  root.innerHTML = '<div class="mt-card"><p class="sub">Memuat Program Mitra...</p></div>';
+  try { MT.d = await mtPost('mitraDashboard'); } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtMuat()">Coba lagi</button></div>'; return; }
+  mtGambar();
+}
+function mtGambar() {
+  const root = document.getElementById('mt-root'), d = MT.d;
+  if (!d) return;
+  if (MT.view === 'admin' && d.admin) { mtAdminGambar(); return; }
+  root.innerHTML = '<div class="mt-wrap">' + (d.mitra ? mtDashHtml(d) : mtDaftarHtml(d)) + '</div>';
+}
+
+/* ───── pendaftaran ───── */
+function mtDaftarHtml(d) {
+  return '<div class="mt-hero"><h2>🤝 Program Mitra Guru Hub</h2><p>Ajak guru lain memakai Guru Hub dan dapatkan komisi <b>20%</b> dari langganan pertama dan <b>10%</b> dari setiap perpanjangan, selama mereka tetap berlangganan. Terbuka untuk pengguna maupun bukan pengguna Guru Hub.</p></div>' +
+    '<div class="mt-card"><h3>Daftar jadi mitra</h3><p class="sub">Kode referral dan tautan promosi dibuat otomatis begitu pendaftaran selesai.</p>' +
+    '<div class="gh-form-grid g2"><div class="gh-fg"><label>Nama lengkap</label><input type="text" id="mt-nama" value="' + mtE(d.nama || '') + '" maxlength="80"></div>' +
+    '<div class="gh-fg"><label>Email Google</label><input type="text" id="mt-email" value="' + mtE(d.email) + '" readonly></div>' +
+    '<div class="gh-fg"><label>Nomor WhatsApp aktif</label><input type="text" id="mt-wa" inputmode="tel" placeholder="08xxxxxxxxxx" maxlength="20"></div>' +
+    '<div class="gh-fg"><label>Nama bank / e-wallet</label><input type="text" id="mt-bank" placeholder="mis. BCA, BRI, DANA" maxlength="40"></div>' +
+    '<div class="gh-fg"><label>Nomor rekening / e-wallet</label><input type="text" id="mt-norek" inputmode="numeric" maxlength="30"></div>' +
+    '<div class="gh-fg"><label>Atas nama rekening</label><input type="text" id="mt-an" maxlength="80"></div></div>' +
+    '<div class="mt-sk"><b>Syarat &amp; Ketentuan ringkas</b><ul style="margin:6px 0 0;padding-left:18px">' +
+    '<li>1 Poin = Rp100. Komisi 20% untuk pembayaran langganan pertama pengguna yang memakai kode Anda, dan 10% setiap kali pengguna itu memperpanjang.</li>' +
+    '<li>Poin berstatus <b>Tertunda</b> selama ' + (d.aturan ? d.aturan.tungguHari : '3 sampai 7') + ' hari setelah pembayaran berhasil (antisipasi refund/sengketa), lalu menjadi <b>Siap dicairkan</b>. Komisi dibatalkan bila transaksi di-refund.</li>' +
+    '<li>Minimal pencairan 500 Poin (Rp50.000). Biaya transfer antarbank/e-wallet dan pajak (PPh) ditanggung mitra dan dipotong dari nominal pencairan.</li>' +
+    '<li>Dilarang memakai kode sendiri (self-referral). Satu nomor WhatsApp dan satu rekening hanya untuk satu akun mitra.</li>' +
+    '<li>Pengguna terikat ke mitra pada login Google pertamanya lewat tautan atau kode, dan ikatan ini tidak bisa diganti.</li>' +
+    '<li>Akun mitra yang terindikasi curang dapat diblokir dan poinnya dibekukan oleh admin.</li>' +
+    '<li>Tim pemasaran internal boleh menjadi mitra, tetapi dilarang menyisipkan kode referral pada trafik organik aplikasi, dan promosi yang dibiayai kas perusahaan tidak boleh memakai kode pribadi.</li></ul></div>' +
+    '<label class="mt-cek"><input type="checkbox" id="mt-setuju"> <span>Saya telah membaca dan menyetujui Syarat &amp; Ketentuan Program Mitra.</span></label>' +
+    '<button class="gh-btn gh-btn-primary gh-btn-block" id="mt-btn-daftar" onclick="mtDaftar()">Daftar jadi mitra</button><div class="gh-status-msg" id="mt-daftar-st"></div></div>';
+}
+async function mtDaftar() {
+  const st = document.getElementById('mt-daftar-st'), b = document.getElementById('mt-btn-daftar');
+  const g = id => document.getElementById(id).value.trim();
+  if (!document.getElementById('mt-setuju').checked) { st.className = 'gh-status-msg err'; st.textContent = 'Centang persetujuan Syarat & Ketentuan terlebih dahulu.'; return; }
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Mendaftarkan...';
+  try {
+    const r = await mtPost('mitraDaftar', { nama: g('mt-nama'), wa: g('mt-wa'), bank: g('mt-bank'), norek: g('mt-norek'), atasNama: g('mt-an'), setuju: true });
+    mtToast(r.sudahTerdaftar ? 'Anda sudah terdaftar sebagai mitra.' : '🎉 Pendaftaran berhasil. Kode referral Anda: ' + r.kode);
+    await mtMuat();
+  } catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; b.disabled = false; }
+}
+
+/* ───── dashboard ───── */
+function mtKit(kode, tautan) {
+  return [
+    ['Pesan singkat WhatsApp', 'Bapak/Ibu guru, ada Guru Hub dari CBT Kabut Digital: bikin media pembelajaran interaktif, kuis, simulasi, dan ujian CBT dari ATP, nilainya langsung rekap otomatis. Bisa dicoba gratis dulu, siswa tidak perlu pasang aplikasi. Coba di sini: ' + tautan],
+    ['Postingan media sosial', 'Capek menyusun media ajar dan rekap nilai satu per satu?\n\nGuru Hub membantu guru membuat media pembelajaran interaktif dari ATP, lengkap dengan kuis, simulasi, dan papan skor yang bisa dibagikan sebagai gambar. Mulai gratis, tanpa kartu kredit.\n\nCoba sekarang: ' + tautan + '\nKode referral: ' + kode],
+    ['Pesan untuk grup guru (MGMP)', 'Rekan guru, saya sudah memakai Guru Hub untuk media interaktif dan CBT. Siswa membuka lewat tautan biasa, hasilnya tersimpan rapi dan bisa diunduh ke Excel. Silakan coba gratis lewat tautan saya: ' + tautan + ' (kode: ' + kode + ')']
+  ];
+}
+function mtDashHtml(d) {
+  const m = d.mitra, r = d.ringkasan, a = d.aturan, tautan = mtLink(m.kode);
+  const blok = m.status === 'diblokir' ? '<div class="mt-note warn">Akun mitra Anda sedang diblokir sehingga pencairan tertahan dan poin tertunda dibekukan. Hubungi admin CBT Kabut Digital untuk klarifikasi.</div>' : '';
+  const kit = mtKit(m.kode, tautan).map((k, i) => '<div class="mt-kit"><b>' + mtE(k[0]) + '</b><textarea id="mt-kit-' + i + '" readonly>' + mtE(k[1]) + '</textarea><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="mtSalinId(\'mt-kit-' + i + '\',\'Draf pesan tersalin.\')">Salin pesan</button><button class="gh-btn gh-btn-outline" onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent(document.getElementById(\'mt-kit-' + i + '\').value),\'_blank\')">Kirim lewat WhatsApp</button></div></div>').join('');
+  const kc = (d.kodeCoba || []).length ? '<div class="mt-card"><h3>Kode percobaan untuk calon pengguna</h3><p class="sub">Bagikan kode ini agar calon pengguna mencoba Premium. Pengguna yang memakainya otomatis terikat ke Anda.</p>' + d.kodeCoba.map(k => '<div class="mt-kit"><b>' + mtE(k.kode) + '</b> &nbsp;<span class="sub">' + (k.hari ? k.hari + ' hari Premium' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan terbit tambahan' : '') + ' · dipakai ' + k.terpakai + (k.kuota ? ' dari ' + k.kuota : '') + 'x</span> <button class="gh-btn gh-btn-outline" onclick="mtSalin(\'' + mtE(k.kode) + '\',\'Kode tersalin.\')">Salin</button></div>').join('') + '</div>' : '';
+  const kom = d.riwayat.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Pengguna</th><th>Jenis</th><th>Paket</th><th class="r">Poin</th><th>Status</th><th>Tersedia</th></tr>' + d.riwayat.map(x => '<tr><td>' + mtTgl(x.tgl) + '</td><td>' + mtE(x.pengguna) + '</td><td>' + (x.jenis === 'awal' ? 'Langganan pertama (20%)' : 'Perpanjangan (10%)') + '</td><td>' + mtE(x.paket) + '</td><td class="r"><b>' + x.poin + '</b></td><td><span class="mt-pill ' + mtE(x.status) + '">' + ({ PENDING: 'Tertunda', APPROVED: 'Siap dicairkan', DIBATALKAN: 'Dibatalkan', DIBEKUKAN: 'Dibekukan' }[x.status] || mtE(x.status)) + '</span></td><td>' + (x.status === 'PENDING' ? mtTgl(x.tersedia) : '-') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada komisi. Bagikan tautan Anda untuk memulai.</p>';
+  const cair = d.pencairan.length ? '<div class="mt-tbl-wrap" style="margin-top:12px"><table class="mt-tbl"><tr><th>Tanggal</th><th class="r">Poin</th><th class="r">Nominal</th><th class="r">Potongan</th><th class="r">Diterima</th><th>Status</th></tr>' + d.pencairan.map(c => '<tr><td>' + mtTgl(c.tgl) + '</td><td class="r">' + c.poin + '</td><td class="r">' + mtRp(c.rupiah) + '</td><td class="r">' + (c.status === 'PAID' ? mtRp(c.biaya + c.pajak) : '-') + '</td><td class="r">' + (c.status === 'PAID' ? '<b>' + mtRp(c.bersih) + '</b>' : '-') + '</td><td><span class="mt-pill ' + mtE(c.status) + '">' + mtE(c.status === 'diajukan' ? 'Diajukan' : c.status) + '</span>' + (c.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(c.catatan) + '</div>' : '') + '</td></tr>').join('') + '</table></div>' : '';
+  const adaProses = d.pencairan.some(c => c.status === 'diajukan' || c.status === 'diproses');
+  const bisa = r.poinAktif >= a.minCair && !adaProses && m.status === 'aktif';
+  const bruto = r.poinAktif * a.nilaiPoin, bt = d.estimasi.biayaTransfer, pj = d.estimasi.pajakPersen;
+  const estB = bt === null ? null : bt, estP = pj === null ? null : Math.round(bruto * pj / 100);
+  const rinci = '<div class="mt-rinci"><div><span>Nominal pencairan</span><b>' + mtRp(bruto) + '</b></div><div><span>Biaya transfer (estimasi)</span><span>' + (estB === null ? 'ditentukan admin' : '- ' + mtRp(estB)) + '</span></div><div><span>Pajak PPh (estimasi)</span><span>' + (estP === null ? 'ditentukan admin' : '- ' + mtRp(estP)) + '</span></div>' + (estB !== null && estP !== null ? '<div class="t"><span>Perkiraan diterima</span><span>' + mtRp(Math.max(0, bruto - estB - estP)) + '</span></div>' : '') + '</div><p class="sub">Biaya transfer dan pajak ditanggung mitra. Angka final ditetapkan admin saat pencairan diproses.</p>';
+  return blok +
+    '<div class="mt-hero"><h2>🤝 Program Mitra</h2><p>Halo ' + mtE(m.nama) + '. Komisi <b>20%</b> langganan pertama, <b>10%</b> setiap perpanjangan, selama pengguna yang Anda ajak terus berlangganan.</p></div>' +
+    '<div class="mt-grid">' +
+    '<div class="mt-stat hi"><div class="l">Poin aktif</div><div class="n">' + r.poinAktif.toLocaleString('id-ID') + '</div><div class="s">≈ ' + mtRp(r.rupiahAktif) + '</div></div>' +
+    '<div class="mt-stat"><div class="l">Poin tertunda</div><div class="n">' + r.poinPending.toLocaleString('id-ID') + '</div><div class="s">≈ ' + mtRp(r.poinPending * a.nilaiPoin) + ' · ' + a.tungguHari + ' hari</div></div>' +
+    '<div class="mt-stat"><div class="l">Mendaftar (gratis)</div><div class="n">' + r.totalDaftar + '</div><div class="s">pengguna</div></div>' +
+    '<div class="mt-stat"><div class="l">Berlangganan</div><div class="n">' + r.totalBerlangganan + '</div><div class="s">pengguna berbayar</div></div></div>' +
+    '<div class="mt-card"><h3>Alat promosi</h3><p class="sub">Pengguna yang membuka tautan ini lalu masuk dengan Google untuk pertama kali akan terikat ke Anda selamanya.</p>' +
+    '<div class="mt-kode"><div><b>Kode referral</b><code id="mt-kode">' + mtE(m.kode) + '</code></div><div style="flex-basis:260px"><b>Tautan referral</b><code id="mt-tautan">' + mtE(tautan) + '</code></div></div>' +
+    '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" onclick="mtSalinId(\'mt-tautan\',\'Tautan referral tersalin.\')">Salin tautan</button><button class="gh-btn gh-btn-outline" onclick="mtSalinId(\'mt-kode\',\'Kode referral tersalin.\')">Salin kode</button><button class="gh-btn gh-btn-outline" onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent(document.getElementById(\'mt-kit-0\').value),\'_blank\')">Bagikan ke WhatsApp</button></div></div>' +
+    '<div class="mt-card"><h3>Marketing Kit</h3><p class="sub">Draf pesan siap pakai (sudah berisi tautan Anda).' + (d.kitUrl ? ' <a href="' + mtE(d.kitUrl) + '" target="_blank" rel="noopener" style="color:var(--blue-main);font-weight:700">Unduh poster &amp; aset →</a>' : '') + '</p>' + kit + '</div>' + kc +
+    '<div class="mt-card"><h3>Pencairan</h3><p class="sub">Minimal ' + a.minCair + ' poin (' + mtRp(a.minCair * a.nilaiPoin) + '). Tujuan: ' + mtE(m.bank) + ' · ' + mtE(m.norek) + '.</p>' + (r.poinAktif > 0 ? rinci : '') +
+    (adaProses ? '<div class="mt-note">Ada pengajuan pencairan yang sedang diproses admin.</div>' : '') +
+    '<button class="gh-btn gh-btn-primary gh-btn-block" ' + (bisa ? '' : 'disabled') + ' onclick="mtCair()">' + (bisa ? 'Ajukan pencairan ' + r.poinAktif.toLocaleString('id-ID') + ' poin' : (r.poinAktif < a.minCair ? 'Ajukan pencairan (saldo belum ' + a.minCair + ' poin)' : 'Ajukan pencairan')) + '</button><div class="gh-status-msg" id="mt-cair-st"></div>' + cair + '</div>' +
+    '<div class="mt-card"><h3>Riwayat komisi</h3>' + kom + '</div>' +
+    (d.admin ? '<div class="mt-aksi" style="margin-bottom:12px"><button class="gh-btn gh-btn-outline" onclick="mtAdminBuka()">🛡️ Buka Panel Admin</button></div>' : '');
+}
+async function mtCair() {
+  const d = MT.d, st = document.getElementById('mt-cair-st');
+  if (!confirm('Ajukan pencairan ' + d.ringkasan.poinAktif + ' poin (' + mtRp(d.ringkasan.rupiahAktif) + ')?\nBiaya transfer dan pajak dipotong dari nominal ini dan ditetapkan admin.')) return;
+  st.className = 'gh-status-msg'; st.textContent = 'Mengajukan...';
+  try { await mtPost('mitraCair'); mtToast('Pengajuan pencairan terkirim.'); await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+
+/* ───── panel admin ───── */
+async function mtAdminBuka() { MT.view = 'admin'; MT.adm.tab = 'cair'; await mtAdminMuat(); }
+function mtAdminTutup() { MT.view = 'dash'; mtGambar(); }
+async function mtAdminMuat() {
+  const root = document.getElementById('mt-root');
+  root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
+  try {
+    const [c, m, k] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar')]);
+    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode;
+  } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
+  mtAdminGambar();
+}
+function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
+function mtAdminGambar() {
+  const A = MT.adm, root = document.getElementById('mt-root');
+  const tabs = [['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan']];
+  let isi = '';
+  if (A.tab === 'cair') {
+    const buka = A.cair.filter(c => c.status === 'diajukan' || c.status === 'diproses'), tutup = A.cair.filter(c => !(c.status === 'diajukan' || c.status === 'diproses'));
+    isi = (buka.length ? buka.map((c, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(c.nama) + ' · ' + c.poin + ' poin = ' + mtRp(c.rupiah) + '</b><span class="mt-pill diajukan">Diajukan ' + mtTgl(c.tgl) + '</span></div>' +
+      '<div class="rek">' + mtE(c.bank) + ' · ' + mtE(c.norek) + ' · a.n. ' + mtE(c.atasNama || c.nama) + '<br>WA ' + mtE(c.wa) + ' · ' + mtE(c.email) + '</div>' +
+      '<div class="gh-form-grid g2"><div class="gh-fg"><label>Biaya admin/transfer (Rp)</label><input type="number" id="mt-b-' + i + '" min="0" value="0"></div><div class="gh-fg"><label>Pajak PPh (Rp)</label><input type="number" id="mt-p-' + i + '" min="0" value="0"></div>' +
+      '<div class="gh-fg gh-span"><label>Bukti transfer (tautan atau no. referensi)</label><input type="text" id="mt-bk-' + i + '" maxlength="500"></div><div class="gh-fg gh-span"><label>Catatan (opsional)</label><input type="text" id="mt-ct-' + i + '" maxlength="300"></div></div>' +
+      '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" onclick="mtProses(' + i + ',\'PAID\')">Tandai PAID</button><button class="gh-btn gh-btn-outline" onclick="mtProses(' + i + ',\'tolak\')">Tolak</button></div></div>').join('') : '<p class="sub">Tidak ada pengajuan yang menunggu.</p>') +
+      (tutup.length ? '<h3 style="margin:16px 0 8px;font-size:13px;color:var(--gray-mid)">Riwayat</h3><div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Mitra</th><th class="r">Nominal</th><th class="r">Potongan</th><th class="r">Bersih</th><th>Status</th><th>Bukti</th></tr>' + tutup.map(c => '<tr><td>' + mtTgl(c.tgl) + '</td><td>' + mtE(c.nama) + '</td><td class="r">' + mtRp(c.rupiah) + '</td><td class="r">' + mtRp(c.biaya + c.pajak) + '</td><td class="r">' + mtRp(c.bersih) + '</td><td><span class="mt-pill ' + mtE(c.status) + '">' + mtE(c.status) + '</span></td><td>' + (/^https?:\/\//.test(c.bukti) ? '<a href="' + mtE(c.bukti) + '" target="_blank" rel="noopener">buka</a>' : mtE(c.bukti)) + '</td></tr>').join('') + '</table></div>' : '');
+  } else if (A.tab === 'mitra') {
+    isi = A.mitra.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Mitra</th><th>Kode</th><th>Peran</th><th class="r">Daftar</th><th class="r">Aktif</th><th class="r">Tertunda</th><th>Status</th><th></th></tr>' + A.mitra.map((m, i) => '<tr><td><b>' + mtE(m.nama) + '</b><div class="sub" style="margin:0">' + mtE(m.email) + '<br>' + mtE(m.wa) + ' · ' + mtE(m.bank) + ' ' + mtE(m.norek) + '</div></td><td>' + mtE(m.kode) + '</td><td>' + mtE(m.peran) + '</td><td class="r">' + m.pendaftar + '</td><td class="r">' + m.poinAktif + '</td><td class="r">' + m.poinPending + (m.poinBeku ? '<br><span class="sub">beku ' + m.poinBeku + '</span>' : '') + '</td><td><span class="mt-pill ' + mtE(m.status) + '">' + mtE(m.status) + '</span>' + (m.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(m.catatan) + '</div>' : '') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtMitraStatus(' + i + ')">' + (m.status === 'aktif' ? 'Blokir' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada mitra.</p>';
+  } else {
+    isi = '<div class="mt-adm-item"><div class="hd"><b>Buat kode percobaan</b></div><div class="gh-form-grid g2">' +
+      '<div class="gh-fg"><label>Lama Premium (hari)</label><input type="number" id="mt-k-hari" min="0" value="7"></div><div class="gh-fg"><label>Tambahan pertemuan terbit</label><input type="number" id="mt-k-pert" min="0" value="0"></div>' +
+      '<div class="gh-fg"><label>Kuota pemakai (0 = tanpa batas)</label><input type="number" id="mt-k-kuota" min="0" value="0"></div><div class="gh-fg"><label>Berlaku sampai (opsional)</label><input type="date" id="mt-k-sampai"></div>' +
+      '<div class="gh-fg"><label>Kode sendiri (opsional)</label><input type="text" id="mt-k-kode" maxlength="24" placeholder="otomatis bila kosong"></div><div class="gh-fg"><label>Kode mitra pemilik (opsional)</label><input type="text" id="mt-k-mitra" maxlength="20" placeholder="GURU-XXXXX"></div>' +
+      '<div class="gh-fg gh-span"><label>Catatan</label><input type="text" id="mt-k-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div></div><button class="gh-btn gh-btn-primary" onclick="mtKodeBuat()">Buat kode</button><div class="gh-status-msg" id="mt-k-st"></div></div>' +
+      (A.kode.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Dipakai</th><th>Berlaku</th><th>Mitra</th><th></th></tr>' + A.kode.map((k, i) => '<tr><td><b>' + mtE(k.kode) + '</b><div class="sub" style="margin:0">' + mtE(k.catatan) + '</div></td><td>' + (k.hari ? k.hari + ' hari' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan' : '') + '</td><td>' + k.terpakai + (k.kuota ? '/' + k.kuota : '') + '</td><td>' + (k.sampai || '-') + '</td><td>' + mtE(k.mitra || '-') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtKodeSalin(' + i + ')">Salin</button> <button class="gh-btn gh-btn-outline" onclick="mtKodeMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode percobaan.</p>');
+  }
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra, proses pencairan, dan kelola kode percobaan.</p></div>' +
+    '<div class="mt-aksi" style="margin-bottom:12px"><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">← Kembali ke dashboard</button><button class="gh-btn gh-btn-outline" onclick="mtAdminMuat()">⟳ Muat ulang</button></div>' +
+    '<div class="mt-tabs">' + tabs.map(t => '<button class="' + (A.tab === t[0] ? 'on' : '') + '" onclick="mtAdminTab(\'' + t[0] + '\')">' + mtE(t[1]) + '</button>').join('') + '</div><div class="mt-card">' + isi + '</div></div>';
+}
+async function mtProses(i, aksi) {
+  const c = MT.adm.cair.filter(x => x.status === 'diajukan' || x.status === 'diproses')[i];
+  if (!c) return;
+  const v = id => document.getElementById(id).value;
+  if (aksi === 'PAID' && !confirm('Tandai PAID ' + c.nama + ' sebesar ' + mtRp(c.rupiah) + ' (dikurangi biaya dan pajak yang Anda isi)?')) return;
+  if (aksi === 'tolak' && !confirm('Tolak pengajuan ini? Poin dikembalikan ke saldo mitra.')) return;
+  try { const r = await mtPost('adminCairProses', { id: c.id, aksi: aksi, biaya: v('mt-b-' + i), pajak: v('mt-p-' + i), bukti: v('mt-bk-' + i), catatan: v('mt-ct-' + i) }); mtToast(aksi === 'PAID' ? 'Ditandai PAID. Diterima mitra ' + mtRp(r.bersih) + '.' : 'Pengajuan ditolak.'); await mtAdminMuat(); }
+  catch (e) { mtToast('❌ ' + e.message); }
+}
+async function mtMitraStatus(i) {
+  const m = MT.adm.mitra[i], ke = m.status === 'aktif' ? 'diblokir' : 'aktif';
+  const cat = ke === 'diblokir' ? prompt('Alasan memblokir ' + m.nama + ' (dicatat, opsional):', '') : '';
+  if (cat === null) return;
+  try { await mtPost('adminMitraStatus', { partnerId: m.id, mitraStatus: ke, catatan: cat || '' }); mtToast(ke === 'diblokir' ? 'Mitra diblokir, poin tertunda dibekukan.' : 'Mitra diaktifkan kembali.'); await mtAdminMuat(); }
+  catch (e) { mtToast('❌ ' + e.message); }
+}
+async function mtKodeBuat() {
+  const g = id => document.getElementById(id).value, st = document.getElementById('mt-k-st');
+  st.className = 'gh-status-msg'; st.textContent = 'Membuat...';
+  try { const r = await mtPost('adminKodeBuat', { hari: g('mt-k-hari'), pertemuan: g('mt-k-pert'), kuota: g('mt-k-kuota'), berlakuSampai: g('mt-k-sampai'), kode: g('mt-k-kode'), kodeMitra: g('mt-k-mitra'), catatan: g('mt-k-cat') }); mtToast('Kode dibuat: ' + r.kode); MT.adm.tab = 'kode'; await mtAdminMuat(); mtAdminTab('kode'); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+function mtKodeSalin(i) { mtSalin(MT.adm.kode[i].kode, 'Kode tersalin.'); }
+async function mtKodeMatikan(i) {
+  const k = MT.adm.kode[i];
+  try { await mtPost('adminKodeMatikan', { kode: k.kode, aktif: !k.aktif }); await mtAdminMuat(); mtAdminTab('kode'); }
+  catch (e) { mtToast('❌ ' + e.message); }
+}
+
+</script>
+</body>
+</html>
