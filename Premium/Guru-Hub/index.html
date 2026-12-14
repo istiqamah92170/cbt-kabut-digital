@@ -10,7 +10,7 @@
 <script>(function(){try{if(localStorage.getItem('guruhub_tema_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <script>/* Program Mitra: simpan ?ref=KODE dari tautan mitra (dipakai saat login Google pertama) */
 (function(){try{var r=new URLSearchParams(location.search).get('ref');if(r){r=String(r).toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20);if(r)localStorage.setItem('guruhub_ref_v1',JSON.stringify({k:r,t:Date.now()}));}}catch(e){}})();
-function ghRefTersimpan(){try{var o=JSON.parse(localStorage.getItem('guruhub_ref_v1')||'null');if(o&&o.k&&Date.now()-o.t<60*864e5)return o.k;}catch(e){}return '';}
+function ghRefTersimpan(){try{var o=JSON.parse(localStorage.getItem('guruhub_ref_v1')||'null');if(o&&o.k&&Date.now()-o.t<30*864e5)return o.k;}catch(e){}return '';}
 function ghRefHapus(){try{localStorage.removeItem('guruhub_ref_v1');}catch(e){}}
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -596,6 +596,25 @@ function ghRefHapus(){try{localStorage.removeItem('guruhub_ref_v1');}catch(e){}}
 .mt-adm-item .hd { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:6px; font-size:13px; }
 .mt-adm-item .rek { font-family:var(--mono,monospace); font-size:12.5px; background:var(--blue-pale); border-radius:6px; padding:6px 8px; margin:6px 0; overflow-wrap:anywhere; }
 .mt-ico-cp { cursor:pointer; }
+.mt-opsi { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.mt-opsi .gh-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 8px; }
+.mt-opsi .gh-btn span { font-size:11.5px; font-weight:600; }
+.mt-badges { display:flex; gap:6px; flex-wrap:wrap; margin:-6px 0 14px; }
+.mt-badge { font-size:11.5px; font-weight:700; border:1px solid var(--gray-line); background:var(--white); color:var(--gray-mid); border-radius:999px; padding:4px 10px; }
+.mt-badge.ok { background:var(--blue-pale); border-color:var(--blue-main); color:var(--blue-main); }
+.mt-bar { height:8px; border-radius:999px; background:var(--gray-line); overflow:hidden; margin:8px 0; }
+.mt-bar i { display:block; height:100%; background:var(--blue-main); border-radius:999px; }
+.mt-promo-n { font-size:13px; color:var(--gray-mid); } .mt-promo-n b { font-size:22px; color:var(--heading); }
+.mt-tiers { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+.mt-tier { display:flex; align-items:center; gap:10px; border:1px solid var(--gray-line); border-radius:var(--r-md); padding:8px 10px; font-size:12.5px; }
+.mt-tier .no { flex:0 0 28px; height:28px; border-radius:50%; background:var(--blue-pale); color:var(--gray-mid); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; }
+.mt-tier .h { flex:1; min-width:0; color:var(--gray-dark); font-weight:700; } .mt-tier .h small { font-weight:500; color:var(--gray-soft); }
+.mt-tier .p { color:var(--gray-mid); font-weight:700; white-space:nowrap; }
+.mt-tier.ok { border-color:var(--blue-main); background:var(--blue-pale); } .mt-tier.ok .no { background:var(--blue-main); color:#fff; }
+.mt-faq h4 { margin:12px 0 6px; font-size:13px; color:var(--heading); }
+.mt-faq details { border:1px solid var(--gray-line); border-radius:var(--r-md); padding:8px 12px; margin-bottom:6px; }
+.mt-faq summary { cursor:pointer; font-size:12.5px; font-weight:700; color:var(--gray-dark); }
+.mt-faq p { margin:6px 0 2px; font-size:12.5px; color:var(--gray-mid); }
 
 </style>
 <meta name="description" content="Ujian online, bank soal, koreksi esai, dan asisten AI perangkat ajar dalam satu aplikasi."><meta name="theme-color" content="#0589e8"><link rel="manifest" href="./manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Guru Hub · CBT Kabut Digital"><link rel="apple-touch-icon" href="./icons/icon-192.png"></head>
@@ -1107,6 +1126,11 @@ function ghRefHapus(){try{localStorage.removeItem('guruhub_ref_v1');}catch(e){}}
       <div class="ghp-set-jdl">Program Mitra</div>
       <p class="gh-hint" style="margin:0 0 6px;">Dapatkan komisi dengan mengajak guru lain memakai Guru Hub.</p>
       <button class="gh-btn gh-btn-outline" onclick="ghTutupPengaturan();ghUiGotoPage('mitra')">🤝 Gabung Jadi Mitra / Buka Program Mitra</button>
+    </div>
+    <div class="ghp-set-sec">
+      <div class="ghp-set-jdl">Bantuan</div>
+      <p class="gh-hint" style="margin:0 0 6px;">Mentor tidak merespons atau Anda butuh bantuan? Pusat Guru Hub akan membantu lebih dulu.</p>
+      <button class="gh-btn gh-btn-outline" onclick="ghBantuanPusat()">🆘 Bantuan Pusat Guru Hub</button>
     </div>
     <div class="ghp-set-sec">
       <div class="ghp-set-jdl">Data saya</div>
@@ -2120,14 +2144,28 @@ function ghRenderEkstraLangganan(hasil, aktif) {
   let el = document.getElementById('gh-langganan-ekstra');
   if (!el) return;
   let h = '';
-  if (!hasil.terikatReferral) {
-    let tersimpan = ghRefTersimpan();
-    h += '<div class="gh-fg"><label>Punya Kode Referral? (opsional)</label><input type="text" id="gh-inp-ref" maxlength="20" placeholder="GURU-XXXXX" value="' + ghEsc(tersimpan) + '" style="text-transform:uppercase;"><div class="gh-hint">Isi sebelum membayar. Setelah terikat, kode tidak bisa diganti.</div></div>';
+  let rf = hasil.referral || {};
+  if (rf.terkunci) {
+    if (rf.mentor && rf.mentor.nama) {
+      let wa = String(rf.mentor.wa || '').replace(/\D/g, ''); if (wa.indexOf('0') === 0) wa = '62' + wa.slice(1);
+      h += '<div class="gh-fg"><div style="border:1.5px solid var(--blue-main);background:var(--blue-pale);border-radius:12px;padding:12px;"><b style="font-size:13px;">🤝 Mentor Anda: ' + ghEsc(rf.mentor.nama) + '</b><div class="gh-hint" style="margin:4px 0 8px;">Butuh bantuan memakai Guru Hub? Hubungi mentor Anda.</div>' + (wa ? '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">Hubungi lewat WhatsApp</a>' : '') + '</div></div>';
+    }
+  } else {
+    let isi = rf.kode || ghRefTersimpan();
+    h += '<div class="gh-fg"><label>Punya Kode Referral? (opsional)</label><input type="text" id="gh-inp-ref" maxlength="20" placeholder="GURU-XXXXX" value="' + ghEsc(isi) + '" style="text-transform:uppercase;"><div class="gh-hint">Boleh diisi atau diganti sebelum pembayaran pertama. Setelah pembayaran pertama berhasil, kode terkunci permanen.</div></div>';
   }
   if (!hasil.percobaan && !aktif) {
     h += '<div class="gh-fg"><label>Punya kode percobaan Premium?</label><div style="display:flex;gap:8px;"><input type="text" id="gh-inp-coba" maxlength="24" placeholder="Masukkan kode" style="text-transform:uppercase;flex:1;"><button class="gh-btn gh-btn-outline" id="gh-btn-coba" onclick="ghPakaiKodeCoba()">Pakai kode</button></div><div class="gh-status-msg" id="gh-coba-status"></div></div>';
   }
   el.innerHTML = h ? '<div style="margin-bottom:16px;">' + h + '</div>' : '';
+}
+async function ghBantuanPusat() {
+  let pesan = prompt('Tuliskan kendala Anda (mis. mentor tidak merespons, atau tidak tahu cara memakai fitur):', '');
+  if (pesan === null) return;
+  try {
+    let r = await ghFetchLisensi(GH_URL_LISENSI, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'bantuanPusat', email: ghProfilAktif.email, kunciGuru: ghProfilAktif.kunciGuru, pesan: pesan }) });
+    ghToast(r.status === 'ok' ? '✅ Permintaan terkirim ke Pusat Guru Hub.' : '❌ ' + (r.msg || 'Gagal mengirim.'));
+  } catch (e) { ghToast('❌ ' + e.message); }
 }
 async function ghPakaiKodeCoba() {
   let inp = document.getElementById('gh-inp-coba'), st = document.getElementById('gh-coba-status'), b = document.getElementById('gh-btn-coba');
@@ -6567,7 +6605,7 @@ async function ghpHapusData(appId) {
    Halaman induk wajib menyediakan:
      mtCfg() -> { url: <URL Web App Lisensi>, auth: () => ({email,kunciGuru}) | ({idToken}) | null, linkBase: () => '<alamat Guru Hub>' }
      <div id="mt-root"></div>, serta ghToast(teks) (atau mtToast). */
-const MT = { d: null, view: 'dash', adm: { tab: 'cair', cair: [], mitra: [], kode: [] }, sibuk: false };
+const MT = { d: null, view: 'dash', adm: { tab: 'cair', cair: [], mitra: [], kode: [], promo: null, kolab: [], bantuan: [] }, sibuk: false };
 function mtE(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function mtRp(n) { return 'Rp' + Math.round(+n || 0).toLocaleString('id-ID'); }
 function mtTgl(iso) { const d = new Date(iso); if (isNaN(d.getTime()) || d.getFullYear() < 2000) return '-'; return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
@@ -6614,14 +6652,8 @@ function mtDaftarHtml(d) {
     '<div class="gh-fg"><label>Nama bank / e-wallet</label><input type="text" id="mt-bank" placeholder="mis. BCA, BRI, DANA" maxlength="40"></div>' +
     '<div class="gh-fg"><label>Nomor rekening / e-wallet</label><input type="text" id="mt-norek" inputmode="numeric" maxlength="30"></div>' +
     '<div class="gh-fg"><label>Atas nama rekening</label><input type="text" id="mt-an" maxlength="80"></div></div>' +
-    '<div class="mt-sk"><b>Syarat &amp; Ketentuan ringkas</b><ul style="margin:6px 0 0;padding-left:18px">' +
-    '<li>1 Poin = Rp100. Komisi 20% untuk pembayaran langganan pertama pengguna yang memakai kode Anda, dan 10% setiap kali pengguna itu memperpanjang.</li>' +
-    '<li>Poin berstatus <b>Tertunda</b> selama ' + (d.aturan ? d.aturan.tungguHari : '3 sampai 7') + ' hari setelah pembayaran berhasil (antisipasi refund/sengketa), lalu menjadi <b>Siap dicairkan</b>. Komisi dibatalkan bila transaksi di-refund.</li>' +
-    '<li>Minimal pencairan 500 Poin (Rp50.000). Biaya transfer antarbank/e-wallet dan pajak (PPh) ditanggung mitra dan dipotong dari nominal pencairan.</li>' +
-    '<li>Dilarang memakai kode sendiri (self-referral). Satu nomor WhatsApp dan satu rekening hanya untuk satu akun mitra.</li>' +
-    '<li>Pengguna terikat ke mitra pada login Google pertamanya lewat tautan atau kode, dan ikatan ini tidak bisa diganti.</li>' +
-    '<li>Akun mitra yang terindikasi curang dapat diblokir dan poinnya dibekukan oleh admin.</li>' +
-    '<li>Tim pemasaran internal boleh menjadi mitra, tetapi dilarang menyisipkan kode referral pada trafik organik aplikasi, dan promosi yang dibiayai kas perusahaan tidak boleh memakai kode pribadi.</li></ul></div>' +
+    '<div class="mt-note">Mewakili sekolah? <a href="#" onclick="mtB2BBuka(\'\');return false" style="color:var(--blue-main);font-weight:700">Buat invoice Paket Sekolah (kolektif)</a> tanpa perlu menjadi mitra.</div>' +
+    mtSkHtml(d) + mtFaqHtml() +
     '<label class="mt-cek"><input type="checkbox" id="mt-setuju"> <span>Saya telah membaca dan menyetujui Syarat &amp; Ketentuan Program Mitra.</span></label>' +
     '<button class="gh-btn gh-btn-primary gh-btn-block" id="mt-btn-daftar" onclick="mtDaftar()">Daftar jadi mitra</button><div class="gh-status-msg" id="mt-daftar-st"></div></div>';
 }
@@ -6648,38 +6680,197 @@ function mtKit(kode, tautan) {
 function mtDashHtml(d) {
   const m = d.mitra, r = d.ringkasan, a = d.aturan, tautan = mtLink(m.kode);
   const blok = m.status === 'diblokir' ? '<div class="mt-note warn">Akun mitra Anda sedang diblokir sehingga pencairan tertahan dan poin tertunda dibekukan. Hubungi admin CBT Kabut Digital untuk klarifikasi.</div>' : '';
+  const kunci = d.cashOutLocked ? '<div class="mt-note warn"><b>Pencairan tunai dikunci (CASH_OUT_LOCKED).</b> Akun tidak aktif lebih dari 180 hari. Sisa poin Anda tetap bisa ditukar menjadi langganan Premium di bawah. Hubungi Bantuan Pusat atau lakukan transaksi baru untuk membuka kembali.</div>' : '';
   const kit = mtKit(m.kode, tautan).map((k, i) => '<div class="mt-kit"><b>' + mtE(k[0]) + '</b><textarea id="mt-kit-' + i + '" readonly>' + mtE(k[1]) + '</textarea><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="mtSalinId(\'mt-kit-' + i + '\',\'Draf pesan tersalin.\')">Salin pesan</button><button class="gh-btn gh-btn-outline" onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent(document.getElementById(\'mt-kit-' + i + '\').value),\'_blank\')">Kirim lewat WhatsApp</button></div></div>').join('');
   const kc = (d.kodeCoba || []).length ? '<div class="mt-card"><h3>Kode percobaan untuk calon pengguna</h3><p class="sub">Bagikan kode ini agar calon pengguna mencoba Premium. Pengguna yang memakainya otomatis terikat ke Anda.</p>' + d.kodeCoba.map(k => '<div class="mt-kit"><b>' + mtE(k.kode) + '</b> &nbsp;<span class="sub">' + (k.hari ? k.hari + ' hari Premium' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan terbit tambahan' : '') + ' · dipakai ' + k.terpakai + (k.kuota ? ' dari ' + k.kuota : '') + 'x</span> <button class="gh-btn gh-btn-outline" onclick="mtSalin(\'' + mtE(k.kode) + '\',\'Kode tersalin.\')">Salin</button></div>').join('') + '</div>' : '';
+  const kolab = (d.kolab || []).length ? '<div class="mt-card"><h3>Kode Kolaborasi Tim</h3><p class="sub">Komisi dari kode ini dibagi otomatis antaranggota tim sesuai persentase.</p>' + d.kolab.map(k => '<div class="mt-kit"><b>' + mtE(k.kode) + '</b> · ' + mtE(k.nama) + '<br><span class="sub">Bagian Anda <b>' + k.persen + '%</b> · ' + k.anggota + ' mitra' + (k.koordinator ? ' · Anda Koordinator Utama' : '') + '</span> <button class="gh-btn gh-btn-outline" onclick="mtSalin(mtLink(\'' + mtE(k.kode) + '\'),\'Tautan kolaborasi tersalin.\')">Salin tautan</button></div>').join('') + '</div>' : '';
   const kom = d.riwayat.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Pengguna</th><th>Jenis</th><th>Paket</th><th class="r">Poin</th><th>Status</th><th>Tersedia</th></tr>' + d.riwayat.map(x => '<tr><td>' + mtTgl(x.tgl) + '</td><td>' + mtE(x.pengguna) + '</td><td>' + (x.jenis === 'awal' ? 'Langganan pertama (20%)' : 'Perpanjangan (10%)') + '</td><td>' + mtE(x.paket) + '</td><td class="r"><b>' + x.poin + '</b></td><td><span class="mt-pill ' + mtE(x.status) + '">' + ({ PENDING: 'Tertunda', APPROVED: 'Siap dicairkan', DIBATALKAN: 'Dibatalkan', DIBEKUKAN: 'Dibekukan' }[x.status] || mtE(x.status)) + '</span></td><td>' + (x.status === 'PENDING' ? mtTgl(x.tersedia) : '-') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada komisi. Bagikan tautan Anda untuk memulai.</p>';
   const cair = d.pencairan.length ? '<div class="mt-tbl-wrap" style="margin-top:12px"><table class="mt-tbl"><tr><th>Tanggal</th><th class="r">Poin</th><th class="r">Nominal</th><th class="r">Potongan</th><th class="r">Diterima</th><th>Status</th></tr>' + d.pencairan.map(c => '<tr><td>' + mtTgl(c.tgl) + '</td><td class="r">' + c.poin + '</td><td class="r">' + mtRp(c.rupiah) + '</td><td class="r">' + (c.status === 'PAID' ? mtRp(c.biaya + c.pajak) : '-') + '</td><td class="r">' + (c.status === 'PAID' ? '<b>' + mtRp(c.bersih) + '</b>' : '-') + '</td><td><span class="mt-pill ' + mtE(c.status) + '">' + mtE(c.status === 'diajukan' ? 'Diajukan' : c.status) + '</span>' + (c.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(c.catatan) + '</div>' : '') + '</td></tr>').join('') + '</table></div>' : '';
   const adaProses = d.pencairan.some(c => c.status === 'diajukan' || c.status === 'diproses');
-  const bisa = r.poinAktif >= a.minCair && !adaProses && m.status === 'aktif';
-  const bruto = r.poinAktif * a.nilaiPoin, bt = d.estimasi.biayaTransfer, pj = d.estimasi.pajakPersen;
-  const estB = bt === null ? null : bt, estP = pj === null ? null : Math.round(bruto * pj / 100);
-  const rinci = '<div class="mt-rinci"><div><span>Nominal pencairan</span><b>' + mtRp(bruto) + '</b></div><div><span>Biaya transfer (estimasi)</span><span>' + (estB === null ? 'ditentukan admin' : '- ' + mtRp(estB)) + '</span></div><div><span>Pajak PPh (estimasi)</span><span>' + (estP === null ? 'ditentukan admin' : '- ' + mtRp(estP)) + '</span></div>' + (estB !== null && estP !== null ? '<div class="t"><span>Perkiraan diterima</span><span>' + mtRp(Math.max(0, bruto - estB - estP)) + '</span></div>' : '') + '</div><p class="sub">Biaya transfer dan pajak ditanggung mitra. Angka final ditetapkan admin saat pencairan diproses.</p>';
-  return blok +
-    '<div class="mt-hero"><h2>🤝 Program Mitra</h2><p>Halo ' + mtE(m.nama) + '. Komisi <b>20%</b> langganan pertama, <b>10%</b> setiap perpanjangan, selama pengguna yang Anda ajak terus berlangganan.</p></div>' +
+  const bisa = r.poinAktif >= a.minCair && !adaProses && m.status === 'aktif' && !d.cashOutLocked;
+  const pj = d.estimasi.pajakPersen;
+  const tukar = '<div class="mt-card"><h3>Tukar poin jadi Premium Guru Hub</h3><p class="sub">Tanpa minimal saldo pencairan. Masa Premium ditambahkan ke akun Anda (' + mtE(m.nama) + ').' + (d.cashOutLocked ? ' Tetap tersedia walau pencairan tunai dikunci.' : '') + '</p><div class="mt-opsi">' +
+    (d.tukarOpsi || []).map(o => '<button class="gh-btn gh-btn-outline" ' + (r.poinAktif >= o.poin && m.status === 'aktif' ? '' : 'disabled') + ' onclick="mtTukar(\'' + o.key + '\')"><b>' + mtE(o.label) + '</b><span>' + o.poin.toLocaleString('id-ID') + ' poin</span></button>').join('') + '</div><div class="gh-status-msg" id="mt-tukar-st"></div>' +
+    ((d.tukarRiwayat || []).length ? '<p class="sub" style="margin:10px 0 0">Penukaran terakhir: ' + d.tukarRiwayat.slice(0, 3).map(t => mtTgl(t.tgl) + ' · ' + mtE(t.paket)).join(' | ') + '</p>' : '') + '</div>';
+  const status = '<div class="mt-badges">' +
+    (d.gratisPremium ? '<span class="mt-badge ok">⭐ Premium Guru Hub gratis aktif (binaan berbayar aktif ≥ ' + a.gratisMin + ')</span>' : '<span class="mt-badge">Premium gratis: ' + Math.min(r.aktifBerbayar, a.gratisMin) + '/' + a.gratisMin + ' binaan berbayar aktif</span>') +
+    '<span class="mt-badge">Binaan berbayar aktif: <b>' + r.aktifBerbayar + '</b></span></div>';
+  const sert = d.sertifikat.boleh ? '<div class="mt-card"><h3>🎓 E-Sertifikat Duta Edukasi Digital</h3><p class="sub">Terbuka otomatis karena binaan berbayar aktif Anda mencapai ' + d.sertifikat.target + '.</p><button class="gh-btn gh-btn-primary" onclick="mtSertifikat()">Lihat &amp; unduh sertifikat</button></div>'
+    : '<div class="mt-card"><h3>🎓 E-Sertifikat Duta Edukasi Digital</h3><p class="sub" style="margin:0">Terbuka otomatis saat binaan berbayar aktif mencapai ' + d.sertifikat.target + ' (saat ini ' + r.aktifBerbayar + ').</p><div class="mt-bar"><i style="width:' + Math.min(100, Math.round(r.aktifBerbayar / d.sertifikat.target * 100)) + '%"></i></div></div>';
+  const exp = r.akanKedaluwarsa > 0 ? '<div class="mt-note warn">⏳ ' + r.akanKedaluwarsa.toLocaleString('id-ID') + ' poin akan kedaluwarsa dalam 30 hari ke depan (masa berlaku poin 365 hari sejak disetujui). Cairkan atau tukar ke Premium sebelum waktunya.</div>' : '';
+  return blok + kunci +
+    '<div class="mt-hero"><h2>🤝 Program Mitra</h2><p>Halo ' + mtE(m.nama) + '. Komisi <b>20%</b> langganan pertama, <b>10%</b> setiap perpanjangan, selama pengguna yang Anda ajak terus berlangganan.</p></div>' + status +
     '<div class="mt-grid">' +
     '<div class="mt-stat hi"><div class="l">Poin aktif</div><div class="n">' + r.poinAktif.toLocaleString('id-ID') + '</div><div class="s">≈ ' + mtRp(r.rupiahAktif) + '</div></div>' +
     '<div class="mt-stat"><div class="l">Poin tertunda</div><div class="n">' + r.poinPending.toLocaleString('id-ID') + '</div><div class="s">≈ ' + mtRp(r.poinPending * a.nilaiPoin) + ' · ' + a.tungguHari + ' hari</div></div>' +
     '<div class="mt-stat"><div class="l">Mendaftar (gratis)</div><div class="n">' + r.totalDaftar + '</div><div class="s">pengguna</div></div>' +
-    '<div class="mt-stat"><div class="l">Berlangganan</div><div class="n">' + r.totalBerlangganan + '</div><div class="s">pengguna berbayar</div></div></div>' +
-    '<div class="mt-card"><h3>Alat promosi</h3><p class="sub">Pengguna yang membuka tautan ini lalu masuk dengan Google untuk pertama kali akan terikat ke Anda selamanya.</p>' +
+    '<div class="mt-stat"><div class="l">Berlangganan</div><div class="n">' + r.totalBerlangganan + '</div><div class="s">pengguna berbayar</div></div></div>' + exp +
+    mtPromoHtml(d) +
+    '<div class="mt-card"><h3>Alat promosi</h3><p class="sub">Tautan berlaku 30 hari sejak diklik. Bila pengguna membuka tautan mitra lain sebelum pembayaran pertamanya, tautan terakhir yang dipakai yang berlaku. Setelah pembayaran pertama, ikatan permanen.</p>' +
     '<div class="mt-kode"><div><b>Kode referral</b><code id="mt-kode">' + mtE(m.kode) + '</code></div><div style="flex-basis:260px"><b>Tautan referral</b><code id="mt-tautan">' + mtE(tautan) + '</code></div></div>' +
     '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" onclick="mtSalinId(\'mt-tautan\',\'Tautan referral tersalin.\')">Salin tautan</button><button class="gh-btn gh-btn-outline" onclick="mtSalinId(\'mt-kode\',\'Kode referral tersalin.\')">Salin kode</button><button class="gh-btn gh-btn-outline" onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent(document.getElementById(\'mt-kit-0\').value),\'_blank\')">Bagikan ke WhatsApp</button></div></div>' +
+    '<div class="mt-card"><h3>Paket Sekolah (B2B Kolektif)</h3><p class="sub">Daftarkan banyak guru sekaligus dengan diskon bertingkat. Kode Anda otomatis terisi sebagai mitra pengaju; komisi dihitung dari total invoice.</p><button class="gh-btn gh-btn-primary" onclick="mtB2BBuka(\'' + mtE(m.kode) + '\')">Buat invoice Paket Sekolah</button></div>' +
+    kolab +
     '<div class="mt-card"><h3>Marketing Kit</h3><p class="sub">Draf pesan siap pakai (sudah berisi tautan Anda).' + (d.kitUrl ? ' <a href="' + mtE(d.kitUrl) + '" target="_blank" rel="noopener" style="color:var(--blue-main);font-weight:700">Unduh poster &amp; aset →</a>' : '') + '</p>' + kit + '</div>' + kc +
-    '<div class="mt-card"><h3>Pencairan</h3><p class="sub">Minimal ' + a.minCair + ' poin (' + mtRp(a.minCair * a.nilaiPoin) + '). Tujuan: ' + mtE(m.bank) + ' · ' + mtE(m.norek) + '.</p>' + (r.poinAktif > 0 ? rinci : '') +
+    tukar +
+    '<div class="mt-card"><h3>Pencairan</h3><p class="sub">Minimal ' + a.minCair + ' poin (' + mtRp(a.minCair * a.nilaiPoin) + '). Diproses batch tanggal 1 dan 15 (berikutnya ' + mtTgl(a.jadwal) + '). Tujuan: ' + mtE(m.bank) + ' · ' + mtE(m.norek) + '.</p>' +
+    '<div class="mt-note">Biaya transfer: <b>gratis</b> untuk pencairan ≥ ' + a.gratisBiayaPoin.toLocaleString('id-ID') + ' poin; ' + a.minCair + '–' + (a.gratisBiayaPoin - 1).toLocaleString('id-ID') + ' poin dikenakan ' + mtRp(a.biayaTransfer) + '. ' + 'PPh 21 ditanggung mitra' + (pj === null ? ' dan dipotong otomatis sesuai tarif efektif berlaku.' : ' (tarif efektif ' + pj + '%) dan dipotong otomatis dari nominal.') + '</div>' +
     (adaProses ? '<div class="mt-note">Ada pengajuan pencairan yang sedang diproses admin.</div>' : '') +
-    '<button class="gh-btn gh-btn-primary gh-btn-block" ' + (bisa ? '' : 'disabled') + ' onclick="mtCair()">' + (bisa ? 'Ajukan pencairan ' + r.poinAktif.toLocaleString('id-ID') + ' poin' : (r.poinAktif < a.minCair ? 'Ajukan pencairan (saldo belum ' + a.minCair + ' poin)' : 'Ajukan pencairan')) + '</button><div class="gh-status-msg" id="mt-cair-st"></div>' + cair + '</div>' +
+    '<div class="gh-fg"><label>Jumlah poin yang dicairkan</label><input type="number" id="mt-cair-poin" min="' + a.minCair + '" max="' + r.poinAktif + '" value="' + (r.poinAktif >= a.minCair ? r.poinAktif : '') + '" ' + (bisa ? '' : 'disabled') + ' oninput="mtCairHitung()"></div><div id="mt-cair-rinci"></div>' +
+    '<button class="gh-btn gh-btn-primary gh-btn-block" ' + (bisa ? '' : 'disabled') + ' onclick="mtCair()">Ajukan pencairan</button><div class="gh-status-msg" id="mt-cair-st"></div>' + cair + '</div>' +
+    sert +
     '<div class="mt-card"><h3>Riwayat komisi</h3>' + kom + '</div>' +
+    '<div class="mt-card"><h3>Pengaturan mitra</h3><p class="sub">WhatsApp mitra tampil pada kartu mentor di akun pengguna binaan (tombol hubungi lewat WhatsApp). Perbarui bila nomor berganti.</p><div class="gh-fg"><label>Nomor WhatsApp aktif</label><input type="text" id="mt-wa-baru" inputmode="tel" value="' + mtE(m.wa) + '" maxlength="20"></div><button class="gh-btn gh-btn-outline" onclick="mtUbahWA()">Simpan nomor WhatsApp</button><div class="gh-status-msg" id="mt-wa-st"></div></div>' +
+    '<div class="mt-card"><h3>Syarat &amp; Ketentuan dan FAQ</h3>' + mtSkHtml(d) + mtFaqHtml() + '</div>' +
     (d.admin ? '<div class="mt-aksi" style="margin-bottom:12px"><button class="gh-btn gh-btn-outline" onclick="mtAdminBuka()">🛡️ Buka Panel Admin</button></div>' : '');
 }
+function mtCairHitung() {
+  const d = MT.d, a = d.aturan, el = document.getElementById('mt-cair-poin'), o = document.getElementById('mt-cair-rinci');
+  if (!el || !o) return;
+  const p = Math.floor(+el.value || 0);
+  if (p < a.minCair || p > d.ringkasan.poinAktif) { o.innerHTML = ''; return; }
+  const bruto = p * a.nilaiPoin, bt = p >= a.gratisBiayaPoin ? 0 : a.biayaTransfer, pj = d.estimasi.pajakPersen, pp = pj === null ? null : Math.round(bruto * pj / 100);
+  o.innerHTML = '<div class="mt-rinci"><div><span>Nominal</span><b>' + mtRp(bruto) + '</b></div><div><span>Biaya transfer</span><span>' + (bt ? '- ' + mtRp(bt) : 'gratis') + '</span></div><div><span>PPh 21 (estimasi)</span><span>' + (pp === null ? 'sesuai tarif efektif' : '- ' + mtRp(pp)) + '</span></div>' + (pp !== null ? '<div class="t"><span>Perkiraan diterima</span><span>' + mtRp(Math.max(0, bruto - bt - pp)) + '</span></div>' : '') + '</div>';
+}
 async function mtCair() {
-  const d = MT.d, st = document.getElementById('mt-cair-st');
-  if (!confirm('Ajukan pencairan ' + d.ringkasan.poinAktif + ' poin (' + mtRp(d.ringkasan.rupiahAktif) + ')?\nBiaya transfer dan pajak dipotong dari nominal ini dan ditetapkan admin.')) return;
+  const d = MT.d, st = document.getElementById('mt-cair-st'), p = Math.floor(+document.getElementById('mt-cair-poin').value || 0);
+  if (p < d.aturan.minCair) { st.className = 'gh-status-msg err'; st.textContent = 'Minimal ' + d.aturan.minCair + ' poin.'; return; }
+  if (!confirm('Ajukan pencairan ' + p + ' poin (' + mtRp(p * d.aturan.nilaiPoin) + ')?\nBiaya transfer dan PPh 21 dipotong dari nominal ini.')) return;
   st.className = 'gh-status-msg'; st.textContent = 'Mengajukan...';
-  try { await mtPost('mitraCair'); mtToast('Pengajuan pencairan terkirim.'); await mtMuat(); }
+  try { await mtPost('mitraCair', { poin: p }); mtToast('Pengajuan pencairan terkirim.'); await mtMuat(); }
   catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+async function mtTukar(k) {
+  const o = (MT.d.tukarOpsi || []).filter(x => x.key === k)[0], st = document.getElementById('mt-tukar-st');
+  if (!o || !confirm('Tukar ' + o.poin + ' poin menjadi ' + o.label + '?')) return;
+  try { const r = await mtPost('mitraTukar', { paket: k }); mtToast('✅ Premium aktif sampai ' + r.sampai); await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+async function mtUbahWA() {
+  const st = document.getElementById('mt-wa-st');
+  try { await mtPost('mitraUbahWA', { wa: document.getElementById('mt-wa-baru').value.trim() }); mtToast('Nomor WhatsApp diperbarui.'); await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+
+/* ───── Promo Reward ───── */
+function mtPromoHtml(d) {
+  const p = d.promo;
+  if (!p) return '';
+  const maks = p.tingkat.length ? p.tingkat[p.tingkat.length - 1].target : 1;
+  const bar = Math.min(100, Math.round(p.earned / maks * 100));
+  const baris = p.tingkat.map(t => '<div class="mt-tier ' + (t.tercapai ? 'ok' : '') + '"><span class="no">' + (t.tercapai ? '✓' : 'T' + t.no) + '</span><span class="h">' + mtE(t.hadiah) + (t.nilai ? '<small> ≈ ' + mtRp(t.nilai) + '</small>' : '') + '</span><span class="p">' + t.target.toLocaleString('id-ID') + ' poin</span></div>').join('');
+  let aksi = '';
+  if (p.klaim) aksi = '<div class="mt-note">Klaim Anda: <b>Tingkat ' + p.klaim.tingkat + ' · ' + mtE(p.klaim.hadiah) + '</b> · status <span class="mt-pill ' + mtE(p.klaim.status) + '">' + mtE(p.klaim.status) + '</span>' + (p.klaim.catatan ? '<br>' + mtE(p.klaim.catatan) : '') + '</div>';
+  else if (p.bisaKlaim) aksi = '<button class="gh-btn gh-btn-primary gh-btn-block" onclick="mtKlaim()">🎁 Klaim hadiah Tingkat ' + p.tingkatKlaim + '</button><div class="gh-status-msg" id="mt-klaim-st"></div>';
+  return '<div class="mt-card mt-promo"><h3>🏆 ' + mtE(p.nama) + '</h3><p class="sub">Periode ' + mtTgl(p.mulai) + ' sampai ' + mtTgl(p.selesai) + '. Dihitung dari akumulasi <b>Poin Diperoleh</b> selama periode (tidak berkurang karena pencairan atau penukaran).</p>' +
+    '<div class="mt-promo-n"><b>' + p.earned.toLocaleString('id-ID') + '</b> poin diperoleh</div><div class="mt-bar"><i style="width:' + bar + '%"></i></div>' + '<div class="mt-tiers">' + baris + '</div>' +
+    '<p class="sub" style="margin:10px 0">Jika periode berakhir dan target tertinggi belum tercapai, Anda dapat mengklaim hadiah pada tingkat tertinggi yang sudah Anda capai (Klaim Penurunan Tingkat Terjamin). Pajak hadiah ditanggung penerima.</p>' + aksi + '</div>';
+}
+async function mtKlaim() {
+  const p = MT.d.promo, st = document.getElementById('mt-klaim-st');
+  if (!confirm('Ajukan klaim hadiah Tingkat ' + p.tingkatKlaim + '? Klaim hanya bisa diajukan satu kali per periode.')) return;
+  try { const r = await mtPost('mitraKlaim'); mtToast('Klaim terkirim: ' + r.hadiah); await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+
+/* ───── E-Sertifikat ───── */
+async function mtSertifikat() {
+  try {
+    const r = await mtPost('mitraSertifikat');
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 1130; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 1600, 1130);
+    x.strokeStyle = '#1D4ED8'; x.lineWidth = 14; x.strokeRect(40, 40, 1520, 1050);
+    x.strokeStyle = '#D4A82A'; x.lineWidth = 4; x.strokeRect(68, 68, 1464, 994);
+    x.textAlign = 'center'; x.fillStyle = '#0F2A66';
+    x.font = '700 40px sans-serif'; x.fillText('GURU HUB · CBT KABUT DIGITAL', 800, 190);
+    x.font = '800 92px serif'; x.fillText('E-Sertifikat', 800, 330);
+    x.font = '700 54px serif'; x.fillStyle = '#B8860B'; x.fillText('Duta Edukasi Digital', 800, 410);
+    x.fillStyle = '#334155'; x.font = '30px sans-serif'; x.fillText('Diberikan kepada', 800, 520);
+    x.fillStyle = '#0F2A66'; let fs = 84; x.font = '800 ' + fs + 'px serif'; while (x.measureText(r.nama).width > 1300 && fs > 30) { fs -= 4; x.font = '800 ' + fs + 'px serif'; }
+    x.fillText(r.nama, 800, 640);
+    x.fillStyle = '#334155'; x.font = '30px sans-serif';
+    x.fillText('atas kontribusinya mengenalkan dan mendampingi rekan guru', 800, 740);
+    x.fillText('memanfaatkan pembelajaran digital melalui Program Mitra Guru Hub.', 800, 785);
+    x.font = '26px sans-serif'; x.fillStyle = '#64748B'; x.fillText('Nomor: ' + r.nomor + ' · Diterbitkan: ' + (r.tgl || ''), 800, 960);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'Sertifikat-Duta-Edukasi-Digital.png'; document.body.appendChild(a); a.click(); a.remove();
+    mtToast('Sertifikat diunduh (' + r.nomor + ').');
+  } catch (e) { mtToast('❌ ' + e.message); }
+}
+
+/* ───── Paket Sekolah (B2B) ───── */
+const MT_TIER = [['1–9 guru', 'Reguler', '0%', 240000, 150000], ['10–24 guru', 'Bronze', '5%', 228000, 142500], ['25–49 guru', 'Silver', '10%', 216000, 135000], ['≥ 50 guru', 'Gold', '15%', 204000, 127500]];
+function mtB2BBuka(kode) {
+  const root = document.getElementById('mt-root');
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>🏫 Paket Sekolah (Kolektif)</h2><p>Aktifkan Premium untuk banyak guru sekaligus. Tarif otomatis menurut jumlah email guru pada invoice. Untuk menambah guru, buat invoice baru (top-up): tarif mengikuti jumlah guru yang ditambahkan.</p></div>' +
+    '<div class="mt-aksi" style="margin-bottom:12px"><button class="gh-btn gh-btn-outline" onclick="mtGambar()">← Kembali</button></div>' +
+    '<div class="mt-card"><div class="mt-tbl-wrap"><table class="mt-tbl" style="min-width:0"><tr><th>Jumlah guru</th><th>Jenjang</th><th class="r">Diskon</th><th class="r">1 tahun / guru</th><th class="r">6 bulan / guru</th></tr>' + MT_TIER.map(t => '<tr><td>' + t[0] + '</td><td>' + t[1] + '</td><td class="r">' + t[2] + '</td><td class="r">' + mtRp(t[3]) + '</td><td class="r">' + mtRp(t[4]) + '</td></tr>').join('') + '</table></div></div>' +
+    '<div class="mt-card"><div class="gh-form-grid g2"><div class="gh-fg gh-span"><label>Nama sekolah</label><input type="text" id="b2-sek" maxlength="100"></div>' +
+    '<div class="gh-fg"><label>Durasi</label><select id="b2-dur" onchange="mtB2BHitung()"><option value="tahun">1 Tahun</option><option value="enam_bulan">6 Bulan</option></select></div>' +
+    '<div class="gh-fg"><label>Kode mitra pengaju (opsional)</label><input type="text" id="b2-kode" maxlength="24" value="' + mtE(kode || '') + '" placeholder="GURU-XXXXX"></div>' +
+    '<div class="gh-fg gh-span"><label>Daftar email Google guru (pisahkan baris baru atau koma)</label><textarea id="b2-em" rows="6" style="width:100%;box-sizing:border-box" oninput="mtB2BHitung()" placeholder="guru1@gmail.com&#10;guru2@gmail.com"></textarea></div></div>' +
+    '<div id="b2-hit" class="mt-note">Isi daftar email untuk melihat tarif.</div><button class="gh-btn gh-btn-primary gh-btn-block" id="b2-btn" onclick="mtB2BBayar()">Buat invoice &amp; bayar</button><div class="gh-status-msg" id="b2-st"></div></div>' +
+    '<div class="mt-card"><h3>Invoice saya</h3><div id="b2-riw" class="sub">Memuat...</div></div></div>';
+  mtB2BRiwayat();
+}
+let _b2t = null;
+function mtB2BHitung() {
+  clearTimeout(_b2t);
+  _b2t = setTimeout(async () => {
+    const o = document.getElementById('b2-hit'); if (!o) return;
+    const em = document.getElementById('b2-em').value, dur = document.getElementById('b2-dur').value;
+    if (!em.trim()) { o.className = 'mt-note'; o.textContent = 'Isi daftar email untuk melihat tarif.'; return; }
+    try {
+      const r = await mtPost('b2bHitung', { emails: em, durasi: dur });
+      o.className = 'mt-note'; o.innerHTML = '<b>' + r.emailValid + ' guru</b> · jenjang <b>' + mtE(r.tarif.jenjang) + '</b> (diskon ' + r.tarif.diskon + '%)<br>' + mtRp(r.tarif.hargaPerGuru) + ' / guru × ' + r.emailValid + ' = <b>' + mtRp(r.tarif.total) + '</b>' + (r.emailSalah.length ? '<br><span style="color:var(--red)">Format email salah: ' + r.emailSalah.slice(0, 5).map(mtE).join(', ') + '</span>' : '');
+    } catch (e) { o.className = 'mt-note warn'; o.textContent = e.message; }
+  }, 350);
+}
+async function mtB2BBayar() {
+  const st = document.getElementById('b2-st'), b = document.getElementById('b2-btn'), g = id => document.getElementById(id).value.trim();
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Membuat invoice...';
+  try {
+    const r = await mtPost('b2bInvoice', { sekolah: g('b2-sek'), durasi: g('b2-dur'), emails: document.getElementById('b2-em').value, kodeMitra: g('b2-kode') });
+    st.textContent = 'Invoice dibuat. Membuka halaman pembayaran...';
+    window.open(r.redirect_url, '_blank');
+    mtB2BRiwayat();
+  } catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+  b.disabled = false;
+}
+async function mtB2BRiwayat() {
+  const o = document.getElementById('b2-riw'); if (!o) return;
+  try {
+    const r = await mtPost('b2bDaftar');
+    o.innerHTML = r.invoice.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Sekolah</th><th class="r">Guru</th><th class="r">Total</th><th>Status</th></tr>' + r.invoice.map(i => '<tr><td>' + mtTgl(i.tgl) + '</td><td>' + mtE(i.sekolah) + (i.topup ? ' <span class="sub">(top-up)</span>' : '') + '</td><td class="r">' + i.seat + ' · ' + mtE(i.jenjang) + '</td><td class="r">' + mtRp(i.total) + '</td><td><span class="mt-pill ' + (i.status === 'settlement' ? 'PAID' : 'PENDING') + '">' + (i.status === 'settlement' ? 'Lunas' : 'Menunggu bayar') + '</span></td></tr>').join('') + '</table></div>' : 'Belum ada invoice.';
+  } catch (e) { o.textContent = e.message; }
+}
+
+/* ───── S&K dan FAQ ───── */
+function mtSkHtml(d) {
+  const tg = d && d.aturan ? d.aturan.tungguHari : 7;
+  return '<div class="mt-sk"><ol style="margin:0;padding-left:18px">' +
+    '<li><b>Keanggotaan Gratis &amp; Tanpa Kewajiban Beli.</b> Pendaftaran mitra tidak dipungut biaya dan tidak mewajibkan Anda membeli atau berlangganan produk apa pun.</li>' +
+    '<li><b>Sistem Satu Tingkat, Bukan MLM.</b> Imbalan hanya diberikan atas langganan pengguna yang Anda ajak langsung. Tidak ada imbalan dari merekrut mitra lain dan tidak ada jenjang. Hubungan ini berupa jasa perantara dengan akad Samsarah/Ju’alah (imbalan atas hasil pemasaran).</li>' +
+    '<li><b>Kewajiban Pendampingan.</b> Mitra mendampingi pengguna yang terikat padanya. Bila mitra tidak aktif lebih dari 90 hari, atau tidak merespons dalam 48 jam setelah peringatan resmi, pendampingan dan komisi perpanjangan pengguna tersebut dapat dipindahkan ke mitra lain.</li>' +
+    '<li><b>Poin &amp; Masa Tunggu.</b> 1 Poin = Rp100. Komisi 20% untuk pembayaran pertama dan 10% untuk perpanjangan, berlaku juga untuk pengguna musiman dan Paket Sekolah (B2B). Poin berstatus Tertunda selama ' + tg + ' hari sebelum bisa dipakai.</li>' +
+    '<li><b>Pencairan.</b> Minimal 500 poin, diproses tanggal 1 dan 15 setiap bulan. Pencairan ≥ 2.000 poin gratis biaya transfer; 500–1.999 poin dikenakan biaya Rp2.500. PPh 21 ditanggung mitra, baik untuk komisi maupun hadiah fisik.</li></ol>' +
+    '<p style="margin:8px 0 0">Ketentuan tambahan: dilarang memakai kode sendiri (self-referral); satu WhatsApp dan satu rekening untuk satu akun mitra; akun yang terindikasi curang dapat diblokir dan poinnya dibekukan; tim internal dilarang menyisipkan kode pada trafik organik aplikasi.</p></div>';
+}
+function mtFaqHtml() {
+  const F = [
+    ['Apakah saya harus berlangganan atau membeli sesuatu?', 'Tidak. Keanggotaan mitra gratis dan tanpa kewajiban beli.'],
+    ['Bagaimana komisi dihitung?', 'Anda mendapat 20% dari pembayaran langganan pertama dan 10% dari setiap perpanjangan pengguna yang terikat ke Anda, termasuk pengguna musiman selama Anda masih mitra aktif, dan Paket Sekolah. 1 poin = Rp100.'],
+    ['Kapan poin bisa dipakai?', 'Poin berstatus Tertunda selama beberapa hari setelah pembayaran berhasil, lalu menjadi aktif. Komisi dari transaksi yang di-refund dibatalkan.'],
+    ['Bagaimana cara mencairkan poin?', 'Minimal 500 poin, diproses tanggal 1 dan 15. Pencairan ≥ 2.000 poin gratis biaya transfer, 500–1.999 poin dikenakan Rp2.500. PPh 21 ditanggung mitra dan dipotong otomatis dari nominal.'],
+    ['Bisakah poin ditukar menjadi Premium?', 'Bisa, tanpa minimal saldo pencairan: 70 poin = +7 hari, 300 poin = 1 bulan, 1.250 poin = 6 bulan, 2.000 poin = 1 tahun.'],
+    ['Adakah Premium gratis untuk mitra?', 'Ya. Selama ada minimal 3 pengguna binaan berbayar yang masih aktif, Premium Guru Hub Anda gratis. Saat mencapai 20 binaan berbayar aktif, E-Sertifikat Duta Edukasi Digital terbuka otomatis.'],
+    ['Apakah poin bisa kedaluwarsa?', 'Poin berlaku 365 hari sejak disetujui. Jika tidak ada aktivitas (login dan transaksi baru) selama 180 hari, pencairan tunai dikunci, tetapi sisa poin tetap bisa ditukar menjadi langganan Premium.'],
+    ['Bagaimana Promo Reward Mitra bekerja?', 'Hadiah ditentukan dari akumulasi poin yang Anda peroleh selama periode promo. Penarikan atau penukaran poin tidak mengurangi capaian. Bila periode berakhir dan target tertinggi belum tercapai, Anda dapat mengklaim hadiah pada tingkat tertinggi yang telah dicapai. Pajak hadiah ditanggung penerima.'],
+    ['Pengguna membuka tautan dua mitra, siapa yang berlaku?', 'Tautan berlaku 30 hari dan yang terakhir diklik sebelum pembayaran pertama yang berlaku. Setelah pembayaran pertama berhasil, ikatan permanen.'],
+    ['Bagaimana bila pengguna binaan saya butuh bantuan?', 'Pengguna dapat memakai tombol Bantuan Pusat Guru Hub di profilnya. Pusat membantu lebih dulu dan Anda diberi waktu 7 hari untuk menghubungi pengguna tersebut.'],
+    ['Apa itu Kode Kolaborasi Tim?', 'Satu kode acara untuk 2 sampai 4 mitra. Poin komisi dibagi otomatis sesuai persentase yang disepakati, dengan satu Koordinator Utama.'],
+    ['Nomor WhatsApp saya berganti, bagaimana?', 'Ubah di bagian Pengaturan mitra. Tombol WhatsApp pada kartu mentor di akun pengguna ikut diperbarui.']
+  ];
+  return '<div class="mt-faq"><h4>Pertanyaan umum</h4>' + F.map(f => '<details><summary>' + mtE(f[0]) + '</summary><p>' + mtE(f[1]) + '</p></details>').join('') + '</div>';
 }
 
 /* ───── panel admin ───── */
@@ -6689,15 +6880,15 @@ async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
   root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
   try {
-    const [c, m, k] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar')]);
-    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode;
+    const [c, m, k, pr, kb, bp] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar')]);
+    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan;
   } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
   mtAdminGambar();
 }
 function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs = [['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan']];
+  const tabs = [['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['pindah', 'Pindah mitra']];
   let isi = '';
   if (A.tab === 'cair') {
     const buka = A.cair.filter(c => c.status === 'diajukan' || c.status === 'diproses'), tutup = A.cair.filter(c => !(c.status === 'diajukan' || c.status === 'diproses'));
@@ -6708,8 +6899,8 @@ function mtAdminGambar() {
       '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" onclick="mtProses(' + i + ',\'PAID\')">Tandai PAID</button><button class="gh-btn gh-btn-outline" onclick="mtProses(' + i + ',\'tolak\')">Tolak</button></div></div>').join('') : '<p class="sub">Tidak ada pengajuan yang menunggu.</p>') +
       (tutup.length ? '<h3 style="margin:16px 0 8px;font-size:13px;color:var(--gray-mid)">Riwayat</h3><div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Mitra</th><th class="r">Nominal</th><th class="r">Potongan</th><th class="r">Bersih</th><th>Status</th><th>Bukti</th></tr>' + tutup.map(c => '<tr><td>' + mtTgl(c.tgl) + '</td><td>' + mtE(c.nama) + '</td><td class="r">' + mtRp(c.rupiah) + '</td><td class="r">' + mtRp(c.biaya + c.pajak) + '</td><td class="r">' + mtRp(c.bersih) + '</td><td><span class="mt-pill ' + mtE(c.status) + '">' + mtE(c.status) + '</span></td><td>' + (/^https?:\/\//.test(c.bukti) ? '<a href="' + mtE(c.bukti) + '" target="_blank" rel="noopener">buka</a>' : mtE(c.bukti)) + '</td></tr>').join('') + '</table></div>' : '');
   } else if (A.tab === 'mitra') {
-    isi = A.mitra.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Mitra</th><th>Kode</th><th>Peran</th><th class="r">Daftar</th><th class="r">Aktif</th><th class="r">Tertunda</th><th>Status</th><th></th></tr>' + A.mitra.map((m, i) => '<tr><td><b>' + mtE(m.nama) + '</b><div class="sub" style="margin:0">' + mtE(m.email) + '<br>' + mtE(m.wa) + ' · ' + mtE(m.bank) + ' ' + mtE(m.norek) + '</div></td><td>' + mtE(m.kode) + '</td><td>' + mtE(m.peran) + '</td><td class="r">' + m.pendaftar + '</td><td class="r">' + m.poinAktif + '</td><td class="r">' + m.poinPending + (m.poinBeku ? '<br><span class="sub">beku ' + m.poinBeku + '</span>' : '') + '</td><td><span class="mt-pill ' + mtE(m.status) + '">' + mtE(m.status) + '</span>' + (m.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(m.catatan) + '</div>' : '') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtMitraStatus(' + i + ')">' + (m.status === 'aktif' ? 'Blokir' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada mitra.</p>';
-  } else {
+    isi = A.mitra.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Mitra</th><th>Kode</th><th>Peran</th><th class="r">Daftar</th><th class="r">Aktif</th><th class="r">Tertunda</th><th>Status</th><th></th></tr>' + A.mitra.map((m, i) => '<tr><td><b>' + mtE(m.nama) + '</b><div class="sub" style="margin:0">' + mtE(m.email) + '<br>' + mtE(m.wa) + ' · ' + mtE(m.bank) + ' ' + mtE(m.norek) + '</div></td><td>' + mtE(m.kode) + '</td><td>' + mtE(m.peran) + '</td><td class="r">' + m.pendaftar + '</td><td class="r">' + m.poinAktif + '</td><td class="r">' + m.poinPending + (m.poinBeku ? '<br><span class="sub">beku ' + m.poinBeku + '</span>' : '') + '</td><td><span class="mt-pill ' + mtE(m.status) + '">' + mtE(m.status) + '</span>' + (m.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(m.catatan) + '</div>' : '') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtMitraStatus(' + i + ')">' + (m.status === 'aktif' ? 'Blokir' : 'Aktifkan') + '</button>' + (m.dormant ? ' <button class="gh-btn gh-btn-outline" onclick="mtBukaKunci(' + i + ')">Buka kunci cair</button>' : '') + ' <button class="gh-btn gh-btn-outline" onclick="mtTenggat(' + i + ')">Perpanjang Tenggat (+90 Hari)</button>' + (m.tenggangPromo ? '<div class="sub" style="margin:4px 0 0">tenggat s.d. ' + mtE(m.tenggangPromo) + '</div>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada mitra.</p>';
+  } else if (A.tab === 'kode') {
     isi = '<div class="mt-adm-item"><div class="hd"><b>Buat kode percobaan</b></div><div class="gh-form-grid g2">' +
       '<div class="gh-fg"><label>Lama Premium (hari)</label><input type="number" id="mt-k-hari" min="0" value="7"></div><div class="gh-fg"><label>Tambahan pertemuan terbit</label><input type="number" id="mt-k-pert" min="0" value="0"></div>' +
       '<div class="gh-fg"><label>Kuota pemakai (0 = tanpa batas)</label><input type="number" id="mt-k-kuota" min="0" value="0"></div><div class="gh-fg"><label>Berlaku sampai (opsional)</label><input type="date" id="mt-k-sampai"></div>' +
@@ -6717,6 +6908,7 @@ function mtAdminGambar() {
       '<div class="gh-fg gh-span"><label>Catatan</label><input type="text" id="mt-k-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div></div><button class="gh-btn gh-btn-primary" onclick="mtKodeBuat()">Buat kode</button><div class="gh-status-msg" id="mt-k-st"></div></div>' +
       (A.kode.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Dipakai</th><th>Berlaku</th><th>Mitra</th><th></th></tr>' + A.kode.map((k, i) => '<tr><td><b>' + mtE(k.kode) + '</b><div class="sub" style="margin:0">' + mtE(k.catatan) + '</div></td><td>' + (k.hari ? k.hari + ' hari' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan' : '') + '</td><td>' + k.terpakai + (k.kuota ? '/' + k.kuota : '') + '</td><td>' + (k.sampai || '-') + '</td><td>' + mtE(k.mitra || '-') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtKodeSalin(' + i + ')">Salin</button> <button class="gh-btn gh-btn-outline" onclick="mtKodeMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode percobaan.</p>');
   }
+  else isi = mtAdminLain(A);
   root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra, proses pencairan, dan kelola kode percobaan.</p></div>' +
     '<div class="mt-aksi" style="margin-bottom:12px"><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">← Kembali ke dashboard</button><button class="gh-btn gh-btn-outline" onclick="mtAdminMuat()">⟳ Muat ulang</button></div>' +
     '<div class="mt-tabs">' + tabs.map(t => '<button class="' + (A.tab === t[0] ? 'on' : '') + '" onclick="mtAdminTab(\'' + t[0] + '\')">' + mtE(t[1]) + '</button>').join('') + '</div><div class="mt-card">' + isi + '</div></div>';
@@ -6748,6 +6940,55 @@ async function mtKodeMatikan(i) {
   const k = MT.adm.kode[i];
   try { await mtPost('adminKodeMatikan', { kode: k.kode, aktif: !k.aktif }); await mtAdminMuat(); mtAdminTab('kode'); }
   catch (e) { mtToast('❌ ' + e.message); }
+}
+
+function mtAdminLain(A) {
+  const t = A.tab;
+  if (t === 'hadiah') {
+    const P = A.promo || { periode: [], tingkat: [], klaim: [] };
+    const per = P.periode[P.periode.length - 1] || { id: 'PR-2027', nama: '', mulai: '', selesai: '' };
+    const tg = P.tingkat.filter(x => x.periodeId === per.id);
+    const cfg = '<div class="mt-adm-item"><div class="hd"><b>Konfigurasi periode promo</b></div><div class="gh-form-grid g2">' +
+      '<div class="gh-fg"><label>ID periode</label><input id="pm-id" value="' + mtE(per.id) + '"></div><div class="gh-fg"><label>Nama program</label><input id="pm-nama" value="' + mtE(per.nama) + '"></div>' +
+      '<div class="gh-fg"><label>Mulai</label><input type="date" id="pm-mulai" value="' + mtE(per.mulai) + '"></div><div class="gh-fg"><label>Selesai</label><input type="date" id="pm-selesai" value="' + mtE(per.selesai) + '"></div>' +
+      '<div class="gh-fg gh-span"><label>Daftar hadiah, satu per baris: Nama hadiah | Nilai Rp | Target poin</label><textarea id="pm-tg" rows="7" style="width:100%;box-sizing:border-box">' + mtE(tg.map(x => x.hadiah + ' | ' + x.nilai + ' | ' + x.target).join('\n')) + '</textarea></div></div>' +
+      '<button class="gh-btn gh-btn-primary" onclick="mtPromoSimpan()">Simpan konfigurasi</button><div class="gh-status-msg" id="pm-st"></div></div>';
+    const kl = P.klaim.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Mitra</th><th>Hadiah</th><th class="r">Poin</th><th>Status</th><th></th></tr>' + P.klaim.map((k, i) => '<tr><td>' + mtTgl(k.tgl) + '</td><td><b>' + mtE(k.nama) + '</b><div class="sub" style="margin:0">' + mtE(k.kode) + ' · ' + mtE(k.wa) + '</div></td><td>T' + k.tingkat + ' · ' + mtE(k.hadiah) + '</td><td class="r">' + k.poin + '</td><td><span class="mt-pill ' + mtE(k.status) + '">' + mtE(k.status) + '</span></td><td><button class="gh-btn gh-btn-outline" onclick="mtKlaimProses(' + i + ',\'diproses\')">Proses</button> <button class="gh-btn gh-btn-outline" onclick="mtKlaimProses(' + i + ',\'dikirim\')">Dikirim</button> <button class="gh-btn gh-btn-outline" onclick="mtKlaimProses(' + i + ',\'ditolak\')">Tolak</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada klaim hadiah.</p>';
+    return cfg + '<h3 style="margin:14px 0 8px;font-size:13px">Klaim hadiah</h3>' + kl;
+  }
+  if (t === 'kolab') {
+    const f = '<div class="mt-adm-item"><div class="hd"><b>Buat kode kolaborasi (2–4 mitra, total 100%)</b></div><div class="gh-form-grid g2"><div class="gh-fg"><label>Nama acara</label><input id="kb-nama" maxlength="100"></div><div class="gh-fg"><label>Kode (opsional)</label><input id="kb-kode" maxlength="24"></div>' +
+      '<div class="gh-fg gh-span"><label>Anggota, satu per baris: KodeMitra | persen | * untuk Koordinator Utama</label><textarea id="kb-ang" rows="4" style="width:100%;box-sizing:border-box" placeholder="GURU-AAAAA | 60 | *&#10;GURU-BBBBB | 40"></textarea></div></div><button class="gh-btn gh-btn-primary" onclick="mtKolabBuat()">Buat kode</button><div class="gh-status-msg" id="kb-st"></div></div>';
+    const l = A.kolab.length ? A.kolab.map((k, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(k.kode) + ' · ' + mtE(k.nama) + '</b><span class="mt-pill ' + (k.aktif ? 'aktif' : 'diblokir') + '">' + (k.aktif ? 'aktif' : 'nonaktif') + '</span></div><div class="sub" style="margin:0 0 8px">' + k.anggota.map(x => mtE(x.nama) + ' (' + mtE(x.kode) + ') ' + x.persen + '%' + (x.koordinator ? ' ★' : '')).join(' · ') + '</div><button class="gh-btn gh-btn-outline" onclick="mtKolabMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>').join('') : '<p class="sub">Belum ada kode kolaborasi.</p>';
+    return f + l;
+  }
+  if (t === 'bantuan') {
+    return A.bantuan.length ? A.bantuan.map((b, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(b.email) + '</b><span class="mt-pill ' + (b.status === 'selesai' ? 'PAID' : 'PENDING') + '">' + mtE(b.status) + '</span></div><div class="sub" style="margin:0 0 6px">' + mtTgl(b.tgl) + ' · mentor: ' + mtE(b.mentor || 'tidak ada') + (b.tenggang ? ' · tenggang mitra s.d. ' + mtE(b.tenggang) : '') + '</div><div style="font-size:13px;margin-bottom:8px">' + mtE(b.pesan) + '</div><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'tenggang\')">Bantu dulu + tenggang mitra 7 hari</button><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'selesai\')">Tandai selesai</button></div></div>').join('') : '<p class="sub">Belum ada tiket Bantuan Pusat.</p>';
+  }
+  return '<div class="mt-adm-item"><div class="hd"><b>Pindahkan pendampingan pengguna ke mitra lain</b></div><p class="sub">Dasar sah: mitra lama tidak aktif lebih dari 90 hari; mediasi (tiket Bantuan Pusat berjalan ≥ 48 jam); atau Mutual Transfer dengan persetujuan kedua mitra.</p><div class="gh-form-grid g2"><div class="gh-fg"><label>Email pengguna</label><input id="pd-em"></div><div class="gh-fg"><label>Kode mitra tujuan</label><input id="pd-kode"></div><div class="gh-fg"><label>Dasar</label><select id="pd-dasar"><option value="tidak_aktif">Mitra tidak aktif &gt; 90 hari</option><option value="mediasi">Mediasi 48 jam</option><option value="mutual">Mutual Transfer</option></select></div><div class="gh-fg"><label>Catatan</label><input id="pd-cat" maxlength="300"></div></div><label class="mt-cek"><input type="checkbox" id="pd-mutual"> <span>Kedua mitra telah menyetujui (khusus Mutual Transfer)</span></label><button class="gh-btn gh-btn-primary" onclick="mtPindah()">Pindahkan</button><div class="gh-status-msg" id="pd-st"></div></div>';
+}
+async function mtAdmAksi(aksi, data, tab, pesan) {
+  try { await mtPost(aksi, data); if (pesan) mtToast(pesan); await mtAdminMuat(); mtAdminTab(tab); }
+  catch (e) { mtToast('❌ ' + e.message); }
+}
+function mtBukaKunci(i) { const m = MT.adm.mitra[i]; mtAdmAksi('adminBukaKunciCair', { partnerId: m.id }, 'mitra', 'Kunci pencairan dibuka.'); }
+function mtTenggat(i) { const m = MT.adm.mitra[i]; if (confirm('Perpanjang tenggat promo reward ' + m.nama + ' sebesar 90 hari?')) mtAdmAksi('adminPerpanjangTenggat', { partnerId: m.id }, 'mitra', 'Tenggat diperpanjang.'); }
+function mtPromoSimpan() {
+  const g = id => document.getElementById(id).value;
+  const tingkat = g('pm-tg').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ hadiah: a[0], nilai: +String(a[1] || 0).replace(/\D/g, ''), target: +String(a[2] || 0).replace(/\D/g, '') }));
+  mtAdmAksi('adminPromoSimpan', { id: g('pm-id'), nama: g('pm-nama'), mulai: g('pm-mulai'), selesai: g('pm-selesai'), tingkat: tingkat }, 'hadiah', 'Konfigurasi promo disimpan.');
+}
+function mtKlaimProses(i, st) { const k = MT.adm.promo.klaim[i]; const c = st === 'ditolak' ? prompt('Alasan penolakan:', '') : (st === 'dikirim' ? prompt('Catatan pengiriman/resi (opsional):', '') : ''); if (c === null) return; mtAdmAksi('adminKlaimProses', { id: k.id, status: st, catatan: c || '' }, 'hadiah', 'Status klaim diperbarui.'); }
+function mtKolabBuat() {
+  const g = id => document.getElementById(id).value;
+  const anggota = g('kb-ang').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ kodeMitra: a[0], persen: +a[1] || 0, koordinator: a[2] === '*' }));
+  mtAdmAksi('adminKolabBuat', { nama: g('kb-nama'), kode: g('kb-kode'), anggota: anggota }, 'kolab', 'Kode kolaborasi dibuat.');
+}
+function mtKolabMatikan(i) { const k = MT.adm.kolab[i]; mtAdmAksi('adminKolabMatikan', { kode: k.kode, aktif: !k.aktif }, 'kolab'); }
+function mtBantuan(i, aksi) { const b = MT.adm.bantuan[i]; mtAdmAksi('adminBantuanProses', { id: b.id, aksi: aksi }, 'bantuan', aksi === 'tenggang' ? 'Mitra diberi tenggang 7 hari.' : 'Tiket selesai.'); }
+function mtPindah() {
+  const g = id => document.getElementById(id).value.trim();
+  mtAdmAksi('adminPindahMitra', { emailPengguna: g('pd-em'), kodeMitraBaru: g('pd-kode'), dasar: g('pd-dasar'), catatan: g('pd-cat'), persetujuanMutual: document.getElementById('pd-mutual').checked }, 'pindah', 'Pengguna dipindahkan.');
 }
 
 function mtCfg() { return { url: GH_URL_LISENSI, auth: function () { return (ghProfilAktif && ghProfilAktif.kunciGuru) ? { email: ghProfilAktif.email, kunciGuru: ghProfilAktif.kunciGuru } : null; }, linkBase: function () { return location.origin + location.pathname; } }; }
