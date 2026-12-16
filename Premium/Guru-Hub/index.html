@@ -6679,16 +6679,20 @@ async function mtMuat() {
   }
   mtGambar();
 }
+function mtMainTabs(d) {
+  const on = (MT.view === 'admin') ? 'admin' : MT.tab;
+  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button class="' + (on === 'admin' ? 'on' : '') + '" onclick="mtAdminBuka()">🛡️ Admin</button>' : '') + '</div>';
+}
 function mtGambar() {
   const root = document.getElementById('mt-root'), d = MT.d;
   if (!d) return;
   if (MT.view === 'admin' && d.admin) { mtAdminGambar(); return; }
-  const tabs = '<div class="mt-tabs mt-maintabs"><button class="' + (MT.tab === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (MT.tab === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button></div>';
+  const tabs = mtMainTabs(d);
   root.innerHTML = '<div class="mt-wrap">' + tabs + (MT.tab === 'promo' ? mtPromoTabHtml(d) : (d.mitra ? mtDashHtml(d) : mtDaftarHtml(d))) + '</div>';
   if (MT.tab === 'promo') mtSimHitung();
 }
 function mtKeFaq() { MT.tab = 'dash'; mtGambar(); const e = document.getElementById('mt-faq') || document.querySelector('.mt-faq'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }
-function mtTab(t) { MT.tab = t; mtGambar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function mtTab(t) { MT.tab = t; MT.view = 'dash'; mtGambar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* ───── pendaftaran ───── */
 /* ───── bantuan umum: modal, Keuntungan Ganda, rincian masa berlaku ───── */
@@ -6713,7 +6717,7 @@ function mtRincianBulan() {
     (rows.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl" style="min-width:0"><tr><th>Kedaluwarsa pada</th><th class="r">Poin Reward</th></tr>' + rows.map(x => '<tr><td>' + mtTgl(x.akhir) + ' 23:59</td><td class="r">' + (x.poin || 0).toLocaleString('id-ID') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada Poin Reward aktif.</p>') +
     '<div class="mt-aksi" style="margin-top:12px"><button class="gh-btn gh-btn-primary" onclick="mtModalTutup()">Tutup</button></div>');
 }
-function mtAdminTombol(d) { return d.admin ? '<div class="mt-aksi" style="margin-bottom:12px"><a class="gh-btn gh-btn-outline" href="mitra-admin.html" target="_blank" rel="noopener" style="text-decoration:none">🛡️ Buka Panel Admin (halaman terpisah)</a></div>' : ''; }
+function mtAdminTombol(d) { return ''; }
 function mtDaftarHtml(d) {
   return mtAdminTombol(d) + '<div class="mt-hero"><h2>🤝 Program Mitra Guru Hub</h2><p>Ajak guru lain memakai Guru Hub dan dapatkan komisi tunai (Rupiah) dari langganan pertama dan setiap perpanjangan, ditambah Poin Reward untuk hadiah, selama mereka tetap berlangganan. Terbuka untuk pengguna maupun bukan pengguna Guru Hub.</p></div>' + mtDoubleHtml() +
     '<div class="mt-card"><h3>Daftar jadi mitra</h3><p class="sub">Kode referral dan tautan promosi dibuat otomatis begitu pendaftaran selesai.</p>' +
@@ -6891,12 +6895,12 @@ function mtAdminGambar() {
       '<div class="gh-fg"><label>Lama Premium (hari)</label><input type="number" id="mt-k-hari" min="0" value="7"></div><div class="gh-fg"><label>Tambahan pertemuan terbit</label><input type="number" id="mt-k-pert" min="0" value="0"></div>' +
       '<div class="gh-fg"><label>Kuota pemakai (0 = tanpa batas)</label><input type="number" id="mt-k-kuota" min="0" value="0"></div><div class="gh-fg"><label>Berlaku sampai (opsional)</label><input type="date" id="mt-k-sampai"></div>' +
       '<div class="gh-fg"><label>Kode sendiri (opsional)</label><input type="text" id="mt-k-kode" maxlength="24" placeholder="otomatis bila kosong"></div><div class="gh-fg"><label>Kode mitra pemilik (opsional)</label><input type="text" id="mt-k-mitra" maxlength="20" placeholder="GURU-XXXXX"></div>' +
-      '<div class="gh-fg gh-span"><label>Catatan</label><input type="text" id="mt-k-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div></div><button class="gh-btn gh-btn-primary" onclick="mtKodeBuat()">Buat kode</button><div class="gh-status-msg" id="mt-k-st"></div></div>' +
+      '<div class="gh-fg gh-span"><label>Catatan</label><input type="text" id="mt-k-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div></div><div class="gh-fg gh-span" style="margin-top:10px"><label>🔐 Sandi khusus pembuatan kode percobaan</label><input type="password" id="mt-k-sandi" autocomplete="off" placeholder="Hanya admin yang tahu sandi ini yang dapat membuat kode"></div><button class="gh-btn gh-btn-primary" onclick="mtKodeBuat()">Buat kode</button><div class="gh-status-msg" id="mt-k-st"></div></div>' +
       (A.kode.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Dipakai</th><th>Berlaku</th><th>Mitra</th><th></th></tr>' + A.kode.map((k, i) => '<tr><td><b>' + mtE(k.kode) + '</b><div class="sub" style="margin:0">' + mtE(k.catatan) + '</div></td><td>' + (k.hari ? k.hari + ' hari' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan' : '') + '</td><td>' + k.terpakai + (k.kuota ? '/' + k.kuota : '') + '</td><td>' + (k.sampai || '-') + '</td><td>' + mtE(k.mitra || '-') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtKodeSalin(' + i + ')">Salin</button> <button class="gh-btn gh-btn-outline" onclick="mtKodeMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode percobaan.</p>');
   }
   else isi = mtAdminLain(A);
-  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra, proses pencairan, dan kelola kode percobaan.</p></div>' +
-    '<div class="mt-aksi" style="margin-bottom:12px">' + (window.MT_ADMIN_PAGE ? '' : '<button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">← Kembali ke dashboard</button>') + '<button class="gh-btn gh-btn-outline" onclick="mtAdminMuat()">⟳ Muat ulang</button></div>' +
+  root.innerHTML = '<div class="mt-wrap">' + mtMainTabs(MT.d) + '<div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra, proses pencairan, dan kelola kode percobaan.</p></div>' +
+    '<div class="mt-aksi" style="margin-bottom:12px">' + '<button class="gh-btn gh-btn-outline" onclick="mtAdminMuat()">⟳ Muat ulang</button></div>' +
     '<div class="mt-tabs">' + tabs.map(t => '<button class="' + (A.tab === t[0] ? 'on' : '') + '" onclick="mtAdminTab(\'' + t[0] + '\')">' + mtE(t[1]) + '</button>').join('') + '</div><div class="mt-card">' + isi + '</div></div>';
 }
 async function mtProses(i, aksi) {
@@ -6918,7 +6922,7 @@ async function mtMitraStatus(i) {
 async function mtKodeBuat() {
   const g = id => document.getElementById(id).value, st = document.getElementById('mt-k-st');
   st.className = 'gh-status-msg'; st.textContent = 'Membuat...';
-  try { const r = await mtPost('adminKodeBuat', { hari: g('mt-k-hari'), pertemuan: g('mt-k-pert'), kuota: g('mt-k-kuota'), berlakuSampai: g('mt-k-sampai'), kode: g('mt-k-kode'), kodeMitra: g('mt-k-mitra'), catatan: g('mt-k-cat') }); mtToast('Kode dibuat: ' + r.kode); MT.adm.tab = 'kode'; await mtAdminMuat(); mtAdminTab('kode'); }
+  try { const r = await mtPost('adminKodeBuat', { hari: g('mt-k-hari'), pertemuan: g('mt-k-pert'), kuota: g('mt-k-kuota'), berlakuSampai: g('mt-k-sampai'), kode: g('mt-k-kode'), kodeMitra: g('mt-k-mitra'), catatan: g('mt-k-cat'), sandi: g('mt-k-sandi') }); mtToast('Kode dibuat: ' + r.kode); MT.adm.tab = 'kode'; await mtAdminMuat(); mtAdminTab('kode'); }
   catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
 }
 function mtKodeSalin(i) { mtSalin(MT.adm.kode[i].kode, 'Kode tersalin.'); }
