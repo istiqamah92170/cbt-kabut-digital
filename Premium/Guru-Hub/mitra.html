@@ -214,7 +214,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -369,8 +369,10 @@ function mtDashHtml(d) {
     '<button class="gh-btn gh-btn-primary gh-btn-block" ' + (bisa ? '' : 'disabled') + ' onclick="mtCair()">Ajukan pencairan</button><div class="gh-status-msg" id="mt-cair-st"></div>' + cair + '</div>' +
     sert +
     '<div class="mt-card"><h3>Riwayat komisi</h3>' + kom + '</div>' +
+    mtBagiHtml(d) + mtIkatHtml(d) +
     '<div class="mt-card"><h3>Pengaturan mitra</h3><p class="sub">WhatsApp mitra tampil pada kartu mentor di akun pengguna binaan (tombol hubungi lewat WhatsApp). Perbarui bila nomor berganti.</p><div class="gh-fg"><label>Nomor WhatsApp aktif</label><input type="text" id="mt-wa-baru" inputmode="tel" value="' + mtE(m.wa) + '" maxlength="20"></div><button class="gh-btn gh-btn-outline" onclick="mtUbahWA()">Simpan nomor WhatsApp</button><div class="gh-status-msg" id="mt-wa-st"></div></div>' +
     '<div class="mt-card" id="mt-faq"><h3>Syarat &amp; Ketentuan dan FAQ</h3>' + mtSkHtml(d) + mtFaqHtml() + '</div>' +
+    mtBerhentiHtml(d) +
     mtAdminTombol(d);
 }
 function mtCairHitung() {
@@ -442,15 +444,15 @@ async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
   root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
   try {
-    const [c, m, k, pr, kb, bp, rg] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan')]);
-    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan;
+    const [c, m, k, pr, kb, bp, rg, ik] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan'), mtPost('adminIkatDaftar')]);
+    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan; MT.adm.ikat = ik.permintaan || [];
   } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
   mtAdminGambar();
 }
 function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
   let isi = '';
   if (A.tab === 'ringkasan') isi = mtAdminRingkasanHtml(A);
   else if (A.tab === 'cair') {
@@ -535,6 +537,12 @@ function mtAdminLain(A) {
     const l = A.kolab.length ? A.kolab.map((k, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(k.kode) + ' · ' + mtE(k.nama) + '</b><span class="mt-pill ' + (k.aktif ? 'aktif' : 'diblokir') + '">' + (k.aktif ? 'aktif' : 'nonaktif') + '</span></div><div class="sub" style="margin:0 0 8px">' + k.anggota.map(x => mtE(x.nama) + ' (' + mtE(x.kode) + ') ' + x.persen + '%' + (x.koordinator ? ' ★' : '')).join(' · ') + '</div><button class="gh-btn gh-btn-outline" onclick="mtKolabMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>').join('') : '<p class="sub">Belum ada kode kolaborasi.</p>';
     return f + l;
   }
+  if (t === 'ikat') {
+    const L = A.ikat || [];
+    return '<p class="sub">Permintaan mitra untuk mengikat akun yang sudah Premium secara organik. Setujui hanya bila bukti kronologi meyakinkan; akun yang disetujui terikat permanen ke mitra pemohon.</p>' + (L.length ? L.map((x, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(x.emailPengguna) + '</b><span class="mt-pill ' + (x.status === 'diajukan' ? 'diajukan' : x.status === 'disetujui' ? 'aktif' : 'ditolak') + '">' + mtE(x.status) + '</span></div>' +
+      '<div class="rek">Pemohon: ' + mtE(x.mitra) + ' · ' + mtTgl(x.tgl) + (x.pernahBayar ? ' · <b>pernah membayar Premium</b>' : ' · belum pernah membayar') + '<br>' + mtE(x.alasan) + (x.bukti ? '<br>Bukti: ' + mtE(x.bukti) : '') + (x.catatan ? '<br>Catatan admin: ' + mtE(x.catatan) : '') + '</div>' +
+      (x.status === 'diajukan' ? '<div class="gh-fg"><label>Catatan admin (wajib bila menolak)</label><input type="text" id="ik-ct-' + i + '" maxlength="200"></div><div class="mt-aksi"><button class="gh-btn gh-btn-primary" onclick="mtIkatProses(' + i + ',\'disetujui\')">Setujui &amp; ikat</button><button class="gh-btn gh-btn-outline" onclick="mtIkatProses(' + i + ',\'ditolak\')">Tolak</button></div>' : '') + '</div>').join('') : '<p class="sub">Belum ada permintaan.</p>');
+  }
   if (t === 'bantuan') {
     return A.bantuan.length ? A.bantuan.map((b, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(b.email) + '</b><span class="mt-pill ' + (b.status === 'selesai' ? 'PAID' : 'PENDING') + '">' + mtE(b.status) + '</span></div><div class="sub" style="margin:0 0 6px">' + mtTgl(b.tgl) + ' · mentor: ' + mtE(b.mentor || 'tidak ada') + (b.tenggang ? ' · tenggang mitra s.d. ' + mtE(b.tenggang) : '') + '</div><div style="font-size:13px;margin-bottom:8px">' + mtE(b.pesan) + '</div><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'tenggang\')">Bantu dulu + tenggang mitra 7 hari</button><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'selesai\')">Tandai selesai</button></div></div>').join('') : '<p class="sub">Belum ada tiket Bantuan Pusat.</p>';
   }
@@ -600,6 +608,7 @@ function mtB2BBuka(kode) {
     '<div class="mt-card"><div class="gh-form-grid g2"><div class="gh-fg gh-span"><label>Nama sekolah</label><input type="text" id="b2-sek" maxlength="100"></div>' +
     '<div class="gh-fg"><label>Durasi</label><select id="b2-dur" onchange="mtB2BHitung()"><option value="tahun">1 Tahun</option><option value="enam_bulan">6 Bulan</option><option value="bulan">1 Bulan (tanpa diskon)</option></select></div>' +
     '<div class="gh-fg"><label>Kode mitra pengaju (opsional)</label><input type="text" id="b2-kode" maxlength="24" value="' + mtE(kode || '') + '" placeholder="GURU-XXXXX"></div>' +
+    '<div class="gh-fg gh-span" id="b2-bagi-w">' + mtBagiPilih() + '</div>' +
     '<div class="gh-fg gh-span"><label>Daftar email Google guru (pisahkan baris baru atau koma)</label><textarea id="b2-em" rows="6" style="width:100%;box-sizing:border-box" oninput="mtB2BHitung()" placeholder="guru1@gmail.com&#10;guru2@gmail.com"></textarea></div></div>' +
     '<div id="b2-hit" class="mt-note">Isi daftar email untuk melihat tarif.</div><button class="gh-btn gh-btn-primary gh-btn-block" id="b2-btn" onclick="mtB2BBayar()">Buat invoice &amp; bayar</button><div class="gh-status-msg" id="b2-st"></div></div>' +
     '<div class="mt-card"><h3>Invoice saya</h3><div id="b2-riw" class="sub">Memuat...</div></div></div>';
@@ -622,7 +631,7 @@ async function mtB2BBayar() {
   const st = document.getElementById('b2-st'), b = document.getElementById('b2-btn'), g = id => document.getElementById(id).value.trim();
   b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Membuat invoice...';
   try {
-    const r = await mtPost('b2bInvoice', { sekolah: g('b2-sek'), durasi: g('b2-dur'), emails: document.getElementById('b2-em').value, kodeMitra: g('b2-kode') });
+    const r = await mtPost('b2bInvoice', { sekolah: g('b2-sek'), durasi: g('b2-dur'), emails: document.getElementById('b2-em').value, kodeMitra: g('b2-kode'), bagiId: (document.getElementById('b2-bagi') || {}).value || '' });
     st.textContent = 'Invoice dibuat. Membuka halaman pembayaran...';
     window.open(r.redirect_url, '_blank');
     mtB2BRiwayat();
@@ -649,6 +658,9 @@ function mtSkHtml(d) {
     '<li><b>Penukaran Premium.</b> Saldo Komisi dapat ditukar menjadi masa aktif Guru Hub Premium tanpa saldo minimal: Rp7.500 = +7 hari, Rp30.000 = 1 bulan, Rp125.000 = 6 bulan, Rp200.000 = 1 tahun. Mitra dengan 3 atau lebih binaan berbayar aktif mendapat Premium gratis. Akun mitra tanpa login dan tanpa transaksi baru selama 180 hari dikunci fitur pencairan tunainya (CASH_OUT_LOCKED), namun saldo tetap dapat ditukar menjadi langganan internal.</li>' +
     '<li><b>Masa Berlaku.</b> <b>Saldo Komisi (Rupiah) tidak memiliki masa kedaluwarsa</b>: merupakan hak upah mitra dan berlaku selama akun mitra tidak diblokir karena kecurangan. <b>Hanya Poin Reward</b> (bonus promo tambahan di luar komisi) yang memiliki masa berlaku lintas tahun, tidak direset tiap 31 Desember: setiap penambahan Poin Reward berstatus Approved berlaku sampai akhir bulan yang sama pada 12 bulan berikutnya pukul 23:59:59 (contoh: Approved 16 Desember 2026 berlaku sampai 31 Desember 2027 23:59:59). Klaim reward memakai poin yang paling dulu kedaluwarsa lebih dahulu (FIFO). Poin yang melewati masa berlakunya hangus.</li>' +
     '<li><b>Promo Reward Mitra 2027 (11 Tingkat).</b> Program ini dinamis dan dapat diperbarui jenis maupun syaratnya pada periode berikutnya. Hadiah diberikan tanpa undian berdasarkan saldo Poin Reward. Penukaran hadiah atau pencairan tunai (target x Rp40) hanya pada kelipatan target tingkat T1 sampai T11; tidak ada penukaran eceran di bawah 3.000 poin. Setiap klaim memotong Poin Reward sebesar target tingkat yang dipilih dan tidak mengubah Saldo Komisi. Klaim yang ditolak mengembalikan poin.</li>' +
+    '<li><b>Bagi Hasil Antar Mitra.</b> Dua mitra aktif dapat menyepakati pembagian komisi dan Poin Reward untuk satu sekolah atau acara, atas dasar suka sama suka (persentase 5%-95%, usulan berlaku 7 hari dan harus disetujui rekan). Total komisi dan poin tidak bertambah; hanya dibagi. Kesepakatan yang berlaku seterusnya tidak dapat dibatalkan sepihak. Mitra menjamin bahwa penerima bagian berhak menerimanya menurut aturan yang mengikatnya (misalnya aparatur sipil negara atau pejabat sekolah negeri wajib menghindari benturan kepentingan dan gratifikasi); tanggung jawab pajak dan hukum ada pada penerima.</li>' +
+    '<li><b>Akun Organik &amp; Ikat Khusus.</b> Akun yang sudah berlangganan Premium secara organik tidak dapat dikaitkan ke mitra pada perpanjangan berikutnya. Pengecualian hanya melalui Permintaan Ikat Khusus yang diverifikasi dan disetujui admin Pusat, atau kode percobaan resmi pusat.</li>' +
+    '<li><b>Berhenti Menjadi Mitra.</b> Mitra dapat menghapus kemitraannya sendiri kapan saja setelah tidak ada komisi tertunda atau pencairan yang diproses. Sisa saldo harus dicairkan atau ditukar lebih dulu, atau dilepaskan secara sadar. Pengguna binaan kembali ke Pusat. Riwayat transaksi disimpan untuk keperluan audit dan pajak; Anda dapat mendaftar kembali dengan data yang benar.</li>' +
     '<li><b>Larangan Manipulasi.</b> Dilarang melakukan self-referral (mendaftarkan akun milik sendiri untuk mendapatkan komisi) atau mencantumkan kode referral pada trafik organik resmi Guru Hub. Pelanggaran berakibat pada pembatalan komisi dan poin serta penonaktifan akun mitra.</li></ol></div>';
 }
 function mtFaqHtml() {
@@ -664,6 +676,8 @@ function mtFaqHtml() {
     ['Apakah saldo saya bisa kedaluwarsa?', 'Saldo Komisi (Rupiah) tidak pernah kedaluwarsa dan tetap menjadi hak Anda selama akun mitra tidak diblokir karena kecurangan. Hanya Poin Reward yang berlaku sampai akhir bulan yang sama 12 bulan setelah Approved (lintas tahun, tidak direset 31 Desember), dengan pemakaian poin tertua lebih dulu (FIFO). Dashboard menampilkan peringatan 60 hari sebelumnya beserta rincian per bulan, dan kami mengirim email pengingat tanggal 1 bulan bersangkutan. Bila akun tidak aktif 180 hari, pencairan tunai dikunci tetapi saldo tetap bisa ditukar menjadi Premium.'],
     ['Pengguna membuka tautan dua mitra, siapa yang berlaku?', 'Tautan terakhir yang diklik dalam 30 hari dan sebelum pembayaran pertama yang berlaku. Setelah pembayaran pertama berhasil, ikatan permanen.'],
     ['Bagaimana bila pengguna binaan saya butuh bantuan?', 'Pengguna dapat memakai tombol Bantuan Pusat Guru Hub di profilnya. Pusat membantu lebih dulu dan Anda diberi waktu 7 hari untuk menghubungi pengguna tersebut.'],
+    ['Bagaimana membagi komisi dengan mitra lain (misalnya kepala sekolah juga ingin bagian)?', 'Buka kartu Bagi Hasil di dashboard, masukkan kode mitra rekan, persentase untuk rekan, dan nama sekolah. Setelah rekan menyetujui, pilih kesepakatan itu saat membuat invoice Paket Sekolah dengan kode Anda. Pastikan penerima memang berhak menerima bagian tersebut menurut aturan tempatnya bekerja.'],
+    ['Saya salah memasukkan rekening atau ingin berhenti. Apa yang harus dilakukan?', 'Nomor WhatsApp dapat diubah di Pengaturan mitra. Untuk rekening yang salah atau bila ingin berhenti, gunakan tombol Berhenti menjadi mitra di bagian bawah halaman ini lalu daftar ulang dengan data yang benar.'],
     ['Nomor WhatsApp saya berganti, bagaimana?', 'Ubah di bagian Pengaturan mitra. Tombol WhatsApp pada kartu mentor di akun pengguna ikut diperbarui.']
   ];
   return '<div class="mt-faq"><h4>Pertanyaan yang sering diajukan</h4>' + F.map(f => '<details><summary>' + mtE(f[0]) + '</summary><p>' + mtE(f[1]) + '</p></details>').join('') + '</div>';
@@ -766,6 +780,70 @@ function mtSimHitung() {
     (awal ? '<p class="sub" style="margin:8px 0 0">Waktu pencapaian sudah memasukkan ' + awal.toLocaleString('id-ID') + ' Poin Reward Anda saat ini.</p>' : '') +
     '<p class="sub" style="margin:8px 0 6px">Perkiraan waktu mencapai tiap tingkat (simulasi 36 bulan, semua guru diasumsikan memperpanjang). ✓ = tercapai dalam 12 bulan. Simulasi belum memperhitungkan klaim (setiap klaim memotong Poin Reward sebesar target tingkatnya) maupun kedaluwarsa Poin Reward.</p><div class="mt-tiers">' + baris + '</div>' +
     '<div class="mt-note" style="margin-top:10px">Tingkat tertinggi dalam 12 bulan: ' + mtSimTingkat(p, kum[11]) + '</div>';
+}
+
+/* ───── Bagi Hasil, Ikat Khusus, Berhenti ───── */
+function mtBagiPilih() {
+  const L = ((MT.d && MT.d.bagi) || []).filter(x => x.arah === 'keluar' && x.status === 'disetujui');
+  if (!L.length) return '';
+  return '<label>Bagi Hasil (opsional)</label><select id="b2-bagi"><option value="">Tanpa bagi hasil</option>' + L.map(x => '<option value="' + mtE(x.id) + '">' + mtE(x.sekolah) + ' · ' + x.persenRekan + '% ke ' + mtE(x.rekan) + (x.lingkup === 'seterusnya' ? ' (seterusnya)' : ' (invoice ini)') + '</option>').join('') + '</select><p class="sub" style="margin:4px 0 0">Nama sekolah pada invoice harus sama persis dengan kesepakatan.</p>';
+}
+function mtBagiHtml(d) {
+  const L = d.bagi || [], stl = { menunggu: 'diajukan', disetujui: 'aktif', terpakai: 'aktif', ditolak: 'ditolak', dibatalkan: 'ditolak', kedaluwarsa: 'ditolak' };
+  const item = (x) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(x.sekolah) + ' · ' + x.persenRekan + '% / ' + x.persenPengusul + '%</b><span class="mt-pill ' + (stl[x.status] || '') + '">' + mtE(x.status) + '</span></div>' +
+    '<div class="rek">' + (x.arah === 'masuk' ? 'Dari ' + mtE(x.rekan) + ': Anda menerima <b>' + x.persenRekan + '%</b>' : 'Ke ' + mtE(x.rekan) + ': rekan menerima <b>' + x.persenRekan + '%</b>, Anda ' + x.persenPengusul + '%') + ' · ' + (x.lingkup === 'seterusnya' ? 'berlaku seterusnya (termasuk perpanjangan)' : 'hanya invoice ini') + ' · ' + mtTgl(x.tgl) + '</div>' +
+    '<div class="mt-aksi">' + (x.arah === 'masuk' && x.status === 'menunggu' ? '<button class="gh-btn gh-btn-primary" onclick="mtBagiTanggap(\'' + x.id + '\',\'setuju\')">Setujui</button><button class="gh-btn gh-btn-outline" onclick="mtBagiTanggap(\'' + x.id + '\',\'tolak\')">Tolak</button>' : '') +
+    (x.arah === 'keluar' && (x.status === 'menunggu' || (x.status === 'disetujui' && x.lingkup === 'invoice')) ? '<button class="gh-btn gh-btn-outline" onclick="mtBagiTanggap(\'' + x.id + '\',\'batal\')">Batalkan</button>' : '') + '</div></div>';
+  const masuk = L.filter(x => x.arah === 'masuk' && x.status === 'menunggu');
+  return '<div class="mt-card" id="mt-bagi"><h3>🤝 Bagi Hasil dengan Mitra Lain' + (masuk.length ? ' (' + masuk.length + ' usulan masuk)' : '') + '</h3>' +
+    '<p class="sub">Contoh: saat menawarkan Paket Sekolah, kepala sekolah atau rekan mitra ingin ikut menerima bagian. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
+    (masuk.length ? masuk.map(item).join('') : '') +
+    '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Buat usulan baru</summary><div class="gh-form-grid g2" style="margin-top:10px">' +
+    '<div class="gh-fg"><label>Kode mitra rekan</label><input id="bg-kode" maxlength="24" placeholder="GURU-XXXXX"></div><div class="gh-fg"><label>Bagian untuk rekan (%)</label><input type="number" id="bg-persen" min="5" max="95" value="50"></div>' +
+    '<div class="gh-fg gh-span"><label>Nama sekolah / acara (harus sama dengan yang diisi di invoice)</label><input id="bg-sek" maxlength="100"></div>' +
+    '<div class="gh-fg gh-span"><label>Berlaku untuk</label><select id="bg-ling"><option value="invoice">Invoice ini saja</option><option value="seterusnya">Seterusnya, termasuk perpanjangan sekolah ini</option></select></div></div>' +
+    '<label style="display:flex;gap:8px;font-size:12px;margin:8px 0"><input type="checkbox" id="bg-setuju"> <span>Kami berdua sepakat atas pembagian ini. Saya memastikan penerima bagian berhak menerimanya menurut aturan yang mengikatnya (mis. tidak melanggar larangan gratifikasi/benturan kepentingan bagi pejabat atau ASN).</span></label>' +
+    '<button class="gh-btn gh-btn-primary" onclick="mtBagiBuat()">Kirim usulan</button><div class="gh-status-msg" id="bg-st"></div></details>' +
+    (L.filter(x => !(x.arah === 'masuk' && x.status === 'menunggu')).length ? '<h4 style="margin:14px 0 6px;font-size:13px">Riwayat kesepakatan</h4>' + L.filter(x => !(x.arah === 'masuk' && x.status === 'menunggu')).map(item).join('') : '') + '</div>';
+}
+async function mtBagiBuat() {
+  const g = id => document.getElementById(id), st = g('bg-st');
+  st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
+  try { await mtPost('mitraBagiBuat', { kodeRekan: g('bg-kode').value.trim(), persen: +g('bg-persen').value, sekolah: g('bg-sek').value.trim(), lingkup: g('bg-ling').value, setuju: g('bg-setuju').checked }); mtToast('Usulan dikirim ke rekan.'); await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+async function mtBagiTanggap(id, aksi) {
+  if (aksi === 'setuju' && !confirm('Setujui pembagian ini? Untuk kesepakatan "seterusnya" tidak dapat dibatalkan sepihak.')) return;
+  try { await mtPost('mitraBagiTanggapi', { id, aksi }); mtToast('Tersimpan.'); await mtMuat(); } catch (e) { mtToast('❌ ' + e.message); }
+}
+function mtIkatHtml(d) {
+  return '<div class="mt-card"><h3>Permintaan Ikat Khusus</h3><p class="sub">Akun yang sudah Premium secara organik tidak bisa dikaitkan ke mitra lewat tautan atau kode. Bila Anda benar-benar pendamping akun itu, ajukan permintaan beserta kronologi dan bukti; admin Pusat akan memverifikasi.</p>' +
+    '<details><summary style="cursor:pointer;font-weight:700">Ajukan permintaan</summary><div class="gh-form-grid g2" style="margin-top:10px"><div class="gh-fg gh-span"><label>Email akun pengguna</label><input id="ik-em" maxlength="120"></div>' +
+    '<div class="gh-fg gh-span"><label>Alasan dan kronologi (minimal 30 karakter)</label><textarea id="ik-al" rows="3" maxlength="500" style="width:100%;box-sizing:border-box"></textarea></div><div class="gh-fg gh-span"><label>Tautan bukti (opsional)</label><input id="ik-bk" maxlength="300" placeholder="https://..."></div></div>' +
+    '<button class="gh-btn gh-btn-primary" onclick="mtIkatKirim()">Kirim permintaan</button><div class="gh-status-msg" id="ik-st"></div></details></div>';
+}
+async function mtIkatKirim() {
+  const g = id => document.getElementById(id), st = g('ik-st');
+  st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
+  try { await mtPost('mitraIkatKhusus', { emailPengguna: g('ik-em').value.trim(), alasan: g('ik-al').value.trim(), bukti: g('ik-bk').value.trim() }); st.textContent = '✅ Permintaan dikirim ke admin.'; }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+function mtIkatProses(i, st) {
+  const x = MT.adm.ikat[i], c = (document.getElementById('ik-ct-' + i) || {}).value || '';
+  if (st === 'disetujui' && !confirm('Ikat ' + x.emailPengguna + ' ke ' + x.mitra + ' secara permanen?')) return;
+  mtAdmAksi('adminIkatProses', { id: x.id, status: st, catatan: c }, 'ikat', 'Tersimpan.');
+}
+function mtBerhentiHtml(d) {
+  return '<div class="mt-card" style="border-color:#FCA5A5"><h3>Berhenti menjadi mitra</h3><p class="sub">Salah memasukkan akun atau rekening, atau tidak ingin melanjutkan? Anda dapat menghapus kemitraan. Pengguna binaan dikembalikan ke Pusat, riwayat disimpan untuk audit, dan Anda boleh mendaftar lagi dengan data yang benar.</p>' +
+    '<details><summary style="cursor:pointer;font-weight:700;color:var(--red)">Saya ingin berhenti</summary><div class="gh-fg" style="margin-top:10px"><label>Alasan (opsional)</label><input id="bh-al" maxlength="120"></div>' +
+    '<label style="display:flex;gap:8px;font-size:12px;margin:8px 0"><input type="checkbox" id="bh-lepas"> <span>Bila masih ada sisa Saldo Komisi atau Poin Reward, saya melepaskannya secara sadar (cairkan atau tukar dulu bila ingin memanfaatkannya).</span></label>' +
+    '<div class="gh-fg"><label>Ketik <b>HAPUS</b> untuk konfirmasi</label><input id="bh-kon" autocomplete="off"></div><button class="gh-btn gh-btn-outline" style="color:var(--red)" onclick="mtBerhenti()">Hapus kemitraan saya</button><div class="gh-status-msg" id="bh-st"></div></details></div>';
+}
+async function mtBerhenti() {
+  const g = id => document.getElementById(id), st = g('bh-st');
+  st.className = 'gh-status-msg'; st.textContent = 'Memproses...';
+  try { const r = await mtPost('mitraBerhenti', { konfirmasi: g('bh-kon').value.trim(), alasan: g('bh-al').value.trim(), lepasSaldo: g('bh-lepas').checked }); mtToast('Kemitraan dihapus. ' + r.dilepas + ' binaan dikembalikan ke Pusat.'); try { sessionStorage.clear(); } catch (e) {} await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
 }
 
 </script>

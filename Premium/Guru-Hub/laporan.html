@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; img-src data: https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Laporan Keuangan · Guru Hub</title>
+<script>(function(){try{var t=localStorage.getItem('guruhub_tema_v1');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}try{if(top!==self)top.location=self.location;}catch(e){}})();</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#F4F7FB;--card:#fff;--ink:#1E2B3A;--mid:#5B6B7C;--line:#DCE3EC;--blue:#1F6FEB;--green:#0E9F6E;--red:#D14343;--amber:#B7791F;}
+:root[data-theme="dark"]{--bg:#0F1720;--card:#17222E;--ink:#E6EDF5;--mid:#9AA9B9;--line:#2A3846;--blue:#5AA2FF;--green:#34D399;--red:#F87171;--amber:#FBBF24;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;max-width:900px;margin:0 auto}.top b{font-size:16px}.top small{color:var(--mid)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15px}.sub{color:var(--mid);font-size:12.5px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stat .l{font-size:11px;color:var(--mid);text-transform:uppercase;letter-spacing:.03em;font-weight:700}.stat .n{font-size:18px;font-weight:800;margin-top:2px;word-break:break-word}.stat .n.neg{color:var(--red)}.stat .n.pos{color:var(--green)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}.btn.o{background:transparent;color:var(--blue)}.btn:disabled{opacity:.5;cursor:not-allowed}
+select,input,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+label{display:block;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;margin:0 0 4px}.fg{margin-bottom:10px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:11px;color:var(--mid);text-transform:uppercase}.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tw{overflow-x:auto}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(31,111,235,.12);color:var(--blue)}.pill.ok{background:rgba(14,159,110,.14);color:var(--green)}.pill.bad{background:rgba(209,67,67,.14);color:var(--red)}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;color:var(--mid)}
+.note{background:rgba(183,121,31,.1);border:1px solid rgba(183,121,31,.35);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.msg{font-size:12.5px;min-height:16px;margin-top:8px;color:var(--blue);font-weight:600}.msg.err{color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-weight:700;font-size:12.5px}.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+svg text{fill:var(--mid);font-size:10px}.bar-p{fill:var(--blue)}.bar-l{fill:var(--green)}.bar-n{fill:var(--red)}
+@media print{.top .btn,.noprint,.tabs{display:none!important}body{background:#fff;color:#000}.card,.stat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><div><b>Guru Hub · Laporan Keuangan</b><br><small id="who"></small></div><div class="noprint"><button class="btn o" onclick="window.print()">🖨 Cetak</button></div></div>
+<div class="wrap">
+  <div id="login" class="card" style="text-align:center"><h3>Khusus pemegang saham &amp; pengelola</h3><p class="sub">Masuk dengan akun Google yang terdaftar. Akses dicatat dan hanya dapat diberikan oleh pengelola.</p><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><div class="msg" id="lst"></div></div>
+  <div id="app" style="display:none"></div>
+</div>
+<script>
+const GH_CLIENT_ID = '822278229469-7h4hq6d0vpebuu4cldtjdo9jf46nc52j.apps.googleusercontent.com';
+const URL_API = 'https://script.google.com/macros/s/AKfycbwt3_2vHymQRR5VPcyvLZsaze5CKi-7f6VeFSCFjKnRWhg4RtY3RqOndrQtFC_qOlkbNQ/exec';
+let TOK = '', ST = { peran: '', per: [], sel: '', data: null, tab: 'laporan', tren: [] };
+try { const o = JSON.parse(sessionStorage.getItem('lap_tok') || 'null'); if (o && o.t && Date.now() - o.at < 50 * 60 * 1000) TOK = o.t; } catch (e) {}
+const E = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(Math.round(+n || 0)).toLocaleString('id-ID');
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const namaBln = p => BLN[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
+async function api(aksi, extra) {
+  if (!TOK) throw new Error('Belum masuk.');
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+  try {
+    const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify(Object.assign({ action: aksi, idToken: TOK }, extra || {})), signal: c.signal, redirect: 'follow', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const j = JSON.parse(await r.text());
+    if (j.status !== 'ok') throw new Error(j.msg || 'Gagal.');
+    return j;
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'Server lambat, coba lagi.' : e.message); } finally { clearTimeout(t); }
+}
+function masuk(resp) { TOK = resp.credential; try { sessionStorage.setItem('lap_tok', JSON.stringify({ t: TOK, at: Date.now() })); } catch (e) {} mulai(); }
+function keluar() { TOK = ''; try { sessionStorage.removeItem('lap_tok'); } catch (e) {} location.reload(); }
+function initG() { if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initG, 300); return; } google.accounts.id.initialize({ client_id: GH_CLIENT_ID, callback: masuk }); google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'outline', size: 'large', shape: 'pill' }); }
+async function mulai() {
+  if (!TOK) return;
+  const lst = document.getElementById('lst'); lst.className = 'msg'; lst.textContent = 'Memeriksa akses...';
+  try {
+    const m = await api('lapMasuk'), d = await api('lapDaftar');
+    ST.peran = m.peran; ST.kat = m.kategori; ST.per = d.periode; ST.me = m;
+    document.getElementById('who').textContent = m.email + ' · ' + (m.peran === 'pengelola' ? 'Pengelola' : 'Pemegang saham' + (m.saham ? ' ' + m.saham + '%' : ''));
+    document.getElementById('login').style.display = 'none'; document.getElementById('app').style.display = '';
+    const pub = ST.per.filter(x => x.versiTerbit).map(x => x.periode);
+    ST.sel = pub[0] || (ST.per[0] || {}).periode || '';
+    gambar(); muatTren(); if (ST.sel) muatPeriode(ST.sel);
+  } catch (e) { lst.className = 'msg err'; lst.textContent = '❌ ' + e.message; TOK = ''; try { sessionStorage.removeItem('lap_tok'); } catch (x) {} }
+}
+async function muatTren() {
+  const pub = ST.per.filter(x => x.versiTerbit).slice(0, 12).reverse();
+  ST.tren = [];
+  for (const p of pub) { try { const j = await api('lapLaporan', { periode: p.periode }); if (j.terbit) ST.tren.push({ p: p.periode, i: j.terbit.isi }); } catch (e) {} }
+  const el = document.getElementById('tren'); if (el) el.innerHTML = chart();
+}
+async function muatPeriode(p) {
+  ST.sel = p; const box = document.getElementById('detail'); if (box) box.innerHTML = '<p class="sub">Memuat...</p>';
+  try { ST.data = await api('lapLaporan', { periode: p }); } catch (e) { ST.data = { err: e.message }; }
+  detail();
+}
+function chart() {
+  const T = ST.tren; if (T.length < 1) return '<p class="sub">Belum ada laporan terbit.</p>';
+  const W = 640, H = 170, pad = 28, mx = Math.max(1, ...T.map(x => Math.max(x.i.pendapatan.total, Math.abs(x.i.labaBersih)))), bw = Math.min(26, (W - pad * 2) / T.length / 2.6);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" width="100%" role="img" aria-label="Grafik pendapatan dan laba bersih per bulan">';
+  s += '<line x1="' + pad + '" x2="' + (W - 6) + '" y1="' + H + '" y2="' + H + '" stroke="var(--line)"/>';
+  T.forEach((x, i) => {
+    const cx = pad + (i + .5) * (W - pad * 2) / T.length, h1 = x.i.pendapatan.total / mx * (H - 14), l = x.i.labaBersih, h2 = Math.abs(l) / mx * (H - 14);
+    s += '<rect class="bar-p" x="' + (cx - bw - 1) + '" y="' + (H - h1) + '" width="' + bw + '" height="' + Math.max(1, h1) + '" rx="2"><title>' + E(namaBln(x.p)) + ' pendapatan ' + E(Rp(x.i.pendapatan.total)) + '</title></rect>';
+    s += '<rect class="' + (l < 0 ? 'bar-n' : 'bar-l') + '" x="' + (cx + 1) + '" y="' + (H - h2) + '" width="' + bw + '" height="' + Math.max(1, h2) + '" rx="2"><title>' + E(namaBln(x.p)) + ' laba bersih ' + E(Rp(l)) + '</title></rect>';
+    s += '<text x="' + cx + '" y="' + (H + 14) + '" text-anchor="middle">' + E(BLN[+x.p.slice(5, 7) - 1]) + '</text>';
+  });
+  return s + '</svg><p class="sub" style="margin:4px 0 0"><span class="pill">biru: pendapatan</span> <span class="pill ok">hijau: laba bersih</span> <span class="pill bad">merah: rugi</span></p>';
+}
+function gambar() {
+  const adm = ST.peran === 'pengelola';
+  document.getElementById('app').innerHTML =
+    '<div class="tabs noprint"><button class="on" id="t-laporan" onclick="tab(\'laporan\')">Laporan</button>' + (adm ? '<button id="t-kelola" onclick="tab(\'kelola\')">Kelola</button><button id="t-akses" onclick="tab(\'akses\')">Akses</button><button id="t-audit" onclick="tab(\'audit\')">Audit &amp; Integritas</button>' : '<button id="t-audit" onclick="tab(\'audit\')">Integritas</button>') + '<button onclick="keluar()">Keluar</button></div>' +
+    '<div id="pane"></div>';
+  tab('laporan');
+}
+function tab(t) {
+  ST.tab = t; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.id === 't-' + t));
+  const p = document.getElementById('pane');
+  if (t === 'laporan') { p.innerHTML = '<div class="card"><h3>Tren 12 bulan terakhir (laporan terbit)</h3><div id="tren">' + chart() + '</div></div><div class="card noprint"><label>Periode</label><select id="sel" onchange="muatPeriode(this.value)">' + ST.per.map(x => '<option value="' + E(x.periode) + '"' + (x.periode === ST.sel ? ' selected' : '') + '>' + E(namaBln(x.periode)) + (x.versiTerbit ? ' · terbit v' + x.versiTerbit : ' · belum terbit') + '</option>').join('') + '</select></div><div id="detail"></div>'; detail(); }
+  else if (t === 'kelola') kelola(); else if (t === 'akses') akses(); else audit();
+}
+function baris(a, b, ng) { return '<tr><td>' + E(a) + '</td><td class="r"' + (ng ? ' style="color:var(--red)"' : '') + '>' + E(b) + '</td></tr>'; }
+function ringkas(i, judul, pill) {
+  const bk = Object.keys(i.biayaOperasional || {});
+  return '<div class="card"><h3>' + E(judul) + ' ' + (pill || '') + '</h3><div class="grid">' +
+    '<div class="stat"><div class="l">Pendapatan</div><div class="n">' + Rp(i.pendapatan.total) + '</div></div><div class="stat"><div class="l">Komisi mitra</div><div class="n">' + Rp(i.komisiMitra) + '</div></div>' +
+    '<div class="stat"><div class="l">Biaya operasional</div><div class="n">' + Rp(i.totalBiayaOperasional) + '</div></div><div class="stat"><div class="l">Laba bersih</div><div class="n ' + (i.labaBersih < 0 ? 'neg' : 'pos') + '">' + Rp(i.labaBersih) + '</div></div></div>' +
+    '<div class="tw"><table>' + baris('Pendapatan langganan individu (' + i.pendapatan.trxB2C + ' transaksi)', Rp(i.pendapatan.b2c)) + baris('Pendapatan Paket Sekolah (' + i.pendapatan.invoiceB2B + ' invoice)', Rp(i.pendapatan.b2b)) +
+    baris('Komisi mitra yang timbul', '-' + Rp(i.komisiMitra)) + bk.map(k => baris('Biaya: ' + k, '-' + Rp(i.biayaOperasional[k]))).join('') + baris('Laba bersih', Rp(i.labaBersih), i.labaBersih < 0) +
+    baris('Dividen dibagikan', Rp(i.dividen)) + baris('Setoran modal', Rp(i.modalMasuk)) + baris('Komisi dicairkan ke mitra (arus kas)', Rp(i.pencairanDibayar)) + baris('Poin Reward diterbitkan (belum bernilai uang sampai diklaim)', (+i.poinRewardDiterbitkan || 0).toLocaleString('id-ID') + ' poin') + '</table></div>' +
+    (i.liabilitasSaatTerbit ? '<p class="sub" style="margin-top:10px">Kewajiban kepada mitra saat laporan diterbitkan: Saldo Komisi ' + Rp(i.liabilitasSaatTerbit.saldoKomisi) + ' + Poin Reward ' + (+i.liabilitasSaatTerbit.poinReward).toLocaleString('id-ID') + ' poin (nilai maksimum ' + Rp(i.liabilitasSaatTerbit.nilaiPoinReward) + ' bila seluruhnya ditunaikan) · ' + i.liabilitasSaatTerbit.mitraAktif + ' mitra aktif.</p>' : '') +
+    (i.catatan ? '<p class="sub">Catatan pengelola: ' + E(i.catatan) + '</p>' : '') + '</div>';
+}
+function detail() {
+  const box = document.getElementById('detail'); if (!box) return; const d = ST.data;
+  if (!d) { box.innerHTML = ''; return; }
+  if (d.err) { box.innerHTML = '<div class="note">' + E(d.err) + '</div>'; return; }
+  let h = '';
+  if (d.terbit) {
+    h += ringkas(d.terbit.isi, 'Laporan ' + namaBln(d.periode), '<span class="pill ok">Terbit v' + d.terbit.versi + '</span>');
+    h += '<div class="card"><p class="sub" style="margin:0">Diterbitkan ' + E(new Date(d.terbit.waktu).toLocaleString('id-ID')) + '. Sidik jari (SHA-256, terkait ke laporan sebelumnya):</p><div class="hash">' + E(d.terbit.hash) + '</div>' +
+      (d.bagianAnda !== null && d.bagianAnda !== undefined && d.saham ? '<p style="margin:10px 0 0"><b>Bagian laba bersih Anda (' + d.saham + '%):</b> ' + Rp(d.bagianAnda) + ' <span class="sub">(proporsional, bukan jaminan dividen)</span></p>' : '') +
+      '<p class="noprint" style="margin:10px 0 0"><button class="btn o" onclick="csv()">Unduh CSV</button></p></div>';
+  } else h += '<div class="note">Periode ini belum diterbitkan. Angka di bawah hanya terlihat oleh pengelola.</div>';
+  if (d.berjalan) {
+    h += ringkas(d.berjalan, 'Angka berjalan (pengelola)', '<span class="pill">belum final</span>');
+    if (d.terbit && JSON.stringify(d.terbit.isi.pendapatan) !== JSON.stringify(d.berjalan.pendapatan) + '') { /* perbedaan terlihat dari angka */ }
+  }
+  box.innerHTML = h;
+}
+function csv() {
+  const d = ST.data; if (!d || !d.terbit) return; const i = d.terbit.isi;
+  const rows = [['Periode', d.periode], ['Versi', d.terbit.versi], ['Pendapatan individu', i.pendapatan.b2c], ['Pendapatan Paket Sekolah', i.pendapatan.b2b], ['Pendapatan total', i.pendapatan.total], ['Komisi mitra', i.komisiMitra], ['Biaya operasional', i.totalBiayaOperasional]]
+    .concat(Object.keys(i.biayaOperasional || {}).map(k => ['Biaya ' + k, i.biayaOperasional[k]])).concat([['Laba bersih', i.labaBersih], ['Dividen', i.dividen], ['Setoran modal', i.modalMasuk], ['Hash', d.terbit.hash]]);
+  const t = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'laporan-' + d.periode + '.csv'; a.click();
+}
+async function kelola() {
+  const p = document.getElementById('pane'), d = ST.data && ST.data.rincian ? ST.data : null, sel = ST.sel || (ST.per[0] || {}).periode || '';
+  const now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const opsi = Array.from(new Set([cur].concat(ST.per.map(x => x.periode)))).sort().reverse();
+  p.innerHTML = '<div class="card"><h3>Input biaya, dividen, atau modal</h3><p class="sub">Pendapatan dan komisi terisi otomatis dari data aplikasi. Isi hanya hal yang tidak ada di aplikasi. Entri tidak bisa dihapus, hanya dibatalkan dengan alasan, dan semuanya tercatat di audit.</p>' +
+    '<div class="g2"><div class="fg"><label>Periode</label><select id="k-per">' + opsi.map(x => '<option value="' + E(x) + '"' + (x === sel ? ' selected' : '') + '>' + E(namaBln(x)) + '</option>').join('') + '</select></div><div class="fg"><label>Jenis</label><select id="k-jenis" onchange="document.getElementById(\'k-kat-w\').style.display=this.value===\'biaya\'?\'\':\'none\'"><option value="biaya">Biaya operasional</option><option value="dividen">Dividen dibagikan</option><option value="modal">Setoran modal</option></select></div>' +
+    '<div class="fg" id="k-kat-w"><label>Kategori</label><select id="k-kat">' + ST.kat.map(k => '<option>' + E(k) + '</option>').join('') + '</select></div><div class="fg"><label>Jumlah (Rp)</label><input type="number" id="k-jml" min="1" step="1"></div></div>' +
+    '<div class="fg"><label>Catatan (tanpa data pribadi)</label><input id="k-cat" maxlength="200"></div><div class="fg"><label>Tautan bukti (https, opsional)</label><input id="k-bk" maxlength="300"></div>' +
+    '<button class="btn" onclick="tambah()">Simpan</button><div class="msg" id="k-st"></div></div>' +
+    '<div class="card"><h3>Rincian input periode ' + E(namaBln(sel)) + '</h3><div id="k-rinci" class="tw"><p class="sub">Memuat...</p></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="fg"><label>Catatan untuk pemegang saham (opsional)</label><input id="k-tcat" maxlength="300"></div><button class="btn" onclick="terbit()">Terbitkan laporan ' + E(namaBln(sel)) + '</button><p class="sub" style="margin-top:8px">Laporan terbit tidak bisa diubah. Koreksi dilakukan dengan menerbitkan versi baru; versi lama tetap tersimpan.</p><div class="msg" id="t-st"></div></div>';
+  document.getElementById('k-per').onchange = async function () { ST.sel = this.value; ST.data = null; await kelola(); };
+  try { const j = await api('lapLaporan', { periode: sel }); ST.data = j; rinci(j); } catch (e) { document.getElementById('k-rinci').innerHTML = '<p class="sub">' + E(e.message) + '</p>'; }
+}
+function rinci(j) {
+  const r = j.rincian || [];
+  document.getElementById('k-rinci').innerHTML = r.length ? '<table><tr><th>Jenis</th><th>Kategori</th><th class="r">Jumlah</th><th>Catatan</th><th></th></tr>' + r.map(x => '<tr><td>' + E(x.jenis) + '</td><td>' + E(x.kategori) + '</td><td class="r">' + Rp(x.jumlah) + '</td><td>' + E(x.catatan) + (x.bukti ? ' · <a href="' + E(x.bukti) + '" target="_blank" rel="noopener noreferrer" style="color:var(--blue)">bukti</a>' : '') + '</td><td><button class="btn o" style="padding:4px 8px" onclick="batal(\'' + E(x.id) + '\')">Batalkan</button></td></tr>').join('') + '</table>' : '<p class="sub">Belum ada input untuk periode ini.</p>';
+}
+async function tambah() {
+  const g = id => document.getElementById(id), st = g('k-st'); st.className = 'msg'; st.textContent = 'Menyimpan...';
+  try { await api('lapBiayaTambah', { periode: g('k-per').value, jenis: g('k-jenis').value, kategori: g('k-kat').value, jumlah: +g('k-jml').value, catatan: g('k-cat').value, bukti: g('k-bk').value }); await kelola(); document.getElementById('k-st').textContent = '✅ Tersimpan.'; }
+  catch (e) { st.className = 'msg err'; st.textContent = '❌ ' + e.message; }
+}
+async function batal(id) { const a = prompt('Alasan pembatalan (wajib, akan tercatat di audit):'); if (!a) return; try { await api('lapBiayaBatal', { id, alasan: a }); await kelola(); } catch (e) { alert(e.message); } }
+async function terbit() {
+  const st = document.getElementById('t-st'); if (!confirm('Terbitkan laporan ' + namaBln(ST.sel) + '? Pemegang saham akan menerima email pemberitahuan dan versi ini tidak dapat diubah.')) return;
+  st.className = 'msg'; st.textContent = 'Menerbitkan...';
+  try { const j = await api('lapTerbit', { periode: ST.sel, catatan: document.getElementById('k-tcat').value }); st.textContent = '✅ Terbit versi ' + j.versi; const d = await api('lapDaftar'); ST.per = d.periode; muatTren(); }
+  catch (e) { st.className = 'msg err'; st.textContent = '❌ ' + e.message; }
+}
+async function akses() {
+  const p = document.getElementById('pane'); p.innerHTML = '<div class="card"><p class="sub">Memuat...</p></div>';
+  try {
+    const j = await api('lapAksesDaftar');
+    p.innerHTML = '<div class="card"><h3>Pemegang saham yang boleh melihat</h3><p class="sub">Pengelola ditetapkan pemilik proyek melalui Script Property LAP_PENGELOLA dan tidak dapat diubah dari sini: ' + E(j.pengelola.join(', ') || '-') + '</p>' +
+      (j.akses.length ? '<div class="tw"><table><tr><th>Email</th><th>Nama</th><th class="r">Saham %</th><th>Status</th><th></th></tr>' + j.akses.map(x => '<tr><td>' + E(x.email) + '</td><td>' + E(x.nama) + '</td><td class="r">' + x.saham + '</td><td>' + (x.aktif ? '<span class="pill ok">aktif</span>' : '<span class="pill bad">nonaktif</span>') + '</td><td><button class="btn o" style="padding:4px 8px" onclick="setAkses(\'' + E(x.email) + '\',' + x.saham + ',' + (!x.aktif) + ',\'' + E(x.nama) + '\')">' + (x.aktif ? 'Cabut' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada pemegang saham.</p>') +
+      '<h3 style="margin-top:14px">Tambah / ubah</h3><div class="g2"><div class="fg"><label>Email Google</label><input id="a-em"></div><div class="fg"><label>Nama</label><input id="a-nm" maxlength="80"></div><div class="fg"><label>Saham (%)</label><input type="number" id="a-sh" min="0" max="100" step="0.01" value="0"></div></div><button class="btn" onclick="setAkses(document.getElementById(\'a-em\').value,+document.getElementById(\'a-sh\').value,true,document.getElementById(\'a-nm\').value)">Simpan</button><div class="msg" id="a-st"></div></div>';
+  } catch (e) { p.innerHTML = '<div class="note">' + E(e.message) + '</div>'; }
+}
+async function setAkses(email, saham, aktif, nama) { try { await api('lapAksesSet', { email, saham, aktif, nama }); await akses(); } catch (e) { const s = document.getElementById('a-st'); if (s) { s.className = 'msg err'; s.textContent = '❌ ' + e.message; } else alert(e.message); } }
+async function audit() {
+  const p = document.getElementById('pane'); p.innerHTML = '<div class="card"><p class="sub">Memeriksa...</p></div>';
+  try {
+    const v = await api('lapVerifikasi'); let log = null;
+    if (ST.peran === 'pengelola') log = (await api('lapAudit')).log;
+    p.innerHTML = '<div class="card"><h3>Integritas laporan terbit</h3><p>' + (v.ok ? '<span class="pill ok">Rantai hash utuh</span> ' + v.jumlah + ' laporan terbit saling terkait dan tidak ada yang berubah.' : '<span class="pill bad">PERINGATAN</span> Rantai hash tidak cocok: ada data laporan terbit yang diubah di luar sistem. Hubungi pemilik proyek.') + '</p><div class="hash">Hash terakhir: ' + E(v.hashTerakhir || '-') + '</div></div>' +
+      (log ? '<div class="card"><h3>Log akses &amp; perubahan (150 terakhir)</h3><div class="tw"><table><tr><th>Waktu</th><th>Akun</th><th>Aksi</th><th>Detail</th></tr>' + log.map(x => '<tr><td>' + E(new Date(x.waktu).toLocaleString('id-ID')) + '</td><td>' + E(x.email) + '</td><td>' + E(x.aksi) + '</td><td>' + E(x.detail) + '</td></tr>').join('') + '</table></div></div>' : '');
+  } catch (e) { p.innerHTML = '<div class="note">' + E(e.message) + '</div>'; }
+}
+window.addEventListener('load', function () { initG(); if (TOK) mulai(); });
+</script>
+</body>
+</html>
