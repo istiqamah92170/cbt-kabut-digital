@@ -214,7 +214,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -843,6 +843,26 @@ async function mtBerhenti() {
   const g = id => document.getElementById(id), st = g('bh-st');
   st.className = 'gh-status-msg'; st.textContent = 'Memproses...';
   try { const r = await mtPost('mitraBerhenti', { konfirmasi: g('bh-kon').value.trim(), alasan: g('bh-al').value.trim(), lepasSaldo: g('bh-lepas').checked }); mtToast('Kemitraan dihapus. ' + r.dilepas + ' binaan dikembalikan ke Pusat.'); try { sessionStorage.clear(); } catch (e) {} await mtMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+}
+
+/* ───── Lapor Bug & Usul Fitur (halaman umum Guru Hub) ───── */
+const MK_STATUS = { baru: 'Menunggu ditinjau', dikonfirmasi: 'Dikonfirmasi', dikerjakan: 'Sedang dikerjakan', selesai: 'Selesai', ditolak: 'Tidak dapat diproses', duplikat: 'Sudah pernah dilaporkan' };
+async function mkMuat() {
+  const root = document.getElementById('mk-root'); if (!root) return;
+  let L = [];
+  try { L = (await mtPost('masukanSaya')).masukan || []; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
+  root.innerHTML = '<div class="mt-card"><h3>🐞 Lapor Bug &amp; 💡 Usul Fitur</h3><p class="sub">Temukan kesalahan atau punya ide agar Guru Hub lebih berguna? Kirim di sini. Laporan yang dikonfirmasi pengelola mendapat apresiasi berupa tambahan akses Premium: kecil 3 hari, sedang 7 hari, besar 14 hari, kritis 30 hari (maksimal 90 hari per bulan). Besarnya ditentukan pengelola sesuai dampak laporan; satu laporan hanya diberi imbalan sekali, dan laporan ganda, tidak jelas, atau tidak dapat direproduksi tidak mendapat imbalan.</p>' +
+    '<div class="gh-form-grid g2"><div class="gh-fg"><label>Jenis</label><select id="mk-jenis"><option value="bug">Bug / kesalahan</option><option value="fitur">Usul fitur</option></select></div><div class="gh-fg"><label>Halaman terkait (opsional)</label><input id="mk-hal" maxlength="60" placeholder="mis. Link Ujian"></div>' +
+    '<div class="gh-fg gh-span"><label>Judul singkat</label><input id="mk-judul" maxlength="100"></div>' +
+    '<div class="gh-fg gh-span"><label>Penjelasan (apa yang dilakukan, apa yang terjadi, apa yang diharapkan)</label><textarea id="mk-isi" rows="5" maxlength="1500" style="width:100%;box-sizing:border-box"></textarea></div></div>' +
+    '<button class="gh-btn gh-btn-primary" onclick="mkKirim()">Kirim</button><div class="gh-status-msg" id="mk-st"></div></div>' +
+    '<div class="mt-card"><h3>Laporan saya</h3>' + (L.length ? L.map(x => '<div class="mt-adm-item"><div class="hd"><b>' + (x.jenis === 'bug' ? '🐞 ' : '💡 ') + mtE(x.judul) + '</b><span class="mt-pill ' + (x.status === 'baru' ? 'diajukan' : (x.status === 'ditolak' || x.status === 'duplikat') ? 'ditolak' : 'aktif') + '">' + mtE(MK_STATUS[x.status] || x.status) + '</span></div><div class="rek">' + mtTgl(x.tgl) + (x.diberi ? ' · 🎁 Imbalan Premium +' + x.hari + ' hari' : '') + (x.catatan ? '<br>Catatan pengelola: ' + mtE(x.catatan) : '') + '</div></div>').join('') : '<p class="sub">Belum ada laporan.</p>') + '</div>';
+}
+async function mkKirim() {
+  const g = id => document.getElementById(id), st = g('mk-st');
+  st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
+  try { await mtPost('masukanKirim', { jenis: g('mk-jenis').value, judul: g('mk-judul').value.trim(), isi: g('mk-isi').value.trim(), halaman: g('mk-hal').value.trim(), perangkat: (navigator.userAgent || '').slice(0, 120) }); mtToast('Terima kasih! Laporan terkirim.'); await mkMuat(); }
   catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
 }
 
