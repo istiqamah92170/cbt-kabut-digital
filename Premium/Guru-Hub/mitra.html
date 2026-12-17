@@ -158,6 +158,31 @@ input[type=range] { width:100%; }
 .mt-notif { display:flex; gap:10px; align-items:center; text-align:left; width:100%; padding:10px 12px; border:1px solid var(--gray-line); border-radius:var(--r-md); background:var(--white,#fff); color:var(--gray-dark); font-size:13px; font-family:inherit; cursor:pointer; }
 .mt-notif span:nth-child(2) { flex:1; } .mt-notif.urgent { border-color:var(--red); }
 
+/* Bantuan & Masukan, Hadiah & Apresiasi */
+.mk-links{display:flex;gap:8px;flex-wrap:wrap}
+.mk-jn{display:inline-flex;gap:6px;align-items:center}
+.mk-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mk-thumb{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--gray-line)}
+.mk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mk-thumb button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.hd-redeem{display:flex;gap:8px}.hd-redeem input{flex:1;min-width:0}
+.hd-kartu{border:1px solid var(--gray-line);border-left:4px solid #B8902B;border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;background:var(--white)}
+.hd-judul{font-weight:800;color:var(--heading);margin-bottom:6px}
+.hd-isi{display:flex;gap:6px;flex-wrap:wrap}
+.hd-chip{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blue-pale);color:var(--blue-main);border:1px solid var(--blue-main)}
+.hd-chip.hd-gold{background:rgba(184,144,43,.14);color:#8a6a14;border-color:#B8902B}
+.hd-ucap{font-size:13px;font-style:italic;color:var(--gray-mid);margin:8px 0}
+.hd-ov{position:fixed;inset:0;background:rgba(10,18,28,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.hd-modal{background:var(--white);color:var(--heading);border-radius:var(--r-lg);max-width:420px;width:100%;padding:24px 20px;text-align:center;border-top:4px solid #B8902B;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hd-modal h3{margin:10px 0 6px;font-size:18px}.hd-modal .hd-isi{justify-content:center}
+.hd-seal{width:56px;height:56px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#D8B04A,#9A7B1C);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.05em;font-family:Georgia,serif}
+.gh-nav-sec{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-soft);padding:14px 12px 4px}
+.gh-nav-ico svg{display:block;margin:auto}
+.hd-meta{font-size:12.5px;color:var(--gray-mid);margin:6px 0;line-height:1.5}
+.mt-card .gh-fg textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;font-size:14px;background:var(--white);color:var(--heading);resize:vertical}
+.mt-card .gh-fg textarea:focus{outline:none;border-color:var(--blue-main)}
+.hd-redeem input{padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;background:var(--white);color:var(--heading)}
+
 :root { --gold:#C9A227; --mono:'JetBrains Mono',monospace; }
 </style>
 </head>
@@ -214,7 +239,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -524,7 +549,7 @@ function mtAdminLain(A) {
     const per = P.periode[P.periode.length - 1] || { id: 'PR-2027', nama: '', mulai: '', selesai: '' };
     const tg = P.tingkat.filter(x => x.periodeId === per.id);
     const cfg = '<div class="mt-adm-item"><div class="hd"><b>Konfigurasi periode promo</b></div><div class="gh-form-grid g2">' +
-      '<div class="gh-fg"><label>ID periode</label><input id="pm-id" value="' + mtE(per.id) + '"></div><div class="gh-fg"><label>Nama program</label><input id="pm-nama" value="' + mtE(per.nama) + '"></div>' +
+      '<div class="gh-fg"><label>ID periode</label><input type="text" id="pm-id" value="' + mtE(per.id) + '"></div><div class="gh-fg"><label>Nama program</label><input type="text" id="pm-nama" value="' + mtE(per.nama) + '"></div>' +
       '<div class="gh-fg"><label>Mulai</label><input type="date" id="pm-mulai" value="' + mtE(per.mulai) + '"></div><div class="gh-fg"><label>Selesai</label><input type="date" id="pm-selesai" value="' + mtE(per.selesai) + '"></div>' +
       '<div class="gh-fg gh-span"><label>Daftar tingkat, satu per baris: Pilihan hadiah (pisahkan dengan &quot; / &quot;) | Target Poin Reward | Kategori (opsional). Nilai tunai otomatis target x Rp40.</label><textarea id="pm-tg" rows="9" style="width:100%;box-sizing:border-box">' + mtE(tg.map(x => x.hadiah + ' | ' + x.target + ' | ' + (x.kategori || '')).join('\n')) + '</textarea></div></div>' +
       '<button class="gh-btn gh-btn-primary" onclick="mtPromoSimpan()">Simpan konfigurasi</button><div class="gh-status-msg" id="pm-st"></div></div>';
@@ -532,7 +557,7 @@ function mtAdminLain(A) {
     return cfg + '<h3 style="margin:14px 0 8px;font-size:13px">Klaim hadiah</h3>' + kl;
   }
   if (t === 'kolab') {
-    const f = '<div class="mt-adm-item"><div class="hd"><b>Buat kode kolaborasi (2–4 mitra, total 100%)</b></div><div class="gh-form-grid g2"><div class="gh-fg"><label>Nama acara</label><input id="kb-nama" maxlength="100"></div><div class="gh-fg"><label>Kode (opsional)</label><input id="kb-kode" maxlength="24"></div>' +
+    const f = '<div class="mt-adm-item"><div class="hd"><b>Buat kode kolaborasi (2–4 mitra, total 100%)</b></div><div class="gh-form-grid g2"><div class="gh-fg"><label>Nama acara</label><input type="text" id="kb-nama" maxlength="100"></div><div class="gh-fg"><label>Kode (opsional)</label><input type="text" id="kb-kode" maxlength="24"></div>' +
       '<div class="gh-fg gh-span"><label>Anggota, satu per baris: KodeMitra | persen | * untuk Koordinator Utama</label><textarea id="kb-ang" rows="4" style="width:100%;box-sizing:border-box" placeholder="GURU-AAAAA | 60 | *&#10;GURU-BBBBB | 40"></textarea></div></div><button class="gh-btn gh-btn-primary" onclick="mtKolabBuat()">Buat kode</button><div class="gh-status-msg" id="kb-st"></div></div>';
     const l = A.kolab.length ? A.kolab.map((k, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(k.kode) + ' · ' + mtE(k.nama) + '</b><span class="mt-pill ' + (k.aktif ? 'aktif' : 'diblokir') + '">' + (k.aktif ? 'aktif' : 'nonaktif') + '</span></div><div class="sub" style="margin:0 0 8px">' + k.anggota.map(x => mtE(x.nama) + ' (' + mtE(x.kode) + ') ' + x.persen + '%' + (x.koordinator ? ' ★' : '')).join(' · ') + '</div><button class="gh-btn gh-btn-outline" onclick="mtKolabMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>').join('') : '<p class="sub">Belum ada kode kolaborasi.</p>';
     return f + l;
@@ -546,7 +571,7 @@ function mtAdminLain(A) {
   if (t === 'bantuan') {
     return A.bantuan.length ? A.bantuan.map((b, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(b.email) + '</b><span class="mt-pill ' + (b.status === 'selesai' ? 'PAID' : 'PENDING') + '">' + mtE(b.status) + '</span></div><div class="sub" style="margin:0 0 6px">' + mtTgl(b.tgl) + ' · mentor: ' + mtE(b.mentor || 'tidak ada') + (b.tenggang ? ' · tenggang mitra s.d. ' + mtE(b.tenggang) : '') + '</div><div style="font-size:13px;margin-bottom:8px">' + mtE(b.pesan) + '</div><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'tenggang\')">Bantu dulu + tenggang mitra 7 hari</button><button class="gh-btn gh-btn-outline" onclick="mtBantuan(' + i + ',\'selesai\')">Tandai selesai</button></div></div>').join('') : '<p class="sub">Belum ada tiket Bantuan Pusat.</p>';
   }
-  return '<div class="mt-adm-item"><div class="hd"><b>Pindahkan pendampingan pengguna ke mitra lain</b></div><p class="sub">Dasar sah: mitra lama tidak aktif lebih dari 90 hari; mediasi (tiket Bantuan Pusat berjalan ≥ 48 jam); atau Mutual Transfer dengan persetujuan kedua mitra.</p><div class="gh-form-grid g2"><div class="gh-fg"><label>Email pengguna</label><input id="pd-em"></div><div class="gh-fg"><label>Kode mitra tujuan</label><input id="pd-kode"></div><div class="gh-fg"><label>Dasar</label><select id="pd-dasar"><option value="tidak_aktif">Mitra tidak aktif &gt; 90 hari</option><option value="mediasi">Mediasi 48 jam</option><option value="mutual">Mutual Transfer</option></select></div><div class="gh-fg"><label>Catatan</label><input id="pd-cat" maxlength="300"></div></div><label class="mt-cek"><input type="checkbox" id="pd-mutual"> <span>Kedua mitra telah menyetujui (khusus Mutual Transfer)</span></label><button class="gh-btn gh-btn-primary" onclick="mtPindah()">Pindahkan</button><div class="gh-status-msg" id="pd-st"></div></div>';
+  return '<div class="mt-adm-item"><div class="hd"><b>Pindahkan pendampingan pengguna ke mitra lain</b></div><p class="sub">Dasar sah: mitra lama tidak aktif lebih dari 90 hari; mediasi (tiket Bantuan Pusat berjalan ≥ 48 jam); atau Mutual Transfer dengan persetujuan kedua mitra.</p><div class="gh-form-grid g2"><div class="gh-fg"><label>Email pengguna</label><input type="text" id="pd-em"></div><div class="gh-fg"><label>Kode mitra tujuan</label><input type="text" id="pd-kode"></div><div class="gh-fg"><label>Dasar</label><select id="pd-dasar"><option value="tidak_aktif">Mitra tidak aktif &gt; 90 hari</option><option value="mediasi">Mediasi 48 jam</option><option value="mutual">Mutual Transfer</option></select></div><div class="gh-fg"><label>Catatan</label><input type="text" id="pd-cat" maxlength="300"></div></div><label class="mt-cek"><input type="checkbox" id="pd-mutual"> <span>Kedua mitra telah menyetujui (khusus Mutual Transfer)</span></label><button class="gh-btn gh-btn-primary" onclick="mtPindah()">Pindahkan</button><div class="gh-status-msg" id="pd-st"></div></div>';
 }
 async function mtAdmAksi(aksi, data, tab, pesan) {
   try { await mtPost(aksi, data); if (pesan) mtToast(pesan); await mtAdminMuat(); mtAdminTab(tab); }
@@ -799,8 +824,8 @@ function mtBagiHtml(d) {
     '<p class="sub">Contoh: saat menawarkan Paket Sekolah, kepala sekolah atau rekan mitra ingin ikut menerima bagian. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
     (masuk.length ? masuk.map(item).join('') : '') +
     '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Buat usulan baru</summary><div class="gh-form-grid g2" style="margin-top:10px">' +
-    '<div class="gh-fg"><label>Kode mitra rekan</label><input id="bg-kode" maxlength="24" placeholder="GURU-XXXXX"></div><div class="gh-fg"><label>Bagian untuk rekan (%)</label><input type="number" id="bg-persen" min="5" max="95" value="50"></div>' +
-    '<div class="gh-fg gh-span"><label>Nama sekolah / acara (harus sama dengan yang diisi di invoice)</label><input id="bg-sek" maxlength="100"></div>' +
+    '<div class="gh-fg"><label>Kode mitra rekan</label><input type="text" id="bg-kode" maxlength="24" placeholder="GURU-XXXXX"></div><div class="gh-fg"><label>Bagian untuk rekan (%)</label><input type="number" id="bg-persen" min="5" max="95" value="50"></div>' +
+    '<div class="gh-fg gh-span"><label>Nama sekolah / acara (harus sama dengan yang diisi di invoice)</label><input type="text" id="bg-sek" maxlength="100"></div>' +
     '<div class="gh-fg gh-span"><label>Berlaku untuk</label><select id="bg-ling"><option value="invoice">Invoice ini saja</option><option value="seterusnya">Seterusnya, termasuk perpanjangan sekolah ini</option></select></div></div>' +
     '<label style="display:flex;gap:8px;font-size:12px;margin:8px 0"><input type="checkbox" id="bg-setuju"> <span>Kami berdua sepakat atas pembagian ini. Saya memastikan penerima bagian berhak menerimanya menurut aturan yang mengikatnya (mis. tidak melanggar larangan gratifikasi/benturan kepentingan bagi pejabat atau ASN).</span></label>' +
     '<button class="gh-btn gh-btn-primary" onclick="mtBagiBuat()">Kirim usulan</button><div class="gh-status-msg" id="bg-st"></div></details>' +
@@ -818,8 +843,8 @@ async function mtBagiTanggap(id, aksi) {
 }
 function mtIkatHtml(d) {
   return '<div class="mt-card"><h3>Permintaan Ikat Khusus</h3><p class="sub">Akun yang sudah Premium secara organik tidak bisa dikaitkan ke mitra lewat tautan atau kode. Bila Anda benar-benar pendamping akun itu, ajukan permintaan beserta kronologi dan bukti; admin Pusat akan memverifikasi.</p>' +
-    '<details><summary style="cursor:pointer;font-weight:700">Ajukan permintaan</summary><div class="gh-form-grid g2" style="margin-top:10px"><div class="gh-fg gh-span"><label>Email akun pengguna</label><input id="ik-em" maxlength="120"></div>' +
-    '<div class="gh-fg gh-span"><label>Alasan dan kronologi (minimal 30 karakter)</label><textarea id="ik-al" rows="3" maxlength="500" style="width:100%;box-sizing:border-box"></textarea></div><div class="gh-fg gh-span"><label>Tautan bukti (opsional)</label><input id="ik-bk" maxlength="300" placeholder="https://..."></div></div>' +
+    '<details><summary style="cursor:pointer;font-weight:700">Ajukan permintaan</summary><div class="gh-form-grid g2" style="margin-top:10px"><div class="gh-fg gh-span"><label>Email akun pengguna</label><input type="text" id="ik-em" maxlength="120"></div>' +
+    '<div class="gh-fg gh-span"><label>Alasan dan kronologi (minimal 30 karakter)</label><textarea id="ik-al" rows="3" maxlength="500" style="width:100%;box-sizing:border-box"></textarea></div><div class="gh-fg gh-span"><label>Tautan bukti (opsional)</label><input type="text" id="ik-bk" maxlength="300" placeholder="https://..."></div></div>' +
     '<button class="gh-btn gh-btn-primary" onclick="mtIkatKirim()">Kirim permintaan</button><div class="gh-status-msg" id="ik-st"></div></details></div>';
 }
 async function mtIkatKirim() {
@@ -835,9 +860,9 @@ function mtIkatProses(i, st) {
 }
 function mtBerhentiHtml(d) {
   return '<div class="mt-card" style="border-color:#FCA5A5"><h3>Berhenti menjadi mitra</h3><p class="sub">Salah memasukkan akun atau rekening, atau tidak ingin melanjutkan? Anda dapat menghapus kemitraan. Pengguna binaan dikembalikan ke Pusat, riwayat disimpan untuk audit, dan Anda boleh mendaftar lagi dengan data yang benar.</p>' +
-    '<details><summary style="cursor:pointer;font-weight:700;color:var(--red)">Saya ingin berhenti</summary><div class="gh-fg" style="margin-top:10px"><label>Alasan (opsional)</label><input id="bh-al" maxlength="120"></div>' +
+    '<details><summary style="cursor:pointer;font-weight:700;color:var(--red)">Saya ingin berhenti</summary><div class="gh-fg" style="margin-top:10px"><label>Alasan (opsional)</label><input type="text" id="bh-al" maxlength="120"></div>' +
     '<label style="display:flex;gap:8px;font-size:12px;margin:8px 0"><input type="checkbox" id="bh-lepas"> <span>Bila masih ada sisa Saldo Komisi atau Poin Reward, saya melepaskannya secara sadar (cairkan atau tukar dulu bila ingin memanfaatkannya).</span></label>' +
-    '<div class="gh-fg"><label>Ketik <b>HAPUS</b> untuk konfirmasi</label><input id="bh-kon" autocomplete="off"></div><button class="gh-btn gh-btn-outline" style="color:var(--red)" onclick="mtBerhenti()">Hapus kemitraan saya</button><div class="gh-status-msg" id="bh-st"></div></details></div>';
+    '<div class="gh-fg"><label>Ketik <b>HAPUS</b> untuk konfirmasi</label><input type="text" id="bh-kon" autocomplete="off"></div><button class="gh-btn gh-btn-outline" style="color:var(--red)" onclick="mtBerhenti()">Hapus kemitraan saya</button><div class="gh-status-msg" id="bh-st"></div></details></div>';
 }
 async function mtBerhenti() {
   const g = id => document.getElementById(id), st = g('bh-st');
@@ -846,24 +871,107 @@ async function mtBerhenti() {
   catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
 }
 
-/* ───── Lapor Bug & Usul Fitur (halaman umum Guru Hub) ───── */
+/* ───── Bantuan & Masukan + Hadiah & Apresiasi (halaman umum Guru Hub, untuk semua pengguna) ───── */
 const MK_STATUS = { baru: 'Menunggu ditinjau', dikonfirmasi: 'Dikonfirmasi', dikerjakan: 'Sedang dikerjakan', selesai: 'Selesai', ditolak: 'Tidak dapat diproses', duplikat: 'Sudah pernah dilaporkan' };
+const MK_SVG = {
+  bug: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>',
+  fitur: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3z"/></svg>'
+};
+let MK_LAMP = [];
+function mkKontakHtml() {
+  const k = (typeof GH_KONTAK === 'object' && GH_KONTAK) || {}, it = [];
+  if (k.wa) it.push(['WhatsApp', 'https://wa.me/' + String(k.wa).replace(/\D/g, '')]);
+  if (k.email) it.push(['Email', 'mailto:' + k.email]);
+  if (k.instagram) it.push(['Instagram', k.instagram]);
+  if (k.youtube) it.push(['YouTube', k.youtube]);
+  if (k.tiktok) it.push(['TikTok', k.tiktok]);
+  if (k.facebook) it.push(['Facebook', k.facebook]);
+  if (k.web) it.push(['Situs web', k.web]);
+  if (!it.length) return '';
+  return '<div class="mt-card"><h3>Hubungi kami</h3><p class="sub">Butuh bantuan langsung atau ingin mengikuti kabar terbaru Guru Hub?</p><div class="mk-links">' + it.map(x => '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener noreferrer" href="' + mtE(x[1]) + '">' + mtE(x[0]) + '</a>').join('') + '</div></div>';
+}
 async function mkMuat() {
   const root = document.getElementById('mk-root'); if (!root) return;
   let L = [];
   try { L = (await mtPost('masukanSaya')).masukan || []; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
-  root.innerHTML = '<div class="mt-card"><h3>🐞 Lapor Bug &amp; 💡 Usul Fitur</h3><p class="sub">Temukan kesalahan atau punya ide agar Guru Hub lebih berguna? Kirim di sini. Laporan yang dikonfirmasi pengelola mendapat apresiasi berupa tambahan akses Premium: kecil 3 hari, sedang 7 hari, besar 14 hari, kritis 30 hari (maksimal 90 hari per bulan). Besarnya ditentukan pengelola sesuai dampak laporan; satu laporan hanya diberi imbalan sekali, dan laporan ganda, tidak jelas, atau tidak dapat direproduksi tidak mendapat imbalan.</p>' +
-    '<div class="gh-form-grid g2"><div class="gh-fg"><label>Jenis</label><select id="mk-jenis"><option value="bug">Bug / kesalahan</option><option value="fitur">Usul fitur</option></select></div><div class="gh-fg"><label>Halaman terkait (opsional)</label><input id="mk-hal" maxlength="60" placeholder="mis. Link Ujian"></div>' +
-    '<div class="gh-fg gh-span"><label>Judul singkat</label><input id="mk-judul" maxlength="100"></div>' +
-    '<div class="gh-fg gh-span"><label>Penjelasan (apa yang dilakukan, apa yang terjadi, apa yang diharapkan)</label><textarea id="mk-isi" rows="5" maxlength="1500" style="width:100%;box-sizing:border-box"></textarea></div></div>' +
-    '<button class="gh-btn gh-btn-primary" onclick="mkKirim()">Kirim</button><div class="gh-status-msg" id="mk-st"></div></div>' +
-    '<div class="mt-card"><h3>Laporan saya</h3>' + (L.length ? L.map(x => '<div class="mt-adm-item"><div class="hd"><b>' + (x.jenis === 'bug' ? '🐞 ' : '💡 ') + mtE(x.judul) + '</b><span class="mt-pill ' + (x.status === 'baru' ? 'diajukan' : (x.status === 'ditolak' || x.status === 'duplikat') ? 'ditolak' : 'aktif') + '">' + mtE(MK_STATUS[x.status] || x.status) + '</span></div><div class="rek">' + mtTgl(x.tgl) + (x.diberi ? ' · 🎁 Imbalan Premium +' + x.hari + ' hari' : '') + (x.catatan ? '<br>Catatan pengelola: ' + mtE(x.catatan) : '') + '</div></div>').join('') : '<p class="sub">Belum ada laporan.</p>') + '</div>';
+  MK_LAMP = [];
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Bantuan &amp; Masukan</h2><p>Laporkan kendala, usulkan fitur, atau hubungi tim Guru Hub.</p></div>' +
+    '<div class="mt-card"><h3>Kirim laporan atau usulan</h3><p class="sub">Laporan yang dikonfirmasi pengelola dapat memperoleh apresiasi berupa tambahan akses Premium, sertifikat, dan lencana kontributor, sesuai dampaknya. Hadiah ditebus di menu Hadiah &amp; Apresiasi. Laporan ganda, tidak jelas, atau tidak dapat direproduksi tidak mendapat apresiasi.</p>' +
+    '<div class="gh-form-grid g2"><div class="gh-fg"><label>Jenis</label><select id="mk-jenis"><option value="bug">Kendala / kesalahan</option><option value="fitur">Usulan fitur</option></select></div><div class="gh-fg"><label>Halaman terkait (opsional)</label><input type="text" id="mk-hal" maxlength="60" placeholder="mis. Link Ujian"></div>' +
+    '<div class="gh-fg gh-span"><label>Judul singkat</label><input type="text" id="mk-judul" maxlength="100"></div>' +
+    '<div class="gh-fg gh-span"><label>Penjelasan</label><textarea id="mk-isi" rows="5" maxlength="1500" style="width:100%;box-sizing:border-box" placeholder="Apa yang Anda lakukan, apa yang terjadi, dan apa yang Anda harapkan."></textarea></div>' +
+    '<div class="gh-fg gh-span"><label>Tangkapan layar (opsional, maksimal 3)</label><input type="file" id="mk-file" accept="image/*" multiple onchange="mkPilihFoto(this)"><div class="mk-thumbs" id="mk-thumbs"></div><p class="sub" style="margin:4px 0 0">Gambar dikecilkan otomatis. Pastikan tidak memuat data pribadi siswa atau kata sandi.</p></div></div>' +
+    '<button class="gh-btn gh-btn-primary" id="mk-btn" onclick="mkKirim()">Kirim</button><div class="gh-status-msg" id="mk-st"></div></div>' +
+    '<div class="mt-card"><h3>Riwayat laporan Anda</h3>' + (L.length ? L.map(x => '<div class="mt-adm-item"><div class="hd"><b class="mk-jn">' + (MK_SVG[x.jenis] || '') + ' ' + mtE(x.judul) + '</b><span class="mt-pill ' + (x.status === 'baru' ? 'diajukan' : (x.status === 'ditolak' || x.status === 'duplikat') ? 'ditolak' : 'aktif') + '">' + mtE(MK_STATUS[x.status] || x.status) + '</span></div><div class="hd-meta">' + mtTgl(x.tgl) + (x.lampiran ? ' · ' + x.lampiran + ' lampiran' : '') + (x.diberi ? ' · Apresiasi disiapkan (lihat menu Hadiah &amp; Apresiasi)' : '') + (x.catatan ? '<br>Catatan pengelola: ' + mtE(x.catatan) : '') + '</div></div>').join('') : '<p class="sub">Belum ada laporan.</p>') + '</div>' + mkKontakHtml() + '</div>';
 }
+/* Kecilkan gambar di peramban agar ringan (maks 1280 px, JPEG) */
+function mkKecilkan(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('Gambar tidak dapat dibaca.'));
+    fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('Berkas bukan gambar yang valid.')); im.onload = () => {
+      const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+      d.length > 900000 ? rej(new Error('Gambar terlalu besar.')) : res(d); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+async function mkPilihFoto(inp) {
+  const st = document.getElementById('mk-st'); st.className = 'gh-status-msg'; st.textContent = '';
+  for (const f of Array.from(inp.files || [])) {
+    if (MK_LAMP.length >= 3) { st.className = 'gh-status-msg err'; st.textContent = 'Maksimal 3 tangkapan layar.'; break; }
+    if (!/^image\//.test(f.type)) { st.className = 'gh-status-msg err'; st.textContent = 'Hanya berkas gambar.'; continue; }
+    try { MK_LAMP.push(await mkKecilkan(f)); } catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; }
+  }
+  inp.value = ''; mkThumbs();
+}
+function mkThumbs() { document.getElementById('mk-thumbs').innerHTML = MK_LAMP.map((d, i) => '<div class="mk-thumb"><img alt="Tangkapan layar ' + (i + 1) + '" src="' + d + '"><button type="button" aria-label="Hapus" onclick="MK_LAMP.splice(' + i + ',1);mkThumbs()">&times;</button></div>').join(''); }
 async function mkKirim() {
-  const g = id => document.getElementById(id), st = g('mk-st');
-  st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
-  try { await mtPost('masukanKirim', { jenis: g('mk-jenis').value, judul: g('mk-judul').value.trim(), isi: g('mk-isi').value.trim(), halaman: g('mk-hal').value.trim(), perangkat: (navigator.userAgent || '').slice(0, 120) }); mtToast('Terima kasih! Laporan terkirim.'); await mkMuat(); }
-  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
+  const g = id => document.getElementById(id), st = g('mk-st'), bt = g('mk-btn');
+  st.className = 'gh-status-msg'; st.textContent = 'Mengirim...'; bt.disabled = true;
+  try { await mtPost('masukanKirim', { jenis: g('mk-jenis').value, judul: g('mk-judul').value.trim(), isi: g('mk-isi').value.trim(), halaman: g('mk-hal').value.trim(), perangkat: (navigator.userAgent || '').slice(0, 120), lampiran: MK_LAMP }); mtToast('Terima kasih. Laporan Anda sudah kami terima.'); await mkMuat(); }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; bt.disabled = false; }
+}
+
+/* ───── Hadiah & Apresiasi ───── */
+let HD = { tersedia: [], diterima: [], nama: '' };
+function hdIsi(h) { return '<div class="hd-isi">' + (h.hari ? '<span class="hd-chip">Premium +' + h.hari + ' hari</span>' : '') + (h.sertifikat ? '<span class="hd-chip">Sertifikat Apresiasi</span>' : '') + (h.lencana ? '<span class="hd-chip hd-gold">Lencana ' + mtE(h.lencana) + '</span>' : '') + (!h.hari && !h.sertifikat && !h.lencana ? '<span class="hd-chip">Ucapan terima kasih</span>' : '') + '</div>'; }
+async function hdMuat() {
+  const root = document.getElementById('hd-root'); if (!root) return;
+  try { const j = await mtPost('hadiahSaya'); HD = { tersedia: j.tersedia || [], diterima: j.diterima || [], nama: j.nama || '' }; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
+  const lenc = Array.from(new Set(HD.diterima.map(x => x.lencana).filter(Boolean)));
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Hadiah &amp; Apresiasi</h2><p>Penghargaan dari tim Guru Hub untuk kontribusi Anda. Berlaku untuk semua pengguna, tidak harus menjadi mitra.</p></div>' +
+    '<div class="mt-card"><h3>Tebus kode hadiah</h3><p class="sub">Punya kode hadiah dari tim Guru Hub, workshop, atau acara komunitas? Masukkan di sini.</p><div class="hd-redeem"><input type="text" id="hd-kode" maxlength="24" placeholder="HDY-XXXXXXXX" autocomplete="off" style="text-transform:uppercase"><button class="gh-btn gh-btn-primary" onclick="hdTebus()">Tebus</button></div><div class="gh-status-msg" id="hd-st"></div></div>' +
+    (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
+    '<div class="mt-card"><h3>Penghargaan Anda</h3>' + (lenc.length ? '<div class="hd-isi" style="margin-bottom:10px">' + lenc.map(l => '<span class="hd-chip hd-gold">Lencana ' + mtE(l) + '</span>').join('') + '</div>' : '') +
+    (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + (h.sertifikat ? '<div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button></div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
+}
+async function hdTebus(kode) {
+  const st = document.getElementById('hd-st'), k = kode || (document.getElementById('hd-kode') || {}).value || '';
+  if (st) { st.className = 'gh-status-msg'; st.textContent = 'Memproses...'; }
+  try {
+    const j = await mtPost('hadiahTebus', { kode: k });
+    HD.nama = j.nama || HD.nama; await hdMuat(); hdSelamat(j);
+  } catch (e) { if (st) { st.className = 'gh-status-msg err'; st.textContent = e.message; } else mtToast(e.message); }
+}
+function hdSelamat(j) {
+  const h = j.hadiah, ov = document.createElement('div'); ov.className = 'hd-ov';
+  ov.innerHTML = '<div class="hd-modal" role="dialog" aria-modal="true"><div class="hd-seal">GH</div><h3>Hadiah berhasil ditebus</h3><p class="hd-ucap">' + mtE(h.ucapan || 'Terima kasih atas kontribusi Anda untuk Guru Hub.') + '</p>' + hdIsi(h) +
+    (j.premiumSampai ? '<p class="sub" style="margin:10px 0 0">Akses Premium Anda aktif sampai <b>' + mtE(j.premiumSampai) + '</b>.</p>' : '') + (j.info ? '<p class="sub">' + mtE(j.info) + '</p>' : '') +
+    '<div class="mt-aksi" style="justify-content:center;margin-top:14px">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" id="hd-sert">Lihat sertifikat</button>' : '') + '<button class="gh-btn gh-btn-primary" id="hd-tutup">Selesai</button></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#hd-tutup').onclick = () => ov.remove();
+  const sb = ov.querySelector('#hd-sert'); if (sb) sb.onclick = () => { ov.remove(); hdCetak(h); };
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
+function hdSertifikat(i) { hdCetak(HD.diterima[i]); }
+function hdCetak(h) {
+  const nama = HD.nama || 'Penerima', tgl = new Date(h.tglTebus || Date.now()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const e = mtE, isi = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Sertifikat Apresiasi - ' + e(nama) + '</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1d2b3a;background:#fff}.p{width:297mm;height:210mm;padding:14mm}.b{height:100%;border:3px double #9a7b1c;padding:12mm 16mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.k{letter-spacing:.3em;font-size:13px;color:#9a7b1c;text-transform:uppercase}h1{font-size:40px;margin:10px 0 4px;font-weight:700}.n{font-size:34px;margin:14px 0;border-bottom:1px solid #c9b46a;display:inline-block;padding:0 30px 6px;align-self:center}p{font-size:15px;line-height:1.7;margin:6px auto;max-width:200mm}.f{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;color:#5b6b7c}.btn{position:fixed;top:10px;right:10px;padding:8px 14px;font:14px sans-serif;cursor:pointer}@media print{.btn{display:none}}</style></head><body><button class="btn" onclick="print()">Cetak / Simpan PDF</button><div class="p"><div class="b"><div class="k">Guru Hub · CBT Kabut Digital</div><h1>Sertifikat Apresiasi</h1><div>diberikan kepada</div><div class="n">' + e(nama) + '</div><p>atas kontribusi nyata dalam meningkatkan kualitas Guru Hub' + (h.lencana ? ' dengan predikat <b>Lencana ' + e(h.lencana) + '</b>' : '') + '.</p>' + (h.ucapan ? '<p><i>&ldquo;' + e(h.ucapan) + '&rdquo;</i></p>' : '') + '<div class="f"><span>Diterbitkan ' + e(tgl) + '</span><span>Nomor: ' + e(h.kode) + '</span><span>Tim Guru Hub</span></div></div></div></body></html>';
+  const w = window.open('', '_blank');
+  if (!w) { mtToast('Izinkan jendela pop-up untuk membuka sertifikat.'); return; }
+  w.document.open(); w.document.write(isi); w.document.close();
 }
 
 </script>
