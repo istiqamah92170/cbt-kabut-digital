@@ -668,6 +668,51 @@ input[type=range] { width:100%; }
 .mt-card .gh-fg textarea:focus{outline:none;border-color:var(--blue-main)}
 .hd-redeem input{padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;background:var(--white);color:var(--heading)}
 
+.nf-bell { position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; border:1px solid var(--gray-line); background:var(--white); color:var(--gray-dark); cursor:pointer; flex-shrink:0; padding:0; }
+.nf-bell:hover { background:var(--blue-pale); color:var(--blue-main); }
+.nf-bell svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nf-badge { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#DC2626; color:#fff; font-size:10px; font-weight:800; line-height:17px; text-align:center; border:2px solid var(--white); }
+.nf-badge[hidden] { display:none; }
+.nf-bell.nf-ada svg { animation:nfgoyang 1.2s ease 1; }
+@keyframes nfgoyang { 0%,100%{transform:rotate(0)} 20%{transform:rotate(14deg)} 40%{transform:rotate(-12deg)} 60%{transform:rotate(8deg)} 80%{transform:rotate(-4deg)} }
+#nf-pop { position:fixed; z-index:700; width:360px; max-width:calc(100vw - 20px); max-height:min(70vh,520px); display:none; flex-direction:column; background:var(--white); color:var(--gray-dark); border:1px solid var(--gray-line); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.28); overflow:hidden; }
+#nf-pop.on { display:flex; }
+.nf-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid var(--gray-line); font-weight:800; font-size:14px; }
+.nf-hd button, .nf-ft button { background:none; border:none; color:var(--blue-main); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; padding:2px 4px; }
+.nf-list { overflow:auto; flex:1; }
+.nf-it { display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--gray-line); padding:11px 14px 11px 18px; cursor:pointer; font-family:inherit; color:inherit; position:relative; }
+.nf-it:hover { background:var(--blue-pale); }
+.nf-it.nf-baru::before { content:''; position:absolute; left:7px; top:17px; width:7px; height:7px; border-radius:50%; background:var(--blue-main); }
+.nf-it.nf-adm::before { background:#DC2626; }
+.nf-it b { display:block; font-size:13px; margin-bottom:2px; } .nf-it span { display:block; font-size:12.5px; color:var(--gray-mid); line-height:1.4; } .nf-it small { display:block; font-size:11px; color:var(--gray-mid); margin-top:3px; opacity:.8; }
+.nf-kosong { padding:28px 16px; text-align:center; font-size:13px; color:var(--gray-mid); }
+.nf-ft { padding:8px 14px; border-top:1px solid var(--gray-line); display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--gray-mid); }
+.gh-sb-user { position:relative; } .gh-sb-user .nf-bell { position:absolute; top:10px; right:10px; width:32px; height:32px; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:#fff; } .gh-sb-user .nf-bell:hover { background:rgba(255,255,255,.26); color:#fff; } .gh-sb-user .nf-badge { border-color:var(--blue-deep); }
+.ghp-bar .nf-bell { width:32px; height:32px; }
+
+/* Akun gratis: menu tetap berwarna & jelas; yang berbayar diberi lencana PREMIUM, bukan dibuat pudar */
+.gh-nav-item.gh-locked { opacity:1; cursor:pointer; }
+.gh-nav-item.gh-locked .gh-nav-lbl::after { content:'PREMIUM'; margin-left:8px; padding:1px 7px; border-radius:10px; font-size:9px; font-weight:800; letter-spacing:.04em; background:var(--gold-grad); color:#3E2E05; vertical-align:middle; }
+.gh-nav-item.gh-locked .gh-nav-ico { color:#D4A82A; }
+body.gh-free .gh-sb-chip { background:linear-gradient(135deg,#BFE6D5,#6FCFA6); color:#064E3B; }
+.gh-sb-up { display:none; margin-top:10px; width:100%; padding:8px 10px; border:none; border-radius:9px; font:800 12px inherit; font-family:inherit; cursor:pointer; background:var(--gold-grad); color:#3E2E05; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+body.gh-free .gh-sb-up { display:block; }
+.gh-banding { display:none; margin:0 0 18px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); overflow:hidden; background:var(--white); }
+body.gh-free .gh-banding { display:block; }
+.gh-banding h3 { margin:0; padding:12px 14px; font-size:14px; background:linear-gradient(135deg,var(--blue-pale),var(--white)); border-bottom:1px solid var(--gray-line); color:var(--gray-dark); }
+.gh-bd-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:0; align-items:center; font-size:12.5px; border-bottom:1px solid var(--gray-line); }
+.gh-bd-row:last-child { border-bottom:none; }
+.gh-bd-row > div { padding:9px 12px; }
+.gh-bd-head > div { font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.05em; text-align:center; }
+.gh-bd-head > div:first-child { text-align:left; }
+.gh-bd-head .bd-g { background:#E3F5EC; color:#065F46; } .gh-bd-head .bd-p { background:var(--gold-grad); color:#3E2E05; }
+.gh-bd-row .bd-g, .gh-bd-row .bd-p { text-align:center; font-weight:700; }
+.gh-bd-row .bd-ya { color:#047857; } .gh-bd-row .bd-tdk { color:var(--gray-mid); font-weight:600; } .gh-bd-row .bd-p.bd-ya { background:rgba(201,162,39,.12); color:#8B6B14; }
+:root[data-theme="dark"] .gh-bd-head .bd-g { background:#0F3D2E; color:#86EFAC; } :root[data-theme="dark"] .gh-bd-row .bd-ya { color:#6EE7B7; } :root[data-theme="dark"] .gh-bd-row .bd-p.bd-ya { color:#F5E29A; }
+.gh-bd-cta { padding:12px 14px; background:rgba(201,162,39,.08); font-size:12.5px; color:var(--gray-mid); }
+.gh-pill-plan { display:none; margin-left:8px; padding:2px 10px; border-radius:12px; font-size:10.5px; font-weight:800; vertical-align:middle; background:#E3F5EC; color:#065F46; }
+body.gh-free .gh-pill-plan { display:inline-block; }
+
 </style>
 <meta name="description" content="Ujian online, bank soal, koreksi esai, dan asisten AI perangkat ajar dalam satu aplikasi."><meta name="theme-color" content="#0589e8"><link rel="manifest" href="./manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Guru Hub · CBT Kabut Digital"><link rel="apple-touch-icon" href="./icons/icon-192.png"></head>
 <body><div id="_pwa_banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0589e8;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.25);z-index:99999;font-family:system-ui,sans-serif;font-size:14px;align-items:center;gap:12px;max-width:calc(100vw - 32px)"><span>📲 Instal Guru Hub · CBT Kabut Digital</span><button onclick="_pwaInstall()" style="background:#fff;color:#0589e8;border:none;padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px">Instal</button><button onclick="this.parentElement.style.display='none'" style="background:rgba(255,255,255,.25);color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer">✕</button></div>
@@ -734,7 +779,7 @@ input[type=range] { width:100%; }
     <div class="gh-sb-user">
       <div class="gh-sb-user-name" id="gh-ui-sb-nama">Guru</div>
       <div class="gh-sb-user-sub" id="gh-ui-sb-instansi">—</div>
-      <span class="gh-sb-chip">✦ Akses Premium</span>
+      <span class="nf-slot"></span><span class="gh-sb-chip" id="gh-sb-chip">✦ Akses Premium</span><button type="button" class="gh-sb-up" onclick="ghUiGotoPage('langganan')">Upgrade ke Premium</button>
     </div>
 
     <nav class="gh-sb-nav">
@@ -781,7 +826,7 @@ input[type=range] { width:100%; }
     <div class="gh-topbar">
       <button class="gh-topbar-burger" onclick="ghUiOpenSidebar()">☰</button>
       <div class="gh-topbar-brand">Guru <span>Hub</span></div>
-      <button class="gh-topbar-burger gh-gear" onclick="ghBukaPengaturan()" title="Pengaturan" style="font-size:20px;">⚙️</button>
+      <span class="nf-slot"></span><button class="gh-topbar-burger gh-gear" onclick="ghBukaPengaturan()" title="Pengaturan" style="font-size:20px;">⚙️</button>
     </div>
 
     <div class="gh-pagewrap">
@@ -1076,6 +1121,18 @@ input[type=range] { width:100%; }
     <!-- FITUR (2026-09): tampil HANYA untuk guru yang baru login tapi belum
          aktif (lihat ghUiTampilkanBelumAktif) -- pesan sambutan/alasan yang
          jelas, supaya terasa "alur pendaftaran", bukan halaman error. -->
+    <div class="gh-banding" id="gh-banding">
+      <h3>Perbedaan akun Gratis dan Premium</h3>
+      <div class="gh-bd-row gh-bd-head"><div>Fitur</div><div class="bd-g">Gratis</div><div class="bd-p">Premium</div></div>
+      <div class="gh-bd-row"><div>Media Interaktif</div><div class="bd-g bd-ya">1 kelas</div><div class="bd-p bd-ya">Semua kelas</div></div>
+      <div class="gh-bd-row"><div>Link Ujian online</div><div class="bd-g bd-tdk">Tidak</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-row"><div>Nilai &amp; Koreksi Esai</div><div class="bd-g bd-tdk">Tidak</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-row"><div>Bank Soal</div><div class="bd-g bd-tdk">Tidak</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-row"><div>Alat Premium lainnya</div><div class="bd-g bd-tdk">Tidak</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-row"><div>Hadiah &amp; Apresiasi, Bantuan</div><div class="bd-g bd-ya">Termasuk</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-row"><div>Program Mitra</div><div class="bd-g bd-ya">Termasuk</div><div class="bd-p bd-ya">Termasuk</div></div>
+      <div class="gh-bd-cta">Semua pekerjaan Anda di akun gratis tetap tersimpan dan akan ada saat Anda berlangganan.</div>
+    </div>
     <div id="gh-langganan-welcome-box" style="display:none;background:var(--blue-pale);border:1.5px solid var(--blue-main);border-radius:var(--r-md);padding:14px 16px;margin-bottom:18px;font-size:13.5px;"></div>
 
     <div id="gh-langganan-status-box" class="gh-an-box" style="text-align:left;padding:14px 16px;margin-bottom:18px;">Memuat status langganan...</div>
@@ -1211,7 +1268,7 @@ input[type=range] { width:100%; }
 <div class="ghp-panel" id="gh-premium-panel">
   <div class="ghp-bar">
     <button class="gh-btn gh-btn-outline" style="padding:6px 12px;font-size:13px;" onclick="ghpTutupPanel()">← Kembali</button>
-    <span class="ghp-ico" id="ghp-ico"></span><b id="ghp-judul"></b><button class="gh-btn gh-btn-outline" id="ghp-simpan" style="padding:5px 10px;font-size:12px;" onclick="ghpSimpanSekarang()">☁️ Simpan</button><span class="ghp-status" id="ghp-status"></span>
+    <span class="ghp-ico" id="ghp-ico"></span><b id="ghp-judul"></b><span class="nf-slot"></span><button class="gh-btn gh-btn-outline" id="ghp-simpan" style="padding:5px 10px;font-size:12px;" onclick="ghpSimpanSekarang()">☁️ Simpan</button><span class="ghp-status" id="ghp-status"></span>
   </div>
   <div class="ghp-body">
     <div class="ghp-loading" id="ghp-loading"></div>
@@ -2110,6 +2167,7 @@ async function ghMuatStatusLangganan() {
     let aktifSekarang = String(hasil.statusLangganan || '').toLowerCase() === 'aktif' && !(hasil.sisaHari !== null && hasil.sisaHari < 0);
     if (ghModeBelumAktif && aktifSekarang) {
       ghModeBelumAktif = false;
+      ghHiasiAkunGratis(false);
       document.querySelectorAll('.gh-nav-item.gh-locked').forEach(el => el.classList.remove('gh-locked'));
       let profilPenuh = Object.assign({}, ghProfilAktif, { diverifikasiPada: Date.now() });
       ghProfilAktif = profilPenuh;
@@ -5578,6 +5636,7 @@ function ghUiTampilkanBelumAktif(profil, alasan, akunBaru) {
   if (navDash) navDash.classList.add('gh-locked');
 
   ghTampilkanNavLangganan(false);
+  ghHiasiAkunGratis(true);
 
   let welcome = document.getElementById('gh-langganan-welcome-box');
   let langsungBayar = new URLSearchParams(location.search).get('halaman') === 'langganan';
@@ -6686,7 +6745,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -6725,9 +6784,11 @@ async function mtMuat() {
   mtGambar();
 }
 function mtMainTabs(d) {
+  if (window.MT_ADMIN_PAGE) return '';
   const on = (MT.view === 'admin') ? 'admin' : MT.tab;
-  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button class="' + (on === 'admin' ? 'on' : '') + '" onclick="mtAdminBuka()">🛡️ Admin</button>' : '') + '</div>';
+  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button onclick="mtKeKendali()">Pusat Kendali ↗</button>' : '') + '</div>';
 }
+function mtKeKendali() { window.open(typeof GH_URL_KENDALI !== 'undefined' ? GH_URL_KENDALI : 'kendali.html', '_blank'); }
 function mtGambar() {
   const root = document.getElementById('mt-root'), d = MT.d;
   if (!d) return;
@@ -7421,7 +7482,124 @@ function hdCetak(h) {
   w.document.open(); w.document.write(isi); w.document.close();
 }
 
+/* ═══ Notifikasi (lonceng) — dipakai Guru Hub (termasuk panel Media/Alat Premium) dan Pusat Kendali. Butuh mtPost(). ═══ */
+const NF = { items: [], belum: 0, perluTindakan: 0, peran: null, timer: null, tampil: false, seenKey: 'gh_nf_seen_v1', bacaKey: 'gh_nf_baca_v1', gagal: 0 };
+const NF_IKON = '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+function nfLs(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+function nfLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function nfEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function nfWaktu(iso) { const t = Date.parse(iso); if (!t) return ''; const d = (Date.now() - t) / 1000; if (d < 90) return 'baru saja'; if (d < 3600) return Math.floor(d / 60) + ' menit lalu'; if (d < 86400) return Math.floor(d / 3600) + ' jam lalu'; if (d < 604800) return Math.floor(d / 86400) + ' hari lalu'; return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+function nfPasangLonceng() {
+  document.querySelectorAll('.nf-slot').forEach(function (s) { if (!s.firstElementChild) { s.outerHTML = '<button type="button" class="nf-bell" aria-label="Notifikasi" title="Notifikasi" onclick="nfToggle(event,this)">' + NF_IKON + '<span class="nf-badge" hidden>0</span></button>'; } });
+}
+function nfDibaca(it) { return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca; }
+function nfHitung() {
+  let n = 0; NF.items.forEach(function (it) { if (it.virtual || !nfDibaca(it)) n++; });
+  NF.belum = n;
+  document.querySelectorAll('.nf-badge').forEach(function (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; });
+  try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {}
+}
+async function nfMuat(diam) {
+  try {
+    if (!mtCfg().auth()) return;
+    const j = await mtPost('notifSaya');
+    const lama = new Set(NF.items.map(function (i) { return i.id; }));
+    NF.items = j.items || []; NF.perluTindakan = j.perluTindakan || 0; NF.peran = j.peran || null; NF.gagal = 0;
+    nfHitung();
+    const baru = NF.items.filter(function (i) { return !lama.has(i.id) && !nfDibaca(i); });
+    if (baru.length && lama.size) { document.querySelectorAll('.nf-bell').forEach(function (b) { b.classList.remove('nf-ada'); void b.offsetWidth; b.classList.add('nf-ada'); }); }
+    nfNotifPerangkat(baru);
+    if (NF.tampil) nfIsi();
+    if (!diam) document.dispatchEvent(new CustomEvent('nf-muat'));
+  } catch (e) { NF.gagal++; }
+}
+function nfNotifPerangkat(baru) {
+  try {
+    if (!baru.length || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const seen = nfLs(NF.seenKey, []); const kirim = baru.filter(function (i) { return seen.indexOf(i.id) < 0; }); if (!kirim.length) return;
+    nfLsSet(NF.seenKey, seen.concat(kirim.map(function (i) { return i.id; })).slice(-200));
+    if (!document.hidden) return;
+    kirim.slice(0, 3).forEach(function (i) {
+      const o = { body: i.isi, tag: i.id, icon: nfIkonUrl(), data: { tujuan: i.tujuan } };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (r) { r.showNotification(i.judul, o); }).catch(function () { try { new Notification(i.judul, o); } catch (e) {} });
+      else { try { new Notification(i.judul, o); } catch (e) {} }
+    });
+  } catch (e) {}
+}
+function nfIkonUrl() { const l = document.querySelector('link[rel="icon"],link[rel="apple-touch-icon"]'); return l ? l.href : undefined; }
+function nfPop() { let p = document.getElementById('nf-pop'); if (!p) { p = document.createElement('div'); p.id = 'nf-pop'; document.body.appendChild(p); } return p; }
+function nfIsi() {
+  const p = nfPop(); const izin = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const L = NF.items.map(function (it, i) {
+    const baru = it.virtual || !nfDibaca(it);
+    return '<button type="button" class="nf-it' + (baru ? ' nf-baru' : '') + (it.virtual ? ' nf-adm' : '') + '" onclick="nfKlik(' + i + ')"><b>' + nfEsc(it.judul) + '</b><span>' + nfEsc(it.isi) + '</span>' + (it.virtual ? '' : '<small>' + nfWaktu(it.tgl) + '</small>') + '</button>';
+  }).join('');
+  p.innerHTML = '<div class="nf-hd"><span>Notifikasi</span><button type="button" onclick="nfBacaSemua()">Tandai semua dibaca</button></div><div class="nf-list">' + (L || '<div class="nf-kosong">Belum ada notifikasi.</div>') + '</div><div class="nf-ft"><span>' + (izin === 'granted' ? 'Pemberitahuan perangkat aktif' : '') + '</span>' + (izin === 'default' ? '<button type="button" onclick="nfIzin()">Aktifkan pemberitahuan perangkat</button>' : (izin === 'denied' ? '<span>Diblokir di pengaturan browser</span>' : '')) + '</div>';
+}
+function nfToggle(ev, el) {
+  if (ev) ev.stopPropagation();
+  const p = nfPop();
+  if (NF.tampil) { nfTutup(); return; }
+  NF.tampil = true; nfIsi(); p.classList.add('on');
+  const r = el.getBoundingClientRect(), W = window.innerWidth, w = Math.min(360, W - 20);
+  let kiri = Math.min(Math.max(10, r.right - w), W - w - 10); let atas = r.bottom + 8;
+  if (atas > window.innerHeight - 200) atas = Math.max(10, r.top - 8 - Math.min(520, window.innerHeight * .7));
+  p.style.left = kiri + 'px'; p.style.top = atas + 'px'; p.style.width = w + 'px';
+  nfMuat(true);
+}
+function nfTutup() { NF.tampil = false; const p = document.getElementById('nf-pop'); if (p) p.classList.remove('on'); }
+document.addEventListener('click', function (e) { if (NF.tampil && !e.target.closest('#nf-pop') && !e.target.closest('.nf-bell')) nfTutup(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nfTutup(); });
+async function nfTandai(ids, semua) {
+  const siar = NF.items.filter(function (i) { return i.siaran && (semua || ids.indexOf(i.id) >= 0); }).map(function (i) { return i.id; });
+  if (siar.length) nfLsSet(NF.bacaKey, Array.from(new Set(nfLs(NF.bacaKey, []).concat(siar))).slice(-300));
+  NF.items.forEach(function (i) { if (!i.virtual && (semua || ids.indexOf(i.id) >= 0)) i.dibaca = true; });
+  nfHitung(); if (NF.tampil) nfIsi();
+  const pribadi = ids.filter(function (id) { const it = NF.items.filter(function (x) { return x.id === id; })[0]; return it && !it.siaran && !it.virtual; });
+  try { if (semua) await mtPost('notifBaca', { semua: true }); else if (pribadi.length) await mtPost('notifBaca', { ids: pribadi }); } catch (e) {}
+}
+function nfBacaSemua() { return nfTandai([], true); }
+async function nfKlik(i) {
+  const it = NF.items[i]; if (!it) return;
+  nfTutup();
+  if (!it.virtual) nfTandai([it.id]);
+  if (it.tujuan) await nfNavigasi(it.tujuan);
+}
+async function nfNavigasi(t) { if (typeof window.nfNavigasiHost === 'function') return window.nfNavigasiHost(t); }
+async function nfIzin() {
+  try { const r = await Notification.requestPermission(); if (r === 'granted') { mtToast('Pemberitahuan perangkat diaktifkan.'); } } catch (e) {}
+  if (NF.tampil) nfIsi();
+}
+function nfMulai() {
+  nfPasangLonceng();
+  if (NF.timer) return;
+  const tik = function () { if (!document.hidden) nfMuat(); };
+  NF.timer = setInterval(tik, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) nfMuat(); });
+  window.addEventListener('focus', function () { nfMuat(true); });
+  /* tunggu sampai ada sesi login */
+  let n = 0; const c = setInterval(function () { n++; try { if (mtCfg().auth()) { clearInterval(c); nfMuat(); } } catch (e) {} if (n > 600) clearInterval(c); }, 2000);
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.nfTujuan) nfNavigasi(e.data.nfTujuan); });
+}
+
 function mtCfg() { return { url: GH_URL_LISENSI, auth: function () { return (ghProfilAktif && ghProfilAktif.kunciGuru) ? { email: ghProfilAktif.email, kunciGuru: ghProfilAktif.kunciGuru } : null; }, linkBase: function () { return location.origin + location.pathname; } }; }
+
+function ghHiasiAkunGratis(gratis) {
+  document.body.classList.toggle('gh-free', !!gratis);
+  const c = document.getElementById('gh-sb-chip'); if (c) c.textContent = gratis ? 'Akun Gratis' : '✦ Akses Premium';
+}
+const GH_URL_KENDALI = location.origin + location.pathname.replace(/[^/]*$/, '') + 'kendali.html';
+window.nfNavigasiHost = async function (t) {
+  if (t.indexOf('page:') === 0) {
+    const pn = document.getElementById('gh-premium-panel');
+    if (pn && pn.style.display !== 'none') await ghpTutupPanel();
+    if (document.getElementById('gh-screen-app').style.display === 'none') return;
+    ghUiGotoPage(t.slice(5));
+  } else if (t.indexOf('kendali:') === 0) { window.open(GH_URL_KENDALI + '#' + t.slice(8), '_blank'); }
+};
+(function () { try { const g = new URLSearchParams(location.search).get('go'); if (g && /^[a-z]+$/.test(g)) { let n = 0; const c = setInterval(function () { n++; const ap = document.getElementById('gh-screen-app'); if (ap && ap.style.display !== 'none') { clearInterval(c); ghUiGotoPage(g); } if (n > 60) clearInterval(c); }, 1000); } } catch (e) {} })();
+window.addEventListener('load', nfMulai);
+
 </script>
 <script data-pwa-converter="v2">
 // Pendaftaran service worker dilakukan di skrip utama Guru Hub (sw.js + ../sw-premium.js).

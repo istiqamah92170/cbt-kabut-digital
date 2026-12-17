@@ -183,6 +183,28 @@ input[type=range] { width:100%; }
 .mt-card .gh-fg textarea:focus{outline:none;border-color:var(--blue-main)}
 .hd-redeem input{padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;background:var(--white);color:var(--heading)}
 
+.nf-bell { position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; border:1px solid var(--gray-line); background:var(--white); color:var(--gray-dark); cursor:pointer; flex-shrink:0; padding:0; }
+.nf-bell:hover { background:var(--blue-pale); color:var(--blue-main); }
+.nf-bell svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nf-badge { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#DC2626; color:#fff; font-size:10px; font-weight:800; line-height:17px; text-align:center; border:2px solid var(--white); }
+.nf-badge[hidden] { display:none; }
+.nf-bell.nf-ada svg { animation:nfgoyang 1.2s ease 1; }
+@keyframes nfgoyang { 0%,100%{transform:rotate(0)} 20%{transform:rotate(14deg)} 40%{transform:rotate(-12deg)} 60%{transform:rotate(8deg)} 80%{transform:rotate(-4deg)} }
+#nf-pop { position:fixed; z-index:700; width:360px; max-width:calc(100vw - 20px); max-height:min(70vh,520px); display:none; flex-direction:column; background:var(--white); color:var(--gray-dark); border:1px solid var(--gray-line); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.28); overflow:hidden; }
+#nf-pop.on { display:flex; }
+.nf-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid var(--gray-line); font-weight:800; font-size:14px; }
+.nf-hd button, .nf-ft button { background:none; border:none; color:var(--blue-main); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; padding:2px 4px; }
+.nf-list { overflow:auto; flex:1; }
+.nf-it { display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--gray-line); padding:11px 14px 11px 18px; cursor:pointer; font-family:inherit; color:inherit; position:relative; }
+.nf-it:hover { background:var(--blue-pale); }
+.nf-it.nf-baru::before { content:''; position:absolute; left:7px; top:17px; width:7px; height:7px; border-radius:50%; background:var(--blue-main); }
+.nf-it.nf-adm::before { background:#DC2626; }
+.nf-it b { display:block; font-size:13px; margin-bottom:2px; } .nf-it span { display:block; font-size:12.5px; color:var(--gray-mid); line-height:1.4; } .nf-it small { display:block; font-size:11px; color:var(--gray-mid); margin-top:3px; opacity:.8; }
+.nf-kosong { padding:28px 16px; text-align:center; font-size:13px; color:var(--gray-mid); }
+.nf-ft { padding:8px 14px; border-top:1px solid var(--gray-line); display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--gray-mid); }
+.gh-sb-user { position:relative; } .gh-sb-user .nf-bell { position:absolute; top:10px; right:10px; width:32px; height:32px; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:#fff; } .gh-sb-user .nf-bell:hover { background:rgba(255,255,255,.26); color:#fff; } .gh-sb-user .nf-badge { border-color:var(--blue-deep); }
+.ghp-bar .nf-bell { width:32px; height:32px; }
+
 :root { --gold:#C9A227; --mono:'JetBrains Mono',monospace; }
 </style>
 </head>
@@ -239,7 +261,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -278,9 +300,11 @@ async function mtMuat() {
   mtGambar();
 }
 function mtMainTabs(d) {
+  if (window.MT_ADMIN_PAGE) return '';
   const on = (MT.view === 'admin') ? 'admin' : MT.tab;
-  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button class="' + (on === 'admin' ? 'on' : '') + '" onclick="mtAdminBuka()">🛡️ Admin</button>' : '') + '</div>';
+  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button onclick="mtKeKendali()">Pusat Kendali ↗</button>' : '') + '</div>';
 }
+function mtKeKendali() { window.open(typeof GH_URL_KENDALI !== 'undefined' ? GH_URL_KENDALI : 'kendali.html', '_blank'); }
 function mtGambar() {
   const root = document.getElementById('mt-root'), d = MT.d;
   if (!d) return;
@@ -972,6 +996,106 @@ function hdCetak(h) {
   const w = window.open('', '_blank');
   if (!w) { mtToast('Izinkan jendela pop-up untuk membuka sertifikat.'); return; }
   w.document.open(); w.document.write(isi); w.document.close();
+}
+
+/* ═══ Notifikasi (lonceng) — dipakai Guru Hub (termasuk panel Media/Alat Premium) dan Pusat Kendali. Butuh mtPost(). ═══ */
+const NF = { items: [], belum: 0, perluTindakan: 0, peran: null, timer: null, tampil: false, seenKey: 'gh_nf_seen_v1', bacaKey: 'gh_nf_baca_v1', gagal: 0 };
+const NF_IKON = '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+function nfLs(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+function nfLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function nfEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function nfWaktu(iso) { const t = Date.parse(iso); if (!t) return ''; const d = (Date.now() - t) / 1000; if (d < 90) return 'baru saja'; if (d < 3600) return Math.floor(d / 60) + ' menit lalu'; if (d < 86400) return Math.floor(d / 3600) + ' jam lalu'; if (d < 604800) return Math.floor(d / 86400) + ' hari lalu'; return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+function nfPasangLonceng() {
+  document.querySelectorAll('.nf-slot').forEach(function (s) { if (!s.firstElementChild) { s.outerHTML = '<button type="button" class="nf-bell" aria-label="Notifikasi" title="Notifikasi" onclick="nfToggle(event,this)">' + NF_IKON + '<span class="nf-badge" hidden>0</span></button>'; } });
+}
+function nfDibaca(it) { return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca; }
+function nfHitung() {
+  let n = 0; NF.items.forEach(function (it) { if (it.virtual || !nfDibaca(it)) n++; });
+  NF.belum = n;
+  document.querySelectorAll('.nf-badge').forEach(function (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; });
+  try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {}
+}
+async function nfMuat(diam) {
+  try {
+    if (!mtCfg().auth()) return;
+    const j = await mtPost('notifSaya');
+    const lama = new Set(NF.items.map(function (i) { return i.id; }));
+    NF.items = j.items || []; NF.perluTindakan = j.perluTindakan || 0; NF.peran = j.peran || null; NF.gagal = 0;
+    nfHitung();
+    const baru = NF.items.filter(function (i) { return !lama.has(i.id) && !nfDibaca(i); });
+    if (baru.length && lama.size) { document.querySelectorAll('.nf-bell').forEach(function (b) { b.classList.remove('nf-ada'); void b.offsetWidth; b.classList.add('nf-ada'); }); }
+    nfNotifPerangkat(baru);
+    if (NF.tampil) nfIsi();
+    if (!diam) document.dispatchEvent(new CustomEvent('nf-muat'));
+  } catch (e) { NF.gagal++; }
+}
+function nfNotifPerangkat(baru) {
+  try {
+    if (!baru.length || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const seen = nfLs(NF.seenKey, []); const kirim = baru.filter(function (i) { return seen.indexOf(i.id) < 0; }); if (!kirim.length) return;
+    nfLsSet(NF.seenKey, seen.concat(kirim.map(function (i) { return i.id; })).slice(-200));
+    if (!document.hidden) return;
+    kirim.slice(0, 3).forEach(function (i) {
+      const o = { body: i.isi, tag: i.id, icon: nfIkonUrl(), data: { tujuan: i.tujuan } };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (r) { r.showNotification(i.judul, o); }).catch(function () { try { new Notification(i.judul, o); } catch (e) {} });
+      else { try { new Notification(i.judul, o); } catch (e) {} }
+    });
+  } catch (e) {}
+}
+function nfIkonUrl() { const l = document.querySelector('link[rel="icon"],link[rel="apple-touch-icon"]'); return l ? l.href : undefined; }
+function nfPop() { let p = document.getElementById('nf-pop'); if (!p) { p = document.createElement('div'); p.id = 'nf-pop'; document.body.appendChild(p); } return p; }
+function nfIsi() {
+  const p = nfPop(); const izin = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const L = NF.items.map(function (it, i) {
+    const baru = it.virtual || !nfDibaca(it);
+    return '<button type="button" class="nf-it' + (baru ? ' nf-baru' : '') + (it.virtual ? ' nf-adm' : '') + '" onclick="nfKlik(' + i + ')"><b>' + nfEsc(it.judul) + '</b><span>' + nfEsc(it.isi) + '</span>' + (it.virtual ? '' : '<small>' + nfWaktu(it.tgl) + '</small>') + '</button>';
+  }).join('');
+  p.innerHTML = '<div class="nf-hd"><span>Notifikasi</span><button type="button" onclick="nfBacaSemua()">Tandai semua dibaca</button></div><div class="nf-list">' + (L || '<div class="nf-kosong">Belum ada notifikasi.</div>') + '</div><div class="nf-ft"><span>' + (izin === 'granted' ? 'Pemberitahuan perangkat aktif' : '') + '</span>' + (izin === 'default' ? '<button type="button" onclick="nfIzin()">Aktifkan pemberitahuan perangkat</button>' : (izin === 'denied' ? '<span>Diblokir di pengaturan browser</span>' : '')) + '</div>';
+}
+function nfToggle(ev, el) {
+  if (ev) ev.stopPropagation();
+  const p = nfPop();
+  if (NF.tampil) { nfTutup(); return; }
+  NF.tampil = true; nfIsi(); p.classList.add('on');
+  const r = el.getBoundingClientRect(), W = window.innerWidth, w = Math.min(360, W - 20);
+  let kiri = Math.min(Math.max(10, r.right - w), W - w - 10); let atas = r.bottom + 8;
+  if (atas > window.innerHeight - 200) atas = Math.max(10, r.top - 8 - Math.min(520, window.innerHeight * .7));
+  p.style.left = kiri + 'px'; p.style.top = atas + 'px'; p.style.width = w + 'px';
+  nfMuat(true);
+}
+function nfTutup() { NF.tampil = false; const p = document.getElementById('nf-pop'); if (p) p.classList.remove('on'); }
+document.addEventListener('click', function (e) { if (NF.tampil && !e.target.closest('#nf-pop') && !e.target.closest('.nf-bell')) nfTutup(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nfTutup(); });
+async function nfTandai(ids, semua) {
+  const siar = NF.items.filter(function (i) { return i.siaran && (semua || ids.indexOf(i.id) >= 0); }).map(function (i) { return i.id; });
+  if (siar.length) nfLsSet(NF.bacaKey, Array.from(new Set(nfLs(NF.bacaKey, []).concat(siar))).slice(-300));
+  NF.items.forEach(function (i) { if (!i.virtual && (semua || ids.indexOf(i.id) >= 0)) i.dibaca = true; });
+  nfHitung(); if (NF.tampil) nfIsi();
+  const pribadi = ids.filter(function (id) { const it = NF.items.filter(function (x) { return x.id === id; })[0]; return it && !it.siaran && !it.virtual; });
+  try { if (semua) await mtPost('notifBaca', { semua: true }); else if (pribadi.length) await mtPost('notifBaca', { ids: pribadi }); } catch (e) {}
+}
+function nfBacaSemua() { return nfTandai([], true); }
+async function nfKlik(i) {
+  const it = NF.items[i]; if (!it) return;
+  nfTutup();
+  if (!it.virtual) nfTandai([it.id]);
+  if (it.tujuan) await nfNavigasi(it.tujuan);
+}
+async function nfNavigasi(t) { if (typeof window.nfNavigasiHost === 'function') return window.nfNavigasiHost(t); }
+async function nfIzin() {
+  try { const r = await Notification.requestPermission(); if (r === 'granted') { mtToast('Pemberitahuan perangkat diaktifkan.'); } } catch (e) {}
+  if (NF.tampil) nfIsi();
+}
+function nfMulai() {
+  nfPasangLonceng();
+  if (NF.timer) return;
+  const tik = function () { if (!document.hidden) nfMuat(); };
+  NF.timer = setInterval(tik, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) nfMuat(); });
+  window.addEventListener('focus', function () { nfMuat(true); });
+  /* tunggu sampai ada sesi login */
+  let n = 0; const c = setInterval(function () { n++; try { if (mtCfg().auth()) { clearInterval(c); nfMuat(); } } catch (e) {} if (n > 600) clearInterval(c); }, 2000);
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.nfTujuan) nfNavigasi(e.data.nfTujuan); });
 }
 
 </script>
