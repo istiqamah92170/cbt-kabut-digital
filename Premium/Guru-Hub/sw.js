@@ -6,7 +6,7 @@
 // Aplikasi premium (/Premium/*.html) ditangani sw-premium.js (scope /Premium/), bukan berkas ini.
 // Naikkan VERSI setiap kali Anda mengunggah index.html baru supaya simpanan lama dibersihkan.
 
-const VERSI = 'v60';
+const VERSI = 'v61';
 const CACHE_NAME = 'guru-hub-cbt-kabut-digital-' + VERSI;
 const STATIC_ASSETS = [
   './', './index.html', './manifest.json', './offline.html',
@@ -74,4 +74,13 @@ self.addEventListener('push', event => {
 
 self.addEventListener('sync', event => {
   console.log('[SW] Background sync:', event.tag);
+});
+// TEMPELKAN di akhir sw.js Guru Hub yang sudah ada (agar klik notifikasi perangkat membuka halaman tujuan).
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close(); var t = (e.notification.data && e.notification.data.tujuan) || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { cs[i].postMessage({ nfTujuan: t }); return cs[i].focus(); } }
+    var go = /^page:/.test(t) ? '?go=' + t.slice(5) : '';
+    return self.clients.openWindow('./' + go);
+  }));
 });
