@@ -50,7 +50,7 @@
     color-scheme: dark;
   }
 .gh-fg { margin-bottom:12px; min-width:0; } .gh-fg label { display:block; font-size:11.5px; font-weight:700; color:var(--gray-mid); text-transform:uppercase; letter-spacing:.02em; margin-bottom:5px; }
-.gh-fg input[type=text], .gh-fg input[type=number], .gh-fg input[type=date] { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); font-size:14px; color:var(--gray-dark); background:var(--white); font-family:inherit; min-height:42px; }
+.gh-fg input[type=text], .gh-fg input[type=number], .gh-fg input[type=date], .gh-fg input[type=password] { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); font-size:14px; color:var(--gray-dark); background:var(--white); font-family:inherit; min-height:42px; }
 .gh-fg input:focus { outline:none; border-color:var(--blue-main); }
 .gh-form-grid { display:grid; gap:12px; margin-bottom:12px; } .gh-form-grid .gh-fg { margin-bottom:0; } .gh-form-grid.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .gh-form-grid .gh-span { grid-column:1 / -1; }
 @media (max-width:560px) { .gh-form-grid.g2 { grid-template-columns:minmax(0,1fr); } }
@@ -184,6 +184,7 @@ input[type=range] { width:100%; }
 .mt-card .gh-fg textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;font-size:14px;background:var(--white);color:var(--heading);resize:vertical}
 .mt-card .gh-fg textarea:focus{outline:none;border-color:var(--blue-main)}
 .hd-redeem input{padding:12px 14px;border:1.5px solid var(--gray-line);border-radius:var(--r-md);font:inherit;background:var(--white);color:var(--heading)}
+.mt-dot { width:9px; height:9px; border-radius:50%; background:#2563EB; flex-shrink:0; align-self:center; } .mt-notif.urgent .mt-dot { background:#DC2626; }
 
 .nf-bell { position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; border:1px solid var(--gray-line); background:var(--white); color:var(--gray-dark); cursor:pointer; flex-shrink:0; padding:0; }
 .nf-bell:hover { background:var(--blue-pale); color:var(--blue-main); }
@@ -247,7 +248,7 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
 .kd-cek { display:flex; align-items:center; gap:8px; margin:6px 0 10px; font-size:13.5px; }
 .kd-ringkas { margin:6px 0 12px; padding:10px 12px; border-radius:10px; background:var(--blue-pale); font-size:13px; line-height:1.5; }
 .kd-info ul { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--gray-mid); } .kd-info li { margin-bottom:5px; }
-.kd-boks input[type=text], .kd-boks input[type=number], .kd-boks input[type=date], .kd-boks select { width:100%; box-sizing:border-box; }
+.kd-boks input[type=text], .kd-boks input[type=number], .kd-boks input[type=date], .kd-boks input[type=password], .kd-boks select { width:100%; box-sizing:border-box; }
 .kd-boks .sub { font-size:13px; color:var(--gray-mid); margin:0 0 10px; line-height:1.5; font-weight:400; }
 .kd-boks select { padding:9px 11px; border:1.5px solid var(--gray-line); border-radius:9px; background:var(--white); color:var(--gray-dark); font-family:inherit; font-size:14px; }
 .kd-boks input[type=file] { font-size:13px; max-width:100%; }
@@ -347,7 +348,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -577,15 +578,15 @@ async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
   root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
   try {
-    const [c, m, k, pr, kb, bp, rg, ik] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminKodeDaftar'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan'), mtPost('adminIkatDaftar')]);
-    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.kode = k.kode; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan; MT.adm.ikat = ik.permintaan || [];
+    const [c, m, pr, kb, bp, rg, ik] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan'), mtPost('adminIkatDaftar')]);
+    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan; MT.adm.ikat = ik.permintaan || [];
   } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
   mtAdminGambar();
 }
 function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['kode', 'Kode percobaan'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
   let isi = '';
   if (A.tab === 'ringkasan') isi = mtAdminRingkasanHtml(A);
   else if (A.tab === 'cair') {
@@ -598,16 +599,9 @@ function mtAdminGambar() {
       (tutup.length ? '<h3 style="margin:16px 0 8px;font-size:13px;color:var(--gray-mid)">Riwayat</h3><div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Tanggal</th><th>Mitra</th><th class="r">Nominal</th><th class="r">Potongan</th><th class="r">Bersih</th><th>Status</th><th>Bukti</th></tr>' + tutup.map(c => '<tr><td>' + mtTgl(c.tgl) + '</td><td>' + mtE(c.nama) + '</td><td class="r">' + mtRp(c.rupiah) + '</td><td class="r">' + mtRp(c.biaya + c.pajak) + '</td><td class="r">' + mtRp(c.bersih) + '</td><td><span class="mt-pill ' + mtE(c.status) + '">' + mtE(c.status) + '</span></td><td>' + (/^https?:\/\//.test(c.bukti) ? '<a href="' + mtE(c.bukti) + '" target="_blank" rel="noopener">buka</a>' : mtE(c.bukti)) + '</td></tr>').join('') + '</table></div>' : '');
   } else if (A.tab === 'mitra') {
     isi = A.mitra.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Mitra</th><th>Kode</th><th>Peran</th><th class="r">Daftar</th><th class="r">Saldo komisi</th><th class="r">Poin reward</th><th class="r">Tertunda</th><th>Status</th><th></th></tr>' + A.mitra.map((m, i) => '<tr><td><b>' + mtE(m.nama) + '</b><div class="sub" style="margin:0">' + mtE(m.email) + '<br>' + mtE(m.wa) + ' · ' + mtE(m.bank) + ' ' + mtE(m.norek) + '</div></td><td>' + mtE(m.kode) + '</td><td>' + mtE(m.peran) + '</td><td class="r">' + m.pendaftar + '</td><td class="r">' + mtRp(m.saldoKomisi) + '</td><td class="r">' + m.poinReward.toLocaleString('id-ID') + '</td><td class="r">' + mtRp(m.komisiPending) + (m.komisiBeku ? '<br><span class="sub">beku ' + mtRp(m.komisiBeku) + '</span>' : '') + '</td><td><span class="mt-pill ' + mtE(m.status) + '">' + mtE(m.status) + '</span>' + (m.catatan ? '<div class="sub" style="margin:4px 0 0">' + mtE(m.catatan) + '</div>' : '') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtMitraStatus(' + i + ')">' + (m.status === 'aktif' ? 'Blokir' : 'Aktifkan') + '</button>' + (m.dormant ? ' <button class="gh-btn gh-btn-outline" onclick="mtBukaKunci(' + i + ')">Buka kunci cair</button>' : '') + ' <button class="gh-btn gh-btn-outline" onclick="mtTenggat(' + i + ')">Perpanjang Tenggat (+90 Hari)</button>' + (m.tenggangPromo ? '<div class="sub" style="margin:4px 0 0">tenggat s.d. ' + mtE(m.tenggangPromo) + '</div>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada mitra.</p>';
-  } else if (A.tab === 'kode') {
-    isi = '<div class="mt-adm-item"><div class="hd"><b>Buat kode percobaan</b></div><div class="gh-form-grid g2">' +
-      '<div class="gh-fg"><label>Lama Premium (hari)</label><input type="number" id="mt-k-hari" min="0" value="7"></div><div class="gh-fg"><label>Tambahan pertemuan terbit</label><input type="number" id="mt-k-pert" min="0" value="0"></div>' +
-      '<div class="gh-fg"><label>Kuota pemakai (0 = tanpa batas)</label><input type="number" id="mt-k-kuota" min="0" value="0"></div><div class="gh-fg"><label>Berlaku sampai (opsional)</label><input type="date" id="mt-k-sampai"></div>' +
-      '<div class="gh-fg"><label>Kode sendiri (opsional)</label><input type="text" id="mt-k-kode" maxlength="24" placeholder="otomatis bila kosong"></div><div class="gh-fg"><label>Kode mitra pemilik (opsional)</label><input type="text" id="mt-k-mitra" maxlength="20" placeholder="GURU-XXXXX"></div>' +
-      '<div class="gh-fg gh-span"><label>Catatan</label><input type="text" id="mt-k-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div></div><div class="gh-fg gh-span" style="margin-top:10px"><label>🔐 Sandi khusus pembuatan kode percobaan</label><input type="password" id="mt-k-sandi" autocomplete="off" placeholder="Hanya admin yang tahu sandi ini yang dapat membuat kode"></div><button class="gh-btn gh-btn-primary" onclick="mtKodeBuat()">Buat kode</button><div class="gh-status-msg" id="mt-k-st"></div></div>' +
-      (A.kode.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Dipakai</th><th>Berlaku</th><th>Mitra</th><th></th></tr>' + A.kode.map((k, i) => '<tr><td><b>' + mtE(k.kode) + '</b><div class="sub" style="margin:0">' + mtE(k.catatan) + '</div></td><td>' + (k.hari ? k.hari + ' hari' : '') + (k.hari && k.pertemuan ? ' + ' : '') + (k.pertemuan ? k.pertemuan + ' pertemuan' : '') + '</td><td>' + k.terpakai + (k.kuota ? '/' + k.kuota : '') + '</td><td>' + (k.sampai || '-') + '</td><td>' + mtE(k.mitra || '-') + '</td><td><button class="gh-btn gh-btn-outline" onclick="mtKodeSalin(' + i + ')">Salin</button> <button class="gh-btn gh-btn-outline" onclick="mtKodeMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode percobaan.</p>');
   }
   else isi = mtAdminLain(A);
-  root.innerHTML = '<div class="mt-wrap">' + mtMainTabs(MT.d) + '<div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra, proses pencairan, dan kelola kode percobaan.</p></div>' +
+  root.innerHTML = '<div class="mt-wrap">' + mtMainTabs(MT.d) + '<div class="mt-hero"><h2>🛡️ Panel Admin Program Mitra</h2><p>Verifikasi mitra dan proses pencairan.</p></div>' +
     '<div class="mt-aksi" style="margin-bottom:12px">' + '<button class="gh-btn gh-btn-outline" onclick="mtAdminMuat()">⟳ Muat ulang</button></div>' +
     '<div class="mt-tabs">' + tabs.map(t => '<button class="' + (A.tab === t[0] ? 'on' : '') + '" onclick="mtAdminTab(\'' + t[0] + '\')">' + mtE(t[1]) + '</button>').join('') + '</div><div class="mt-card">' + isi + '</div></div>';
 }
@@ -627,26 +621,16 @@ async function mtMitraStatus(i) {
   try { await mtPost('adminMitraStatus', { partnerId: m.id, mitraStatus: ke, catatan: cat || '' }); mtToast(ke === 'diblokir' ? 'Mitra diblokir, poin tertunda dibekukan.' : 'Mitra diaktifkan kembali.'); await mtAdminMuat(); }
   catch (e) { mtToast('❌ ' + e.message); }
 }
-async function mtKodeBuat() {
-  const g = id => document.getElementById(id).value, st = document.getElementById('mt-k-st');
-  st.className = 'gh-status-msg'; st.textContent = 'Membuat...';
-  try { const r = await mtPost('adminKodeBuat', { hari: g('mt-k-hari'), pertemuan: g('mt-k-pert'), kuota: g('mt-k-kuota'), berlakuSampai: g('mt-k-sampai'), kode: g('mt-k-kode'), kodeMitra: g('mt-k-mitra'), catatan: g('mt-k-cat'), sandi: g('mt-k-sandi') }); mtToast('Kode dibuat: ' + r.kode); MT.adm.tab = 'kode'; await mtAdminMuat(); mtAdminTab('kode'); }
-  catch (e) { st.className = 'gh-status-msg err'; st.textContent = '❌ ' + e.message; }
-}
-function mtKodeSalin(i) { mtSalin(MT.adm.kode[i].kode, 'Kode tersalin.'); }
-async function mtKodeMatikan(i) {
-  const k = MT.adm.kode[i];
-  try { await mtPost('adminKodeMatikan', { kode: k.kode, aktif: !k.aktif }); await mtAdminMuat(); mtAdminTab('kode'); }
-  catch (e) { mtToast('❌ ' + e.message); }
-}
 
 function mtAdminRingkasanHtml(A) {
   const r = A.rg;
   if (!r) return '<p class="sub">Ringkasan belum tersedia.</p>';
   const kpi = [['Mitra aktif', r.mitraAktif + ' / ' + r.mitraTotal, '+' + r.mitraBaru7 + ' dalam 7 hari'], ['Pencairan menunggu', r.cairBuka, mtRp(r.cairNominal)], ['Klaim reward menunggu', r.klaimBuka, r.klaimTunai ? 'tunai ' + mtRp(r.klaimTunai) : ''], ['Bantuan Pusat terbuka', r.bantuanBuka, ''],
     ['Invoice sekolah lunas (30 hari)', r.b2bLunas30, mtRp(r.b2bNominal30)], ['Komisi tertunda', mtRp(r.komisiPending), 'siap ditarik ' + mtRp(r.komisiApproved)]];
-  const n = (r.notif || []).length ? r.notif.map(x => '<button class="mt-notif ' + mtE(x.t) + '" onclick="mtAdminTab(\'' + mtE(x.tab) + '\')"><span>' + (x.t === 'urgent' ? '🔴' : '🔵') + '</span><span>' + mtE(x.teks) + '</span><span>→</span></button>').join('') : '<p class="sub">✅ Tidak ada yang perlu ditindak saat ini.</p>';
-  return '<h3 style="margin:0 0 8px;font-size:14px">Perlu tindakan</h3><div class="mt-notifs">' + n + '</div>' +
+  const btn = x => '<button class="mt-notif ' + mtE(x.t) + '" onclick="mtAdminTab(\'' + mtE(x.tab) + '\')"><span class="mt-dot"></span><span>' + mtE(x.teks) + '</span><span>→</span></button>';
+  const urg = (r.notif || []).filter(x => x.t === 'urgent'), inf = (r.notif || []).filter(x => x.t !== 'urgent');
+  return '<h3 style="margin:0 0 8px;font-size:14px">Perlu tindakan</h3><div class="mt-notifs">' + (urg.length ? urg.map(btn).join('') : '<p class="sub">Tidak ada yang perlu ditindak saat ini.</p>') + '</div>' +
+    (inf.length ? '<h3 style="margin:14px 0 8px;font-size:14px">Informasi</h3><div class="mt-notifs">' + inf.map(btn).join('') + '</div>' : '') +
     '<div class="mt-grid" style="margin-top:14px">' + kpi.map(k => '<div class="mt-stat"><div class="l">' + mtE(k[0]) + '</div><div class="n">' + mtE(String(k[1])) + '</div><div class="s">' + mtE(k[2]) + '</div></div>').join('') + '</div>' +
     '<div class="mt-note" style="margin-top:12px">Pemberitahuan otomatis: email ke semua alamat di <b>AF_ADMIN</b> setiap ada mitra baru, pengajuan pencairan, klaim reward, bantuan baru, dan invoice sekolah lunas, ditambah ringkasan harian pukul 07.00 bila ada yang menunggu. WhatsApp bersifat opsional (isi Script Property <b>AF_FONNTE_TOKEN</b> dan <b>AF_ADMIN_WA</b>).</div>';
 }
@@ -1069,7 +1053,7 @@ async function hdMuat() {
   try { const j = await mtPost('hadiahSaya'); HD = { tersedia: j.tersedia || [], diterima: j.diterima || [], nama: j.nama || '' }; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
   const lenc = Array.from(new Set(HD.diterima.map(x => x.lencana).filter(Boolean)));
   root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Hadiah &amp; Apresiasi</h2><p>Penghargaan dari tim Guru Hub untuk kontribusi Anda. Berlaku untuk semua pengguna, tidak harus menjadi mitra.</p></div>' +
-    '<div class="mt-card"><h3>Tebus kode hadiah</h3><p class="sub">Punya kode hadiah dari tim Guru Hub, workshop, atau acara komunitas? Masukkan di sini.</p><div class="hd-redeem"><input type="text" id="hd-kode" maxlength="24" placeholder="HDY-XXXXXXXX" autocomplete="off" style="text-transform:uppercase"><button class="gh-btn gh-btn-primary" onclick="hdTebus()">Tebus</button></div><div class="gh-status-msg" id="hd-st"></div></div>' +
+    '<div class="mt-card"><h3>Masukkan kode</h3><p class="sub">Punya kode hadiah atau kode percobaan Premium dari tim Guru Hub, mitra, workshop, atau acara komunitas? Masukkan di sini, satu kolom untuk semua jenis kode.</p><div class="hd-redeem"><input type="text" id="hd-kode" maxlength="24" placeholder="Kode Anda" autocomplete="off" style="text-transform:uppercase"><button class="gh-btn gh-btn-primary" onclick="hdTebus()">Pakai kode</button></div><div class="gh-status-msg" id="hd-st"></div></div>' +
     (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.judul || h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
     '<div class="mt-card"><h3>Penghargaan Anda</h3>' + (lenc.length ? '<div class="hd-isi" style="margin-bottom:10px">' + lenc.map(l => '<span class="hd-chip hd-gold">Lencana ' + mtE(l) + '</span>').join('') + '</div>' : '') +
     (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.judul || h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + ((h.sertifikat || h.lampiran) ? '<div class="mt-aksi">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button>' : '') + (h.lampiran ? '<button class="gh-btn gh-btn-outline" onclick="hdUnduh(\'' + mtE(h.kode) + '\')">Unduh berkas</button>' : '') + '</div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
@@ -1078,7 +1062,12 @@ async function hdTebus(kode) {
   const st = document.getElementById('hd-st'), k = kode || (document.getElementById('hd-kode') || {}).value || '';
   if (st) { st.className = 'gh-status-msg'; st.textContent = 'Memproses...'; }
   try {
-    const j = await mtPost('hadiahTebus', { kode: k });
+    const j = await mtPost('kodeTebus', { kode: k });
+    if (j.jenis === 'percobaan') {
+      const inp = document.getElementById('hd-kode'); if (inp) inp.value = '';
+      if (st) { st.className = 'gh-status-msg ok'; st.textContent = 'Kode percobaan berhasil dipakai: ' + ((j.hari ? 'Premium aktif ' + j.hari + ' hari (sampai ' + j.berakhir + ')' : '') + (j.hari && j.pertemuan ? ' dan ' : '') + (j.pertemuan ? j.pertemuan + ' pertemuan terbit tambahan' : '')) + '.'; }
+      mtToast('Kode percobaan berhasil dipakai.'); return;
+    }
     HD.nama = j.nama || HD.nama; await hdMuat(); hdSelamat(j);
   } catch (e) { if (st) { st.className = 'gh-status-msg err'; st.textContent = e.message; } else mtToast(e.message); }
 }
@@ -1118,9 +1107,9 @@ function nfWaktu(iso) { const t = Date.parse(iso); if (!t) return ''; const d = 
 function nfPasangLonceng() {
   document.querySelectorAll('.nf-slot').forEach(function (s) { if (!s.firstElementChild) { s.outerHTML = '<button type="button" class="nf-bell" aria-label="Notifikasi" title="Notifikasi" onclick="nfToggle(event,this)">' + NF_IKON + '<span class="nf-badge" hidden>0</span></button>'; } });
 }
-/* Item "perlu tindakan" (virtual) dianggap sudah dilihat selama isinya tidak berubah; kalau jumlahnya berubah, muncul lagi. */
+/* Item "perlu tindakan" (virtual) dianggap sudah dilihat sampai jumlah tugasnya BERTAMBAH. */
 function nfDibaca(it) {
-  if (it.virtual) return (nfLs('gh_nf_vread_v1', {}))[it.id] === it.isi;
+  if (it.virtual) return (+(nfLs('gh_nf_vread_v1', {})[it.id]) || 0) >= (it.jumlah || 1);
   return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca;
 }
 function nfHitung() {
@@ -1134,7 +1123,12 @@ async function nfMuat(diam) {
     if (!mtCfg().auth()) return;
     const j = await mtPost('notifSaya');
     const lama = new Set(NF.items.map(function (i) { return i.id; }));
-    NF.items = j.items || []; NF.perluTindakan = j.perluTindakan || 0; NF.peran = j.peran || null; NF.gagal = 0;
+    NF.items = j.items || [];
+    /* penanda "sudah dilihat" ikut turun bila tugas berkurang, supaya tugas baru berikutnya tetap terhitung baru */
+    const vr = nfLs('gh_nf_vread_v1', {}); let ubah = false; const ada = {};
+    NF.items.forEach(function (i) { if (i.virtual) { ada[i.id] = 1; if (vr[i.id] > (i.jumlah || 1)) { vr[i.id] = i.jumlah || 1; ubah = true; } } });
+    Object.keys(vr).forEach(function (k) { if (!ada[k]) { delete vr[k]; ubah = true; } });
+    if (ubah) nfLsSet('gh_nf_vread_v1', vr); NF.perluTindakan = j.perluTindakan || 0; NF.peran = j.peran || null; NF.gagal = 0;
     nfHitung();
     const baru = NF.items.filter(function (i) { return !lama.has(i.id) && !nfDibaca(i); });
     if (baru.length && lama.size) { document.querySelectorAll('.nf-bell').forEach(function (b) { b.classList.remove('nf-ada'); void b.offsetWidth; b.classList.add('nf-ada'); }); }
@@ -1182,7 +1176,7 @@ document.addEventListener('click', function (e) { if (NF.tampil && !e.target.clo
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nfTutup(); });
 async function nfTandai(ids, semua) {
   const vr = nfLs('gh_nf_vread_v1', {});
-  NF.items.forEach(function (i) { if (i.virtual && (semua || ids.indexOf(i.id) >= 0)) vr[i.id] = i.isi; });
+  NF.items.forEach(function (i) { if (i.virtual && (semua || ids.indexOf(i.id) >= 0)) vr[i.id] = i.jumlah || 1; });
   nfLsSet('gh_nf_vread_v1', vr);
   const siar = NF.items.filter(function (i) { return i.siaran && (semua || ids.indexOf(i.id) >= 0); }).map(function (i) { return i.id; });
   if (siar.length) nfLsSet(NF.bacaKey, Array.from(new Set(nfLs(NF.bacaKey, []).concat(siar))).slice(-300));
@@ -1382,11 +1376,11 @@ async function audit() {
 <script>
 /* ═══ Pusat Kendali — satu pintu untuk Admin Mitra dan Laporan Keuangan ═══ */
 const KD = { m: null, sek: '', navNilai: {} };
-const KD_TAB_MITRA = ['ringkasan', 'cair', 'mitra', 'kode', 'hadiah', 'kolab', 'bantuan', 'ikat', 'pindah'];
+const KD_TAB_MITRA = ['ringkasan', 'cair', 'mitra', 'hadiah', 'kolab', 'bantuan', 'ikat', 'pindah'];
 function kdSet(id, h) { const e = document.getElementById(id); if (e) e.innerHTML = h; }
 function kdMenu() {
   const p = KD.m.peran, M = [];
-  if (p.admin) M.push({ sek: 'Admin', cls: 'adm', it: [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah'], ['siaran', 'Siaran notifikasi']] });
+  if (p.admin) M.push({ sek: 'Admin', cls: 'adm', it: [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah & percobaan'], ['siaran', 'Siaran notifikasi']] });
   if (p.pengelola) M.push({ sek: 'Pengelola', cls: 'png', it: [['kelola', 'Kelola laporan & biaya'], ['akses', 'Akses pemegang saham'], ['audit', 'Audit & integritas']] });
   if (p.pemegang) M.push({ sek: 'Laporan keuangan', cls: 'phs', it: [['laporan', 'Laporan terbit']] });
   return M;
@@ -1401,14 +1395,14 @@ async function kdBuka(h, sub) {
   if (!KD.m) return;
   if (MT_TAB_ALIAS[h]) { sub = MT_TAB_ALIAS[h]; h = 'mitra'; }
   if (!kdAkses(h)) { h = KD.m.peran.admin ? 'mitra' : 'laporan'; }
-  KD.sek = h;
+  KD.sek = h; kdLihatTugas(h === 'masukan' ? 'masukan' : (h === 'mitra' ? 'mitra' : ''));
   document.querySelectorAll('.kd-nav').forEach(function (b) { b.classList.toggle('on', b.id === 'kdn-' + h); });
   ['mt-root', 'kd-lap', 'kd-siaran', 'kd-hadiah'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
   document.getElementById('kd-side').classList.remove('on'); document.getElementById('kd-scrim').classList.remove('on');
   try { history.replaceState(null, '', '#' + h + (sub ? ':' + sub : '')); } catch (e) {}
-  const judul = { mitra: 'Mitra & keuangan mitra', masukan: 'Laporan bug & usulan fitur', kodehadiah: 'Kode hadiah', siaran: 'Siaran notifikasi', kelola: 'Kelola laporan & biaya', akses: 'Akses pemegang saham', audit: 'Audit & integritas data', laporan: 'Laporan keuangan' }[h];
+  const judul = { mitra: 'Mitra & keuangan mitra', masukan: 'Laporan bug & usulan fitur', kodehadiah: 'Kode hadiah & percobaan', siaran: 'Siaran notifikasi', kelola: 'Kelola laporan & biaya', akses: 'Akses pemegang saham', audit: 'Audit & integritas data', laporan: 'Laporan keuangan' }[h];
   document.getElementById('kd-judul').textContent = judul;
-  document.getElementById('kd-sub').textContent = { mitra: 'Pencairan, mitra, kode percobaan, hadiah promo, Bagi Hasil, Ikat Khusus.', masukan: 'Tinjau laporan pengguna, beri status dan imbalan.', kodehadiah: 'Buat dan cabut kode hadiah.', siaran: 'Kirim pengumuman ke semua pengguna.', kelola: 'Input biaya, terbitkan laporan bulanan.', akses: 'Siapa yang boleh melihat laporan terbit.', audit: 'Catatan akses dan pemeriksaan rantai hash.', laporan: 'Laporan bulanan yang sudah diterbitkan pengelola.' }[h];
+  document.getElementById('kd-sub').textContent = { mitra: 'Pencairan, mitra, hadiah promo, Bagi Hasil, Ikat Khusus.', masukan: 'Tinjau laporan pengguna, beri status dan imbalan.', kodehadiah: 'Satu pintu untuk semua kode: hadiah dan percobaan Premium.', siaran: 'Kirim pengumuman ke semua pengguna.', kelola: 'Input biaya, terbitkan laporan bulanan.', akses: 'Siapa yang boleh melihat laporan terbit.', audit: 'Catatan akses dan pemeriksaan rantai hash.', laporan: 'Laporan bulanan yang sudah diterbitkan pengelola.' }[h];
   if (h === 'mitra') {
     document.getElementById('mt-root').style.display = '';
     window.MT_ADMIN_PAGE = true;
@@ -1424,7 +1418,7 @@ async function kdBuka(h, sub) {
   if (!KD.lapSiap) return;
   tab(h);
 }
-const MT_TAB_ALIAS = { ikat: 'ikat', cair: 'cair', ringkasan: 'ringkasan', kode: 'kode', kolab: 'kolab', bantuan: 'bantuan', hadiah: 'hadiah', pindah: 'pindah' };
+const MT_TAB_ALIAS = { ikat: 'ikat', cair: 'cair', ringkasan: 'ringkasan', kolab: 'kolab', bantuan: 'bantuan', hadiah: 'hadiah', pindah: 'pindah' };
 async function kdLapSiap() {
   const p = KD.m.peran;
   ST.peran = p.pengelola ? 'pengelola' : (p.pemegang ? 'pemegang' : 'admin'); ST.per = []; ST.kat = [];
@@ -1454,11 +1448,15 @@ async function kdSiarKirim(b) {
   b.disabled = false;
 }
 function kdSiarHitung() { const v = document.getElementById('sr-i').value.length; document.getElementById('sr-n').textContent = v + ' / 400'; }
+function kdBagianTugas(it) { return /^kendali:masukan/.test(it.tujuan) ? 'masukan' : 'mitra'; }
 function kdTandaiTugas() {
-  const hit = {}; (NF.items || []).forEach(function (it) { if (it.virtual && /^kendali:/.test(it.tujuan)) { const k = it.tujuan.slice(8); hit[k] = (hit[k] || 0) + 1; } });
-  document.querySelectorAll('.kd-n').forEach(function (e) { e.hidden = true; });
-  Object.keys(hit).forEach(function (k) { const h = (k === 'masukan') ? 'masukan' : 'mitra'; const e = document.getElementById('kdc-' + h); if (e) { e.textContent = (+e.textContent || 0) + hit[k]; e.hidden = false; } });
-  document.querySelectorAll('.kd-n').forEach(function (e) { if (e.hidden) e.textContent = ''; });
+  const hit = { mitra: 0, masukan: 0 };
+  (NF.items || []).forEach(function (it) { if (it.virtual && !nfDibaca(it)) hit[kdBagianTugas(it)]++; });
+  Object.keys(hit).forEach(function (h) { const e = document.getElementById('kdc-' + h); if (e) { e.textContent = hit[h] || ''; e.hidden = !hit[h]; } });
+}
+function kdLihatTugas(h) {
+  const ids = (NF.items || []).filter(function (it) { return it.virtual && kdBagianTugas(it) === h; }).map(function (it) { return it.id; });
+  if (ids.length) { nfTandai(ids); kdTandaiTugas(); }
 }
 document.addEventListener('nf-muat', kdTandaiTugas);
 window.nfNavigasiHost = async function (t) {
@@ -1499,31 +1497,41 @@ async function kdHadiahGambar() {
   const el = document.getElementById('kd-hadiah'); el.innerHTML = '<p class="sub">Memuat...</p>';
   let j; try { j = await mtPost('hadiahAdminDaftar'); } catch (e) { el.innerHTML = '<div class="kd-lock">' + khE(e.message) + '</div>'; return; }
   KH.meta = j; KH.daftar = j.daftar; KH.lamp = null;
-  const jenis = Object.keys(j.jenis).map(k => '<option value="' + k + '">' + khE(j.jenis[k].label) + '</option>').join('');
+  const jenis = Object.keys(j.jenis).map(k => '<option value="' + k + '">' + khE(j.jenis[k].label) + '</option>').join('') + '<option value="percobaan">Percobaan Premium (pengguna baru)</option>';
   const syarat = Object.keys(j.syarat).map(k => '<option value="' + k + '">' + khE(j.syarat[k]) + '</option>').join('');
   const lenc = '<option value="">Tanpa lencana</option>' + j.lencana.map(l => '<option>' + khE(l) + '</option>').join('');
   const ds = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   el.innerHTML =
-    '<div class="kd-boks kd-info"><h3>Cara kerja kode hadiah</h3><ul>' +
+    '<div class="kd-boks kd-info"><h3>Cara kerja kode</h3><ul>' +
+    '<li><b>Satu pintu</b>: kode hadiah dan kode percobaan Premium dibuat di sini dan dimasukkan pengguna di kolom yang sama (halaman Langganan atau Hadiah &amp; Apresiasi). Sistem mengenali jenisnya sendiri.</li>' +
+    '<li><b>Percobaan Premium</b> untuk pengguna baru yang belum pernah berlangganan (satu akun satu percobaan). Bila diisi kode mitra, pemakai otomatis terikat ke mitra itu. Pembuatannya meminta sandi khusus.</li>' +
     '<li><b>Satu orang tertentu</b>: kode terkunci ke satu email dan hanya bisa ditebus sekali oleh orang itu.</li>' +
     '<li><b>Banyak pengguna</b>: satu kode bersama dengan kuota. Tiap akun hanya bisa menebus sekali, dan hanya akun yang memenuhi syarat (semua pengguna, pengguna baru, pengguna setia, atau mitra aktif).</li>' +
     '<li><b>Lewat notifikasi</b>: pengguna yang memenuhi syarat diberi tahu di lonceng dan kartu hadiahnya muncul sendiri di halaman Hadiah &amp; Apresiasi, jadi tidak perlu mengetik kode. <b>Rahasia</b>: tidak ada pemberitahuan; Anda membagikan kodenya sendiri (workshop, grup, acara).</li>' +
     '<li><b>Cabut</b> menghentikan kode untuk penebus berikutnya. Orang yang sudah menebus <b>tetap memiliki</b> hadiahnya; Premium yang sudah aktif tidak ditarik.</li></ul></div>' +
     '<div class="kd-boks"><h3>1. Jenis hadiah</h3><div class="gh-fg"><label>Pilih templat (mengisi otomatis, tetap bisa diubah)</label><select id="kh-jenis" onchange="khJenis()">' + jenis + '</select></div><div class="gh-fg"><label>Judul hadiah (tampil ke penerima)</label><input type="text" id="kh-judul" maxlength="80" oninput="khRingkas()"></div></div>' +
-    '<div class="kd-boks"><h3>2. Isi hadiah</h3><p class="sub">Boleh gabungan. Minimal satu.</p><div class="kd-g2"><div class="gh-fg"><label>Tambahan Premium (hari, 0 sampai 90)</label><input type="number" id="kh-hari" min="0" max="90" oninput="khRingkas()"></div><div class="gh-fg"><label>Lencana</label><select id="kh-lenc" onchange="khRingkas()">' + lenc + '</select></div></div>' +
-    '<label class="kd-cek"><input type="checkbox" id="kh-sert" onchange="khRingkas()"> Sertifikat Apresiasi (bisa dicetak penerima)</label>' +
+    '<div class="kd-boks"><h3>2. Isi hadiah</h3><p class="sub">Boleh gabungan. Minimal satu.</p><div class="kd-g2"><div class="gh-fg"><label>Tambahan Premium (hari, 0 sampai 90)</label><input type="number" id="kh-hari" min="0" max="90" oninput="khRingkas()"></div><div class="gh-fg" id="kh-g-lenc"><label>Lencana</label><select id="kh-lenc" onchange="khRingkas()">' + lenc + '</select></div></div>' +
+    '<div id="kh-g-isi"><label class="kd-cek"><input type="checkbox" id="kh-sert" onchange="khRingkas()"> Sertifikat Apresiasi (bisa dicetak penerima)</label>' +
     '<div class="gh-fg"><label>Ucapan (maksimal 300 karakter)</label><textarea id="kh-ucap" rows="3" maxlength="300" class="kd-ta"></textarea></div>' +
-    '<div class="gh-fg"><label>Lampiran berkas (opsional)</label><input type="file" id="kh-file" accept=".pdf,.docx,.xlsx,.pptx,.zip,.png,.jpg,.jpeg,.txt" onchange="khFile(this)"><p class="sub" style="margin:4px 0 0">PDF, DOCX, XLSX, PPTX, ZIP, gambar, atau TXT, maksimal 2,5 MB. Penerima mengunduh setelah menebus; berkas disimpan privat di Drive Anda.</p><div class="gh-status-msg" id="kh-fst"></div></div></div>' +
-    '<div class="kd-boks"><h3>3. Untuk siapa</h3><div class="gh-fg"><label>Penerima</label><select id="kh-aud" onchange="khAud()"><option value="orang">' + KH_AUD.orang + '</option><option value="umum">' + KH_AUD.umum + '</option></select></div>' +
+    '<div class="gh-fg"><label>Lampiran berkas (opsional)</label><input type="file" id="kh-file" accept=".pdf,.docx,.xlsx,.pptx,.zip,.png,.jpg,.jpeg,.txt" onchange="khFile(this)"><p class="sub" style="margin:4px 0 0">PDF, DOCX, XLSX, PPTX, ZIP, gambar, atau TXT, maksimal 2,5 MB. Penerima mengunduh setelah menebus; berkas disimpan privat di Drive Anda.</p><div class="gh-status-msg" id="kh-fst"></div></div></div></div>' +
+    '<div class="kd-boks" id="kh-coba" style="display:none"><h3>Pengaturan percobaan</h3><div class="kd-g2"><div class="gh-fg"><label>Tambahan pertemuan terbit</label><input type="number" id="kh-c-pert" min="0" value="0" oninput="khRingkas()"></div><div class="gh-fg"><label>Kuota pemakai (0 = tanpa batas)</label><input type="number" id="kh-c-kuota" min="0" value="0" oninput="khRingkas()"></div>' +
+    '<div class="gh-fg"><label>Kode sendiri (opsional)</label><input type="text" id="kh-c-kode" maxlength="24" placeholder="otomatis bila kosong"></div><div class="gh-fg"><label>Kode mitra pemilik (opsional)</label><input type="text" id="kh-c-mitra" maxlength="20" placeholder="GURU-XXXXX"></div></div>' +
+    '<div class="gh-fg"><label>Catatan</label><input type="text" id="kh-c-cat" maxlength="200" placeholder="mis. Workshop MGMP Desember"></div><div class="gh-fg"><label>Sandi khusus pembuatan kode percobaan</label><input type="password" id="kh-c-sandi" autocomplete="off" placeholder="Hanya admin yang tahu sandi ini"></div></div>' +
+    '<div class="kd-boks" id="kh-b3"><h3>3. Untuk siapa</h3><div class="gh-fg"><label>Penerima</label><select id="kh-aud" onchange="khAud()"><option value="orang">' + KH_AUD.orang + '</option><option value="umum">' + KH_AUD.umum + '</option></select></div>' +
     '<div id="kh-orang" class="gh-fg"><label>Email penerima</label><input type="text" id="kh-email" placeholder="nama@gmail.com" oninput="khRingkas()"></div>' +
     '<div id="kh-umum" style="display:none"><div class="kd-g2"><div class="gh-fg"><label>Syarat penerima</label><select id="kh-syarat" onchange="khRingkas()">' + syarat + '</select></div><div class="gh-fg"><label>Kuota (jumlah akun)</label><input type="number" id="kh-kuota" min="1" max="5000" oninput="khRingkas()"></div></div></div></div>' +
-    '<div class="kd-boks"><h3>4. Cara diterbitkan dan masa berlaku</h3><div class="kd-g2"><div class="gh-fg"><label>Penyaluran</label><select id="kh-peny" onchange="khRingkas()"><option value="notifikasi">Lewat notifikasi (kartu hadiah muncul otomatis)</option><option value="rahasia">Rahasia (kode dibagikan sendiri)</option></select></div><div class="gh-fg"><label>Berlaku sampai</label><input type="date" id="kh-sampai" value="' + ds + '" oninput="khRingkas()"></div></div>' +
+    '<div class="kd-boks"><h3>4. Cara diterbitkan dan masa berlaku</h3><div class="kd-g2"><div class="gh-fg" id="kh-g-peny"><label>Penyaluran</label><select id="kh-peny" onchange="khRingkas()"><option value="notifikasi">Lewat notifikasi (kartu hadiah muncul otomatis)</option><option value="rahasia">Rahasia (kode dibagikan sendiri)</option></select></div><div class="gh-fg"><label>Berlaku sampai</label><input type="date" id="kh-sampai" value="' + ds + '" oninput="khRingkas()"></div></div>' +
     '<div class="kd-ringkas" id="kh-ringkas"></div><button type="button" class="gh-btn gh-btn-primary" id="kh-btn" onclick="khBuat()">Terbitkan hadiah</button><div class="gh-status-msg" id="kh-st"></div></div>' +
     '<div class="kd-boks"><h3>Daftar kode (200 terbaru)</h3><div id="kh-daftar"></div></div>';
   khJenis(); khDaftar();
 }
 function khJenis() {
-  const J = KH.meta.jenis[document.getElementById('kh-jenis').value], g = id => document.getElementById(id);
+  const g = id => document.getElementById(id), cb = g('kh-jenis').value === 'percobaan';
+  g('kh-coba').style.display = cb ? '' : 'none'; g('kh-g-isi').style.display = cb ? 'none' : ''; g('kh-g-lenc').style.display = cb ? 'none' : ''; g('kh-b3').style.display = cb ? 'none' : ''; g('kh-g-peny').style.display = cb ? 'none' : '';
+  g('kh-btn').textContent = cb ? 'Buat kode percobaan' : 'Terbitkan hadiah';
+  if (cb) { g('kh-judul').value = 'Percobaan Premium'; g('kh-judul').disabled = true; g('kh-hari').value = 7; g('kh-lenc').value = ''; g('kh-sert').checked = false; g('kh-aud').value = 'umum'; khRingkas(); return; }
+  g('kh-judul').disabled = false;
+  const J = KH.meta.jenis[g('kh-jenis').value];
   g('kh-judul').value = J.judul; g('kh-hari').value = J.hari; g('kh-lenc').value = J.lencana; g('kh-sert').checked = !!J.sertifikat; g('kh-ucap').value = J.ucapan;
   g('kh-aud').value = J.audiens; g('kh-syarat').value = J.syarat; g('kh-kuota').value = J.kuota; g('kh-peny').value = J.penyaluran; khAud();
 }
@@ -1536,6 +1544,7 @@ function khFile(inp) {
 }
 function khVal(id) { return (document.getElementById(id) || {}).value || ''; }
 function khRingkas() {
+  if (khVal('kh-jenis') === 'percobaan') { const hr = +khVal('kh-hari') || 0, pt = +khVal('kh-c-pert') || 0, q = +khVal('kh-c-kuota') || 0; document.getElementById('kh-ringkas').innerHTML = '<b>Ringkasan:</b> kode percobaan ' + ((hr ? 'Premium ' + hr + ' hari' : '') + (hr && pt ? ' + ' : '') + (pt ? pt + ' pertemuan terbit' : '') || '(isi hari atau pertemuan)') + ' untuk pengguna baru, ' + (q ? 'maksimal ' + q + ' akun' : 'tanpa batas kuota') + '. Berlaku sampai ' + khTgl(khVal('kh-sampai')) + '.'; return; }
   const u = khVal('kh-aud') === 'umum', p = [];
   if (+khVal('kh-hari') > 0) p.push('Premium +' + khVal('kh-hari') + ' hari'); if (document.getElementById('kh-sert').checked) p.push('sertifikat'); if (khVal('kh-lenc')) p.push('lencana ' + khVal('kh-lenc')); if (KH.lamp) p.push('berkas ' + KH.lamp.nama);
   const siapa = u ? ('maksimal ' + (khVal('kh-kuota') || '?') + ' akun, syarat: ' + (KH.meta.syarat[khVal('kh-syarat')] || '').toLowerCase()) : ('khusus ' + (khVal('kh-email') || '(email belum diisi)'));
@@ -1543,22 +1552,27 @@ function khRingkas() {
 }
 async function khBuat() {
   const st = document.getElementById('kh-st'), b = document.getElementById('kh-btn'), u = khVal('kh-aud') === 'umum';
-  if (!confirm('Terbitkan hadiah ini?\n\n' + document.getElementById('kh-ringkas').innerText)) return;
+  if (!confirm('Terbitkan kode ini?\n\n' + document.getElementById('kh-ringkas').innerText)) return;
   b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Menerbitkan...';
   try {
-    const j = await mtPost('hadiahAdminBuat', { jenis: khVal('kh-jenis'), judul: khVal('kh-judul'), hari: +khVal('kh-hari') || 0, lencana: khVal('kh-lenc'), sertifikat: document.getElementById('kh-sert').checked, ucapan: khVal('kh-ucap'), lampiran: KH.lamp, audiens: khVal('kh-aud'), email: u ? '' : khVal('kh-email'), syarat: khVal('kh-syarat'), kuota: +khVal('kh-kuota') || 1, penyaluran: khVal('kh-peny'), sampai: khVal('kh-sampai') });
+    const cb = khVal('kh-jenis') === 'percobaan';
+    const j = cb ? await mtPost('hadiahAdminBuat', { jenis: 'percobaan', hari: khVal('kh-hari'), pertemuan: khVal('kh-c-pert'), kuota: khVal('kh-c-kuota'), berlakuSampai: khVal('kh-sampai'), kode: khVal('kh-c-kode'), kodeMitra: khVal('kh-c-mitra'), catatan: khVal('kh-c-cat'), sandi: khVal('kh-c-sandi') }) : await mtPost('hadiahAdminBuat', { jenis: khVal('kh-jenis'), judul: khVal('kh-judul'), hari: +khVal('kh-hari') || 0, lencana: khVal('kh-lenc'), sertifikat: document.getElementById('kh-sert').checked, ucapan: khVal('kh-ucap'), lampiran: KH.lamp, audiens: khVal('kh-aud'), email: u ? '' : khVal('kh-email'), syarat: khVal('kh-syarat'), kuota: +khVal('kh-kuota') || 1, penyaluran: khVal('kh-peny'), sampai: khVal('kh-sampai') });
     mtToast('Hadiah diterbitkan: ' + j.kode); await kdHadiahGambar();
     const s2 = document.getElementById('kh-st'); s2.className = 'gh-status-msg ok'; s2.textContent = 'Kode ' + j.kode + ' diterbitkan' + (j.diberitahu > 0 ? ' dan ' + j.diberitahu + ' penerima diberi tahu.' : (j.diberitahu < 0 ? ' dan diumumkan lewat notifikasi.' : '.'));
   } catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; b.disabled = false; }
 }
 function khDaftar() {
   const L = KH.daftar, pill = s => s === 'tersedia' ? 'aktif' : (s === 'dicabut' || s === 'berakhir' ? 'ditolak' : 'diajukan');
-  document.getElementById('kh-daftar').innerHTML = L.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Hadiah</th><th>Untuk</th><th class="r">Dipakai</th><th>Berlaku</th><th>Status</th><th></th></tr>' + L.map((x, i) =>
-    '<tr><td><b>' + khE(x.kode) + '</b></td><td>' + khE(x.judul || x.ringkas) + '<div class="sub">' + khE(x.ringkas) + '</div></td><td>' + (x.audiens === 'umum' ? 'Banyak pengguna<div class="sub">' + khE(KH.meta.syarat[x.syarat] || '') + ' · ' + (x.penyaluran === 'rahasia' ? 'rahasia' : 'notifikasi') + '</div>' : khE(x.email)) + '</td><td class="r">' + x.terpakai + '/' + x.kuota + '</td><td>' + khTgl(x.berlakuSampai) + '</td><td><span class="mt-pill ' + pill(x.status) + '">' + khE(x.status) + '</span></td>' +
-    '<td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="khSalin(' + i + ')">Salin</button>' + (x.terpakai ? '<button class="gh-btn gh-btn-outline" onclick="khPenebus(' + i + ')">Penebus</button>' : '') + (x.status === 'tersedia' ? '<button class="gh-btn gh-btn-outline" onclick="khCabut(' + i + ')">Cabut</button>' : '') + '</div></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode hadiah.</p>';
+  document.getElementById('kh-daftar').innerHTML = L.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Untuk</th><th class="r">Dipakai</th><th>Berlaku</th><th>Status</th><th></th></tr>' + L.map((x, i) =>
+    '<tr><td><b>' + khE(x.kode) + '</b><div class="sub">' + (x.jenis === 'percobaan' ? 'Percobaan' : 'Hadiah') + '</div></td><td>' + khE(x.judul || x.ringkas) + '<div class="sub">' + khE(x.ringkas) + '</div></td><td>' + (x.jenis === 'percobaan' ? 'Pengguna baru<div class="sub">' + (x.mitra ? 'terikat mitra ' + khE(x.mitra) : 'tanpa mitra') + '</div>' : x.audiens === 'umum' ? 'Banyak pengguna<div class="sub">' + khE(KH.meta.syarat[x.syarat] || '') + ' · ' + (x.penyaluran === 'rahasia' ? 'rahasia' : 'notifikasi') + '</div>' : khE(x.email)) + '</td><td class="r">' + x.terpakai + (x.jenis === 'percobaan' && !x.kuota ? '' : '/' + x.kuota) + '</td><td>' + khTgl(x.berlakuSampai) + '</td><td><span class="mt-pill ' + pill(x.status) + '">' + khE(x.status) + '</span></td>' +
+    '<td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="khSalin(' + i + ')">Salin</button>' + '<button class="gh-btn gh-btn-outline" onclick="khPenebus(' + i + ')">Penebus</button>' + (x.jenis === 'percobaan' && x.status === 'dicabut' ? '<button class="gh-btn gh-btn-outline" onclick="khAktif(' + i + ')">Aktifkan</button>' : '') + (x.status === 'tersedia' ? '<button class="gh-btn gh-btn-outline" onclick="khCabut(' + i + ')">Cabut</button>' : '') + '</div></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode hadiah.</p>';
 }
 function khSalin(i) { const k = KH.daftar[i].kode; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => mtToast('Kode disalin: ' + k)).catch(() => prompt('Salin kode ini:', k)); }
-async function khPenebus(i) { try { const j = await mtPost('hadiahAdminPenebus', { kode: KH.daftar[i].kode }); alert('Penebus ' + KH.daftar[i].kode + ' (' + j.penebus.length + '):\n\n' + j.penebus.map(p => p.email + ' · ' + khTgl(p.waktu)).join('\n')); } catch (e) { alert(e.message); } }
+async function khPenebus(i) {
+  const x = KH.daftar[i];
+  try { const j = await mtPost('hadiahAdminPenebus', { kode: x.kode }); alert('Penebus ' + x.kode + ': ' + j.penebus.length + ' akun' + (j.penebus.length ? ':\n\n' + j.penebus.map(p => p.email + ' · ' + khTgl(p.waktu)).join('\n') : '.\n\nBelum ada akun yang menebus kode ini.') + '\n\nDaftar ini untuk memeriksa siapa yang sudah memakai kode, membantu pengguna yang bertanya, dan mengawasi penyalahgunaan.'); } catch (e) { alert(e.message); }
+}
+async function khAktif(i) { try { await mtPost('hadiahAdminCabut', { kode: KH.daftar[i].kode, aktif: true }); await kdHadiahGambar(); } catch (e) { alert(e.message); } }
 async function khCabut(i) { const x = KH.daftar[i]; if (!confirm('Cabut kode ' + x.kode + '?\n\nKode tidak bisa ditebus lagi. Yang sudah menebus (' + x.terpakai + ' akun) tetap memiliki hadiahnya.')) return; try { await mtPost('hadiahAdminCabut', { kode: x.kode }); await kdHadiahGambar(); } catch (e) { alert(e.message); } }
 
 </script>
