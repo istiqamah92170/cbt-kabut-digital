@@ -65,6 +65,19 @@ margin-bottom:16px;background:#000;}
 .body table{border-collapse:collapse;width:100%;min-width:420px;font-size:13px;}
 .body th,.body td{border:1px solid var(--gray-line);padding:8px 10px;text-align:left;vertical-align:top;color:var(--gray-mid);line-height:1.6;}
 .body th{background:var(--blue-pale);color:var(--gray-dark);font-weight:700;}
+.body{display:flow-root;}
+.body .wz-indent{margin-left:22px;}
+.body figure.wz-img{margin:6px 0 14px;max-width:100%;}
+.body figure.wz-img img{display:block;width:100%;height:auto;border-radius:var(--r-md);}
+.body figure.wz-img figcaption{font-size:11.5px;line-height:1.5;color:var(--gray-soft);margin-top:5px;}
+.body figure.wz-left{float:left;margin:4px 16px 10px 0;}
+.body figure.wz-right{float:right;margin:4px 0 10px 16px;}
+.body figure.wz-center{float:none;margin:14px auto;}
+.body figure.wz-s{width:30%;}
+.body figure.wz-m{width:50%;}
+.body figure.wz-l{width:75%;}
+.body figure.wz-full{float:none;width:100%;margin:14px 0;}
+@media(max-width:520px){.body figure.wz-img{float:none;width:100%;margin:14px 0;}}
 .attachment-box{margin-top:20px;background:var(--white);border:1.5px solid var(--gray-line);
 border-radius:var(--r-lg);padding:16px 18px;}
 .attachment-title{font-size:13px;font-weight:800;color:var(--gray-dark);margin-bottom:10px;}
@@ -138,6 +151,7 @@ h1{font-size:24px;}.body p,.body li{font-size:15px;}.body h2{font-size:20px;}.bo
 (function(){
 "use strict";
 var photos = ["https://lh3.googleusercontent.com/d/1HiMofVD5kpc8l5GyPX7mbvtLaJjc09_U=w1200","https://lh3.googleusercontent.com/d/1tUcY6AGOEGr_Wr3dDXCNc5Et21b3tg--=w1200"];
+var galleryPhotos = photos;
 var lbIndex = 0, lbScale = 1, lbX = 0, lbY = 0, lbLastTap = 0, lbGesture = null;
 
 var track = document.getElementById("galleryTrack");
@@ -158,7 +172,7 @@ function openLightbox(idx) {
   document.getElementById("lightbox").classList.add("open");
   renderLbImage();
 }
-function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); photos = galleryPhotos; }
 function renderLbImage() {
   var img = document.getElementById("lightboxImg");
   img.src = photos[lbIndex];
@@ -243,6 +257,10 @@ function lbTouchEnd() {
   lbGesture = null;
 }
 
+Array.prototype.forEach.call(document.querySelectorAll(".body figure.wz-img img"), function (im) {
+  im.style.cursor = "zoom-in";
+  im.addEventListener("click", function () { photos = [im.src]; openLightbox(0); });
+});
 var closeBtn = document.getElementById("lightboxClose");
 if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
 var stageEl = document.getElementById("lightboxStage");
