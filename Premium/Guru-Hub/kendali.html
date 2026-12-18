@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pusat Kendali · Guru Hub</title>
 <meta name="theme-color" content="#073B2E">
-<link rel="manifest" href="manifest-kendali.webmanifest">
-<link rel="icon" href="kendali-192.png">
-<link rel="apple-touch-icon" href="kendali-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
 <script>(function(){try{var t=localStorage.getItem('guruhub_tema_v1');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -245,6 +241,17 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
 .kd-peran .kd-sec { margin:0; }
 .kd-peran .kd-sec i { font-size:10.5px; padding:3px 10px; }
 
+.kd-ta { width:100%; box-sizing:border-box; resize:none; font-family:inherit; font-size:14px; padding:9px 11px; border:1.5px solid var(--gray-line); border-radius:9px; background:var(--white); color:var(--gray-dark); line-height:1.45; }
+.kd-hitung { text-align:right; font-size:11px; color:var(--gray-mid); margin-top:3px; }
+.kd-g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } @media (max-width:560px) { .kd-g2 { grid-template-columns:1fr; } }
+.kd-cek { display:flex; align-items:center; gap:8px; margin:6px 0 10px; font-size:13.5px; }
+.kd-ringkas { margin:6px 0 12px; padding:10px 12px; border-radius:10px; background:var(--blue-pale); font-size:13px; line-height:1.5; }
+.kd-info ul { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--gray-mid); } .kd-info li { margin-bottom:5px; }
+.kd-boks input[type=text], .kd-boks input[type=number], .kd-boks input[type=date], .kd-boks select { width:100%; box-sizing:border-box; }
+.kd-boks .sub { font-size:13px; color:var(--gray-mid); margin:0 0 10px; line-height:1.5; font-weight:400; }
+.kd-boks select { padding:9px 11px; border:1.5px solid var(--gray-line); border-radius:9px; background:var(--white); color:var(--gray-dark); font-family:inherit; font-size:14px; }
+.kd-boks input[type=file] { font-size:13px; max-width:100%; }
+
 /* ===== gaya Laporan (dibatasi pada #kd-lap agar tidak bentrok dengan gaya Admin) ===== */
 #kd-lap{--bg:#F4F7FB;--card:#fff;--ink:#1E2B3A;--mid:#5B6B7C;--line:#DCE3EC;--blue:#1F6FEB;--green:#0E9F6E;--red:#D14343;--amber:#B7791F;}
 :root[data-theme="dark"] #kd-lap{--bg:#0F1720;--card:#17222E;--ink:#E6EDF5;--mid:#9AA9B9;--line:#2A3846;--blue:#5AA2FF;--green:#34D399;--red:#F87171;--amber:#FBBF24;}
@@ -297,7 +304,7 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
 </style>
 </head>
 <body>
-<div class="kd-top"><button class="kd-burger" type="button" onclick="document.getElementById('kd-side').classList.toggle('on');document.getElementById('kd-scrim').classList.toggle('on')" aria-label="Menu">☰</button><b>Pusat <span>Kendali</span></b><span class="kd-sp"></span><span class="nf-slot"></span><span class="kd-user" id="kd-user"></span><button class="gh-btn gh-btn-outline" type="button" style="padding:6px 10px;font-size:12px" onclick="kdKeluar()">Keluar</button></div>
+<div class="kd-top"><button class="kd-burger" type="button" onclick="document.getElementById('kd-side').classList.toggle('on');document.getElementById('kd-scrim').classList.toggle('on')" aria-label="Menu">☰</button><b>Pusat <span>Kendali</span></b><span class="kd-sp"></span><span class="nf-slot"></span><span class="kd-user" id="kd-user"></span><button class="gh-btn gh-btn-outline" type="button" style="padding:6px 10px;font-size:12px" onclick="kdKeGuruHub()">Guru Hub</button><button class="gh-btn gh-btn-outline" type="button" style="padding:6px 10px;font-size:12px" onclick="kdKeluar()">Keluar</button></div>
 <div class="wrapl" style="max-width:520px;margin:30px auto;padding:0 16px">
   <div id="kd-login" class="mt-card" style="text-align:center">
     <h3>Pusat Kendali Guru Hub</h3>
@@ -314,6 +321,7 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
     <div id="mt-root" style="display:none"></div>
     <div id="kd-lap" style="display:none"><span id="who" hidden></span><div id="app"><div id="pane"></div></div></div>
     <div id="kd-siaran" style="display:none"></div>
+    <div id="kd-hadiah" style="display:none"></div>
   </main>
 </div>
 <div class="gh-toast" id="gh-toast"></div>
@@ -339,7 +347,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -380,9 +388,8 @@ async function mtMuat() {
 function mtMainTabs(d) {
   if (window.MT_ADMIN_PAGE) return '';
   const on = (MT.view === 'admin') ? 'admin' : MT.tab;
-  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button onclick="mtKeKendali()">Pusat Kendali ↗</button>' : '') + '</div>';
+  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + '</div>';
 }
-function mtKeKendali() { window.open(typeof GH_URL_KENDALI !== 'undefined' ? GH_URL_KENDALI : 'kendali.html', '_blank'); }
 function mtGambar() {
   const root = document.getElementById('mt-root'), d = MT.d;
   if (!d) return;
@@ -565,7 +572,6 @@ async function mtKlaimKirim(no) {
 
 
 /* ───── panel admin ───── */
-async function mtAdminBuka() { MT.view = 'admin'; MT.adm.tab = 'ringkasan'; await mtAdminMuat(); }
 function mtAdminTutup() { MT.view = 'dash'; mtGambar(); }
 async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
@@ -799,11 +805,11 @@ function mtFaqHtml() {
     ['Bagaimana jika beberapa mitra bekerja sama mengadakan webinar atau pelatihan MGMP?', 'Anda dapat mengajukan Kode Kolaborasi Tim (2–4 mitra) sebelum acara berlangsung. Sistem akan otomatis membagi poin komisi dari seluruh peserta acara ke akun masing-masing mitra sesuai persentase yang disepakati.'],
     ['Apa bedanya Saldo Komisi dan Poin Reward?', 'Saldo Komisi (Rupiah) adalah penghasilan tunai: bisa ditarik mulai Rp50.000 atau ditukar menjadi Premium. Poin Reward adalah bonus tambahan di luar komisi untuk Promo Reward Mitra: bisa ditukar hadiah atau dicairkan Rp40 per poin pada kelipatan target tingkat. Keduanya bertambah bersamaan pada setiap transaksi binaan Anda dan tidak saling mengurangi.'],
     ['Bagaimana cara mendapatkan hadiah di Promo Reward Mitra 2027?', 'Saat saldo Poin Reward mencapai target sebuah tingkat (T1 sampai T11), tekan Klaim pada tingkat itu, lalu pilih salah satu hadiah atau cair tunai (target x Rp40). Hadiah pasti tanpa undian. Penukaran hanya pada kelipatan target tingkat, tidak ada eceran di bawah 3.000 poin. Bentuk hadiah dapat disesuaikan pada program tahun berikutnya.'],
-    ['Apa yang terjadi pada poin saya setelah klaim?', 'Setiap klaim memotong Poin Reward sebesar target tingkat yang dipilih (misalnya klaim Tingkat 1 memotong 3.000 poin; cair tunai dua kali kelipatan memotong 6.000 poin). Saldo Komisi Anda tidak berubah. Jika klaim ditolak, Poin Reward dikembalikan.'],
+    ['Apa yang terjadi pada poin saya setelah klaim?', 'Setiap klaim memotong Poin Reward sebesar target tingkat yang dipilih (Tingkat 1 = 3.000 poin). Memilih satu hadiah memotong 3.000 poin. Untuk cair tunai Anda memilih jumlah kelipatan: 1 kali memotong 3.000 poin dan menjadi Rp120.000, 2 kali memotong 6.000 poin dan menjadi Rp240.000. Poin tidak otomatis habis: saldo 6.000 poin yang diklaim 1 kali tunai pada Tingkat 1 hanya berkurang 3.000, sisanya tetap. Saldo Komisi Anda tidak berubah. Jika klaim ditolak, Poin Reward dikembalikan.'],
     ['Apakah saldo saya bisa kedaluwarsa?', 'Saldo Komisi (Rupiah) tidak pernah kedaluwarsa dan tetap menjadi hak Anda selama akun mitra tidak diblokir karena kecurangan. Hanya Poin Reward yang berlaku sampai akhir bulan yang sama 12 bulan setelah Approved (lintas tahun, tidak direset 31 Desember), dengan pemakaian poin tertua lebih dulu (FIFO). Dashboard menampilkan peringatan 60 hari sebelumnya beserta rincian per bulan, dan kami mengirim email pengingat tanggal 1 bulan bersangkutan. Bila akun tidak aktif 180 hari, pencairan tunai dikunci tetapi saldo tetap bisa ditukar menjadi Premium.'],
     ['Pengguna membuka tautan dua mitra, siapa yang berlaku?', 'Tautan terakhir yang diklik dalam 30 hari dan sebelum pembayaran pertama yang berlaku. Setelah pembayaran pertama berhasil, ikatan permanen.'],
     ['Bagaimana bila pengguna binaan saya butuh bantuan?', 'Pengguna dapat memakai tombol Bantuan Pusat Guru Hub di profilnya. Pusat membantu lebih dulu dan Anda diberi waktu 7 hari untuk menghubungi pengguna tersebut.'],
-    ['Bagaimana membagi komisi dengan mitra lain (misalnya kepala sekolah juga ingin bagian)?', 'Buka kartu Bagi Hasil di dashboard, masukkan kode mitra rekan, persentase untuk rekan, dan nama sekolah. Setelah rekan menyetujui, pilih kesepakatan itu saat membuat invoice Paket Sekolah dengan kode Anda. Pastikan penerima memang berhak menerima bagian tersebut menurut aturan tempatnya bekerja.'],
+    ['Bagaimana membagi komisi dengan mitra lain?', 'Buka kartu Bagi Hasil di dashboard, masukkan kode mitra rekan, persentase untuk rekan, dan nama sekolah. Setelah rekan menyetujui, pilih kesepakatan itu saat membuat invoice Paket Sekolah dengan kode Anda. Pastikan penerima memang berhak menerima bagian tersebut menurut aturan tempatnya bekerja.'],
     ['Saya salah memasukkan rekening atau ingin berhenti. Apa yang harus dilakukan?', 'Nomor WhatsApp dapat diubah di Pengaturan mitra. Untuk rekening yang salah atau bila ingin berhenti, gunakan tombol Berhenti menjadi mitra di bagian bawah halaman ini lalu daftar ulang dengan data yang benar.'],
     ['Nomor WhatsApp saya berganti, bagaimana?', 'Ubah di bagian Pengaturan mitra. Tombol WhatsApp pada kartu mentor di akun pengguna ikut diperbarui.']
   ];
@@ -923,7 +929,7 @@ function mtBagiHtml(d) {
     (x.arah === 'keluar' && (x.status === 'menunggu' || (x.status === 'disetujui' && x.lingkup === 'invoice')) ? '<button class="gh-btn gh-btn-outline" onclick="mtBagiTanggap(\'' + x.id + '\',\'batal\')">Batalkan</button>' : '') + '</div></div>';
   const masuk = L.filter(x => x.arah === 'masuk' && x.status === 'menunggu');
   return '<div class="mt-card" id="mt-bagi"><h3>🤝 Bagi Hasil dengan Mitra Lain' + (masuk.length ? ' (' + masuk.length + ' usulan masuk)' : '') + '</h3>' +
-    '<p class="sub">Contoh: saat menawarkan Paket Sekolah, kepala sekolah atau rekan mitra ingin ikut menerima bagian. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
+    '<p class="sub">Saat menawarkan Paket Sekolah, Anda dapat berbagi bagian dengan mitra lain. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
     (masuk.length ? masuk.map(item).join('') : '') +
     '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Buat usulan baru</summary><div class="gh-form-grid g2" style="margin-top:10px">' +
     '<div class="gh-fg"><label>Kode mitra rekan</label><input type="text" id="bg-kode" maxlength="24" placeholder="GURU-XXXXX"></div><div class="gh-fg"><label>Bagian untuk rekan (%)</label><input type="number" id="bg-persen" min="5" max="95" value="50"></div>' +
@@ -992,12 +998,31 @@ function mkKontakHtml() {
   if (!it.length) return '';
   return '<div class="mt-card"><h3>Hubungi kami</h3><p class="sub">Butuh bantuan langsung atau ingin mengikuti kabar terbaru Guru Hub?</p><div class="mk-links">' + it.map(x => '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener noreferrer" href="' + mtE(x[1]) + '">' + mtE(x[0]) + '</a>').join('') + '</div></div>';
 }
+function mkPembimbingHtml(PB) {
+  if (PB.terikat && PB.mentor) {
+    const wa = PB.mentor.wa ? 'https://wa.me/' + PB.mentor.wa + '?text=' + encodeURIComponent('Halo ' + PB.mentor.nama + ', saya pengguna Guru Hub dan ingin bertanya.') : '';
+    return '<div class="mt-card mk-pb"><h3>Pembimbing Anda</h3><p class="sub"><b>' + mtE(PB.mentor.nama) + '</b> adalah mitra Guru Hub yang mendampingi Anda. Tanyakan cara memakai aplikasi, pembayaran, atau butuh pelatihan. Nama dan email Anda ikut terkirim agar beliau bisa membalas.</p>' +
+      '<div class="gh-fg gh-span"><label>Pertanyaan Anda</label><textarea id="pb-pesan" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;resize:none" placeholder="Tulis pertanyaan atau bimbingan yang Anda butuhkan."></textarea></div>' +
+      '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" id="pb-btn" onclick="mkTanyaPembimbing()">Kirim pertanyaan</button>' + (wa ? '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener noreferrer" href="' + mtE(wa) + '">Tanya lewat WhatsApp</a>' : '') + '</div><div class="gh-status-msg" id="pb-st"></div></div>';
+  }
+  return '<div class="mt-card mk-pb"><h3>Pembimbing Anda</h3><p class="sub">Anda belum terhubung ke mitra pembimbing. Jika ada mitra yang memperkenalkan Guru Hub, masukkan kode referralnya di halaman Langganan sebelum pembayaran pertama. Untuk bantuan lain, gunakan formulir di bawah atau hubungi tim pusat.</p>' + (typeof ghUiGotoPage === 'function' ? '<button class="gh-btn gh-btn-outline" onclick="ghUiGotoPage(\'langganan\')">Buka halaman Langganan</button>' : '') + '</div>';
+}
+async function mkTanyaPembimbing() {
+  const st = document.getElementById('pb-st'), b = document.getElementById('pb-btn'), v = document.getElementById('pb-pesan').value.trim();
+  if (v.length < 10) { st.className = 'gh-status-msg err'; st.textContent = 'Tulis pertanyaan minimal 10 karakter.'; return; }
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
+  try { await mtPost('pembimbingTanya', { pesan: v }); st.className = 'gh-status-msg ok'; st.textContent = 'Pertanyaan terkirim ke pembimbing Anda. Jawaban biasanya lewat email atau WhatsApp.'; document.getElementById('pb-pesan').value = ''; }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; }
+  b.disabled = false;
+}
 async function mkMuat() {
   const root = document.getElementById('mk-root'); if (!root) return;
   let L = [];
   try { L = (await mtPost('masukanSaya')).masukan || []; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
   MK_LAMP = [];
-  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Bantuan &amp; Masukan</h2><p>Laporkan kendala, usulkan fitur, atau hubungi tim Guru Hub.</p></div>' +
+  let PB = { terikat: false, mentor: null };
+  try { PB = await mtPost('pembimbingSaya'); } catch (e) {}
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Bantuan &amp; Masukan</h2><p>Tanya pembimbing Anda, laporkan kendala, usulkan fitur, atau hubungi tim Guru Hub.</p></div>' + mkPembimbingHtml(PB) +
     '<div class="mt-card"><h3>Kirim laporan atau usulan</h3><p class="sub">Laporan yang dikonfirmasi pengelola dapat memperoleh apresiasi berupa tambahan akses Premium, sertifikat, dan lencana kontributor, sesuai dampaknya. Hadiah ditebus di menu Hadiah &amp; Apresiasi. Laporan ganda, tidak jelas, atau tidak dapat direproduksi tidak mendapat apresiasi.</p>' +
     '<div class="gh-form-grid g2"><div class="gh-fg"><label>Jenis</label><select id="mk-jenis"><option value="bug">Kendala / kesalahan</option><option value="fitur">Usulan fitur</option></select></div><div class="gh-fg"><label>Halaman terkait (opsional)</label><input type="text" id="mk-hal" maxlength="60" placeholder="mis. Link Ujian"></div>' +
     '<div class="gh-fg gh-span"><label>Judul singkat</label><input type="text" id="mk-judul" maxlength="100"></div>' +
@@ -1038,16 +1063,16 @@ async function mkKirim() {
 
 /* ───── Hadiah & Apresiasi ───── */
 let HD = { tersedia: [], diterima: [], nama: '' };
-function hdIsi(h) { return '<div class="hd-isi">' + (h.hari ? '<span class="hd-chip">Premium +' + h.hari + ' hari</span>' : '') + (h.sertifikat ? '<span class="hd-chip">Sertifikat Apresiasi</span>' : '') + (h.lencana ? '<span class="hd-chip hd-gold">Lencana ' + mtE(h.lencana) + '</span>' : '') + (!h.hari && !h.sertifikat && !h.lencana ? '<span class="hd-chip">Ucapan terima kasih</span>' : '') + '</div>'; }
+function hdIsi(h) { return '<div class="hd-isi">' + (h.hari ? '<span class="hd-chip">Premium +' + h.hari + ' hari</span>' : '') + (h.sertifikat ? '<span class="hd-chip">Sertifikat Apresiasi</span>' : '') + (h.lencana ? '<span class="hd-chip hd-gold">Lencana ' + mtE(h.lencana) + '</span>' : '') + (h.lampiran ? '<span class="hd-chip">Berkas: ' + mtE(h.lampiran) + '</span>' : '') + (!h.hari && !h.sertifikat && !h.lencana && !h.lampiran ? '<span class="hd-chip">Ucapan terima kasih</span>' : '') + '</div>'; }
 async function hdMuat() {
   const root = document.getElementById('hd-root'); if (!root) return;
   try { const j = await mtPost('hadiahSaya'); HD = { tersedia: j.tersedia || [], diterima: j.diterima || [], nama: j.nama || '' }; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
   const lenc = Array.from(new Set(HD.diterima.map(x => x.lencana).filter(Boolean)));
   root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Hadiah &amp; Apresiasi</h2><p>Penghargaan dari tim Guru Hub untuk kontribusi Anda. Berlaku untuk semua pengguna, tidak harus menjadi mitra.</p></div>' +
     '<div class="mt-card"><h3>Tebus kode hadiah</h3><p class="sub">Punya kode hadiah dari tim Guru Hub, workshop, atau acara komunitas? Masukkan di sini.</p><div class="hd-redeem"><input type="text" id="hd-kode" maxlength="24" placeholder="HDY-XXXXXXXX" autocomplete="off" style="text-transform:uppercase"><button class="gh-btn gh-btn-primary" onclick="hdTebus()">Tebus</button></div><div class="gh-status-msg" id="hd-st"></div></div>' +
-    (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
+    (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.judul || h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
     '<div class="mt-card"><h3>Penghargaan Anda</h3>' + (lenc.length ? '<div class="hd-isi" style="margin-bottom:10px">' + lenc.map(l => '<span class="hd-chip hd-gold">Lencana ' + mtE(l) + '</span>').join('') + '</div>' : '') +
-    (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + (h.sertifikat ? '<div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button></div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
+    (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.judul || h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + ((h.sertifikat || h.lampiran) ? '<div class="mt-aksi">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button>' : '') + (h.lampiran ? '<button class="gh-btn gh-btn-outline" onclick="hdUnduh(\'' + mtE(h.kode) + '\')">Unduh berkas</button>' : '') + '</div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
 }
 async function hdTebus(kode) {
   const st = document.getElementById('hd-st'), k = kode || (document.getElementById('hd-kode') || {}).value || '';
@@ -1061,11 +1086,18 @@ function hdSelamat(j) {
   const h = j.hadiah, ov = document.createElement('div'); ov.className = 'hd-ov';
   ov.innerHTML = '<div class="hd-modal" role="dialog" aria-modal="true"><div class="hd-seal">GH</div><h3>Hadiah berhasil ditebus</h3><p class="hd-ucap">' + mtE(h.ucapan || 'Terima kasih atas kontribusi Anda untuk Guru Hub.') + '</p>' + hdIsi(h) +
     (j.premiumSampai ? '<p class="sub" style="margin:10px 0 0">Akses Premium Anda aktif sampai <b>' + mtE(j.premiumSampai) + '</b>.</p>' : '') + (j.info ? '<p class="sub">' + mtE(j.info) + '</p>' : '') +
-    '<div class="mt-aksi" style="justify-content:center;margin-top:14px">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" id="hd-sert">Lihat sertifikat</button>' : '') + '<button class="gh-btn gh-btn-primary" id="hd-tutup">Selesai</button></div></div>';
+    '<div class="mt-aksi" style="justify-content:center;margin-top:14px">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" id="hd-sert">Lihat sertifikat</button>' : '') + (h.lampiran ? '<button class="gh-btn gh-btn-outline" id="hd-unduh">Unduh berkas</button>' : '') + '<button class="gh-btn gh-btn-primary" id="hd-tutup">Selesai</button></div></div>';
   document.body.appendChild(ov);
   ov.querySelector('#hd-tutup').onclick = () => ov.remove();
+  const ub = ov.querySelector('#hd-unduh'); if (ub) ub.onclick = () => hdUnduh(h.kode);
   const sb = ov.querySelector('#hd-sert'); if (sb) sb.onclick = () => { ov.remove(); hdCetak(h); };
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
+async function hdUnduh(kode) {
+  try {
+    const j = await mtPost('hadiahUnduh', { kode: kode }), by = Uint8Array.from(atob(j.data), c => c.charCodeAt(0)), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([by], { type: j.mime })); a.download = j.nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { mtToast(e.message); }
 }
 function hdSertifikat(i) { hdCetak(HD.diterima[i]); }
 function hdCetak(h) {
@@ -1086,9 +1118,13 @@ function nfWaktu(iso) { const t = Date.parse(iso); if (!t) return ''; const d = 
 function nfPasangLonceng() {
   document.querySelectorAll('.nf-slot').forEach(function (s) { if (!s.firstElementChild) { s.outerHTML = '<button type="button" class="nf-bell" aria-label="Notifikasi" title="Notifikasi" onclick="nfToggle(event,this)">' + NF_IKON + '<span class="nf-badge" hidden>0</span></button>'; } });
 }
-function nfDibaca(it) { return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca; }
+/* Item "perlu tindakan" (virtual) dianggap sudah dilihat selama isinya tidak berubah; kalau jumlahnya berubah, muncul lagi. */
+function nfDibaca(it) {
+  if (it.virtual) return (nfLs('gh_nf_vread_v1', {}))[it.id] === it.isi;
+  return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca;
+}
 function nfHitung() {
-  let n = 0; NF.items.forEach(function (it) { if (it.virtual || !nfDibaca(it)) n++; });
+  let n = 0; NF.items.forEach(function (it) { if (!nfDibaca(it)) n++; });
   NF.belum = n;
   document.querySelectorAll('.nf-badge').forEach(function (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; });
   try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {}
@@ -1125,7 +1161,7 @@ function nfPop() { let p = document.getElementById('nf-pop'); if (!p) { p = docu
 function nfIsi() {
   const p = nfPop(); const izin = ('Notification' in window) ? Notification.permission : 'unsupported';
   const L = NF.items.map(function (it, i) {
-    const baru = it.virtual || !nfDibaca(it);
+    const baru = !nfDibaca(it);
     return '<button type="button" class="nf-it' + (baru ? ' nf-baru' : '') + (it.virtual ? ' nf-adm' : '') + '" onclick="nfKlik(' + i + ')"><b>' + nfEsc(it.judul) + '</b><span>' + nfEsc(it.isi) + '</span>' + (it.virtual ? '' : '<small>' + nfWaktu(it.tgl) + '</small>') + '</button>';
   }).join('');
   p.innerHTML = '<div class="nf-hd"><span>Notifikasi</span><button type="button" onclick="nfBacaSemua()">Tandai semua dibaca</button></div><div class="nf-list">' + (L || '<div class="nf-kosong">Belum ada notifikasi.</div>') + '</div><div class="nf-ft"><span>' + (izin === 'granted' ? 'Pemberitahuan perangkat aktif' : '') + '</span>' + (izin === 'default' ? '<button type="button" onclick="nfIzin()">Aktifkan pemberitahuan perangkat</button>' : (izin === 'denied' ? '<span>Diblokir di pengaturan browser</span>' : '')) + '</div>';
@@ -1145,6 +1181,9 @@ function nfTutup() { NF.tampil = false; const p = document.getElementById('nf-po
 document.addEventListener('click', function (e) { if (NF.tampil && !e.target.closest('#nf-pop') && !e.target.closest('.nf-bell')) nfTutup(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nfTutup(); });
 async function nfTandai(ids, semua) {
+  const vr = nfLs('gh_nf_vread_v1', {});
+  NF.items.forEach(function (i) { if (i.virtual && (semua || ids.indexOf(i.id) >= 0)) vr[i.id] = i.isi; });
+  nfLsSet('gh_nf_vread_v1', vr);
   const siar = NF.items.filter(function (i) { return i.siaran && (semua || ids.indexOf(i.id) >= 0); }).map(function (i) { return i.id; });
   if (siar.length) nfLsSet(NF.bacaKey, Array.from(new Set(nfLs(NF.bacaKey, []).concat(siar))).slice(-300));
   NF.items.forEach(function (i) { if (!i.virtual && (semua || ids.indexOf(i.id) >= 0)) i.dibaca = true; });
@@ -1156,7 +1195,7 @@ function nfBacaSemua() { return nfTandai([], true); }
 async function nfKlik(i) {
   const it = NF.items[i]; if (!it) return;
   nfTutup();
-  if (!it.virtual) nfTandai([it.id]);
+  nfTandai([it.id]);
   if (it.tujuan) await nfNavigasi(it.tujuan);
 }
 async function nfNavigasi(t) { if (typeof window.nfNavigasiHost === 'function') return window.nfNavigasiHost(t); }
@@ -1222,7 +1261,7 @@ function tab(t) {
   ST.tab = t; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.id === 't-' + t));
   const p = document.getElementById('pane');
   if (t === 'laporan') { p.innerHTML = '<div class="card"><h3>Tren 12 bulan terakhir (laporan terbit)</h3><div id="tren">' + chart() + '</div></div><div class="card noprint"><label>Periode</label><select id="sel" onchange="muatPeriode(this.value)">' + ST.per.map(x => '<option value="' + E(x.periode) + '"' + (x.periode === ST.sel ? ' selected' : '') + '>' + E(namaBln(x.periode)) + (x.versiTerbit ? ' · terbit v' + x.versiTerbit : ' · belum terbit') + '</option>').join('') + '</select></div><div id="detail"></div>'; detail(); }
-  else if (t === 'kelola') kelola(); else if (t === 'akses') akses(); else if (t === 'masukan') masukan(); else if (t === 'hadiah') hadiah(); else audit();
+  else if (t === 'kelola') kelola(); else if (t === 'akses') akses(); else if (t === 'masukan') masukan(); else audit();
 }
 function baris(a, b, ng) { return '<tr><td>' + E(a) + '</td><td class="r"' + (ng ? ' style="color:var(--red)"' : '') + '>' + E(b) + '</td></tr>'; }
 function ringkas(i, judul, pill) {
@@ -1328,21 +1367,6 @@ async function mkProses(i) {
   try { const j = await api('masukanProses', { id: x.id, status: g('mk-s-' + i).value, tingkat: g('mk-t-' + i).value, hari: ada && g('mk-h-' + i).value !== '' ? +g('mk-h-' + i).value : (ada ? 0 : undefined), lencana: ada ? g('mk-l-' + i).value : '', sertifikat: ada ? g('mk-c2-' + i).checked : false, ucapan: ada ? g('mk-u-' + i).value : '', catatan: g('mk-c-' + i).value }); m.textContent = 'Tersimpan. ' + (j.info || ''); }
   catch (e) { m.className = 'msg err'; m.textContent = e.message; }
 }
-async function hadiah() {
-  const p = document.getElementById('pane'); p.innerHTML = '<div class="card"><p class="sub">Memuat...</p></div>';
-  try {
-    const [d, k] = await Promise.all([api('hadiahAdminDaftar'), api('masukanDaftar')]);
-    p.innerHTML = '<div class="card"><h3>Buat kode hadiah</h3><p class="sub">Untuk workshop, giveaway, atau apresiasi khusus. Siapa pun bisa menebus di menu Hadiah &amp; Apresiasi, tidak harus mitra. Isi email bila kode hanya untuk satu orang.</p><div class="g2"><div class="fg"><label>Hari Premium (0-90)</label><input type="number" id="h-hari" min="0" max="90" value="7"></div><div class="fg"><label>Lencana</label><select id="h-lenc"><option value="">Tanpa lencana</option>' + k.lencana.map(l => '<option>' + E(l) + '</option>').join('') + '</select></div>' +
-      '<div class="fg"><label>Email penerima (opsional)</label><input id="h-em"></div><div class="fg"><label>Berlaku (hari)</label><input type="number" id="h-bl" min="7" max="365" value="60"></div></div><div class="fg"><label><input type="checkbox" id="h-sert" style="width:auto"> Sertifikat apresiasi</label></div><div class="fg"><label>Ucapan pribadi</label><input id="h-uc" maxlength="300"></div><button class="btn" onclick="buatHadiah()">Buat kode</button><div class="msg" id="h-st"></div></div>' +
-      '<div class="card"><h3>Kode terbaru</h3><div class="tw"><table><tr><th>Kode</th><th>Isi</th><th>Untuk</th><th>Status</th><th></th></tr>' + d.daftar.map(x => '<tr><td class="hash" style="color:var(--ink)">' + E(x.kode) + '</td><td>' + E(x.ringkas) + '</td><td>' + E(x.email || 'siapa pun') + '</td><td>' + E(x.status) + (x.diTebusOleh ? '<br><span class="sub">' + E(x.diTebusOleh) + '</span>' : '') + '</td><td>' + (x.status === 'tersedia' ? '<button class="btn o" style="padding:4px 8px" onclick="cabutHadiah(\'' + E(x.kode) + '\')">Cabut</button>' : '') + '</td></tr>').join('') + '</table></div></div>';
-  } catch (e) { p.innerHTML = '<div class="note">' + E(e.message) + '</div>'; }
-}
-async function buatHadiah() {
-  const g = id => document.getElementById(id), st = g('h-st'); st.className = 'msg'; st.textContent = 'Membuat...';
-  try { const j = await api('hadiahAdminBuat', { hari: +g('h-hari').value || 0, lencana: g('h-lenc').value, sertifikat: g('h-sert').checked, ucapan: g('h-uc').value, email: g('h-em').value, berlakuHari: +g('h-bl').value || 60 }); await hadiah(); document.getElementById('h-st').textContent = 'Kode dibuat: ' + j.kode; }
-  catch (e) { st.className = 'msg err'; st.textContent = e.message; }
-}
-async function cabutHadiah(kode) { if (!confirm('Cabut kode ' + kode + '?')) return; try { await api('hadiahAdminCabut', { kode }); await hadiah(); } catch (e) { alert(e.message); } }
 async function audit() {
   const p = document.getElementById('pane'); p.innerHTML = '<div class="card"><p class="sub">Memeriksa...</p></div>';
   try {
@@ -1379,7 +1403,7 @@ async function kdBuka(h, sub) {
   if (!kdAkses(h)) { h = KD.m.peran.admin ? 'mitra' : 'laporan'; }
   KD.sek = h;
   document.querySelectorAll('.kd-nav').forEach(function (b) { b.classList.toggle('on', b.id === 'kdn-' + h); });
-  ['mt-root', 'kd-lap', 'kd-siaran'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+  ['mt-root', 'kd-lap', 'kd-siaran', 'kd-hadiah'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
   document.getElementById('kd-side').classList.remove('on'); document.getElementById('kd-scrim').classList.remove('on');
   try { history.replaceState(null, '', '#' + h + (sub ? ':' + sub : '')); } catch (e) {}
   const judul = { mitra: 'Mitra & keuangan mitra', masukan: 'Laporan bug & usulan fitur', kodehadiah: 'Kode hadiah', siaran: 'Siaran notifikasi', kelola: 'Kelola laporan & biaya', akses: 'Akses pemegang saham', audit: 'Audit & integritas data', laporan: 'Laporan keuangan' }[h];
@@ -1392,12 +1416,13 @@ async function kdBuka(h, sub) {
     if (sub && KD_TAB_MITRA.indexOf(sub) >= 0 && MT.d && MT.d.admin) { MT.adm.tab = sub; mtAdminGambar(); }
     return;
   }
+  if (h === 'kodehadiah') { document.getElementById('kd-hadiah').style.display = ''; await kdHadiahGambar(); return; }
   if (h === 'siaran') { document.getElementById('kd-siaran').style.display = ''; kdSiaranGambar(); return; }
   const L = document.getElementById('kd-lap'); L.style.display = '';
   document.getElementById('pane').innerHTML = '<p class="sub">Memuat...</p>';
   if (!KD.lapSiap) { await kdLapSiap(); }
   if (!KD.lapSiap) return;
-  tab(h === 'kodehadiah' ? 'hadiah' : h);
+  tab(h);
 }
 const MT_TAB_ALIAS = { ikat: 'ikat', cair: 'cair', ringkasan: 'ringkasan', kode: 'kode', kolab: 'kolab', bantuan: 'bantuan', hadiah: 'hadiah', pindah: 'pindah' };
 async function kdLapSiap() {
@@ -1414,8 +1439,8 @@ async function kdLapSiap() {
   } else { KD.lapSiap = true; }
 }
 function kdSiaranGambar() {
-  document.getElementById('kd-siaran').innerHTML = '<div class="kd-boks"><h3>Kirim siaran ke semua pengguna</h3><p class="sub">Muncul di lonceng notifikasi semua pengguna Guru Hub selama 30 hari. Maksimal 3 siaran per hari.</p>' +
-    '<div class="gh-fg"><label>Judul</label><input type="text" id="sr-j" maxlength="80"></div><div class="gh-fg"><label>Isi pesan</label><textarea id="sr-i" rows="3" maxlength="300"></textarea></div>' +
+  document.getElementById('kd-siaran').innerHTML = '<div class="kd-boks"><h3>Kirim siaran ke semua pengguna</h3><p class="sub">Muncul di lonceng notifikasi semua pengguna Guru Hub. Isi sampai 400 karakter, tampil utuh. Maksimal 3 siaran per 6 jam.</p>' +
+    '<div class="gh-fg"><label>Judul</label><input type="text" id="sr-j" maxlength="80"></div><div class="gh-fg"><label>Isi pesan</label><textarea id="sr-i" rows="5" maxlength="400" class="kd-ta" oninput="kdSiarHitung()"></textarea><div class="kd-hitung" id="sr-n">0 / 400</div></div>' +
     '<div class="gh-fg"><label>Tujuan saat diklik</label><select id="sr-t"><option value="">Tidak ada (hanya info)</option><option value="page:langganan">Halaman Langganan</option><option value="page:hadiah">Hadiah &amp; Apresiasi</option><option value="page:masukan">Bantuan &amp; Masukan</option><option value="page:mitra">Program Mitra</option><option value="page:premium">Alat Premium</option></select></div>' +
     '<button type="button" class="gh-btn gh-btn-primary" onclick="kdSiarKirim(this)">Kirim siaran</button><div class="gh-status-msg" id="sr-st"></div></div>';
 }
@@ -1428,6 +1453,7 @@ async function kdSiarKirim(b) {
   catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; }
   b.disabled = false;
 }
+function kdSiarHitung() { const v = document.getElementById('sr-i').value.length; document.getElementById('sr-n').textContent = v + ' / 400'; }
 function kdTandaiTugas() {
   const hit = {}; (NF.items || []).forEach(function (it) { if (it.virtual && /^kendali:/.test(it.tujuan)) { const k = it.tujuan.slice(8); hit[k] = (hit[k] || 0) + 1; } });
   document.querySelectorAll('.kd-n').forEach(function (e) { e.hidden = true; });
@@ -1440,6 +1466,7 @@ window.nfNavigasiHost = async function (t) {
   if (t.indexOf('page:') === 0) window.open(KD_URL_GURUHUB + '?go=' + encodeURIComponent(t.slice(5)), '_blank');
 };
 const KD_URL_GURUHUB = location.origin + location.pathname.replace(/[^/]*$/, '');
+function kdKeGuruHub() { location.href = KD_URL_GURUHUB; }
 function kdMasuk(resp) { MH_TOKEN = resp.credential; TOK = MH_TOKEN; try { sessionStorage.setItem('mh_tok', JSON.stringify({ t: MH_TOKEN, at: Date.now() })); } catch (e) {} kdMulai(); }
 function kdKeluar() { MH_TOKEN = ''; TOK = ''; try { sessionStorage.removeItem('mh_tok'); } catch (e) {} location.hash = ''; location.reload(); }
 async function kdMulai() {
@@ -1461,7 +1488,78 @@ async function kdMulai() {
 }
 function kdInitG() { if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(kdInitG, 300); return; } google.accounts.id.initialize({ client_id: GH_CLIENT_ID, callback: kdMasuk }); google.accounts.id.renderButton(document.getElementById('kd-gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' }); }
 window.addEventListener('hashchange', function () { if (KD.m) { const h = location.hash.replace('#', '').split(':'); if (h[0] && h[0] !== KD.sek) kdBuka(h[0], h[1]); } });
-window.addEventListener('load', function () { kdInitG(); if (MH_TOKEN) kdMulai(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw-kendali.js').catch(function () {}); });
+window.addEventListener('load', function () { kdInitG(); if (MH_TOKEN) kdMulai(); });
+
+/* ───── Kode hadiah ───── */
+const KH = { meta: null, daftar: [], lamp: null };
+const KH_AUD = { orang: 'Satu orang tertentu', umum: 'Banyak pengguna (kode bersama)' };
+function khE(s) { return mtE(s); }
+function khTgl(iso) { const t = Date.parse(iso); return t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; }
+async function kdHadiahGambar() {
+  const el = document.getElementById('kd-hadiah'); el.innerHTML = '<p class="sub">Memuat...</p>';
+  let j; try { j = await mtPost('hadiahAdminDaftar'); } catch (e) { el.innerHTML = '<div class="kd-lock">' + khE(e.message) + '</div>'; return; }
+  KH.meta = j; KH.daftar = j.daftar; KH.lamp = null;
+  const jenis = Object.keys(j.jenis).map(k => '<option value="' + k + '">' + khE(j.jenis[k].label) + '</option>').join('');
+  const syarat = Object.keys(j.syarat).map(k => '<option value="' + k + '">' + khE(j.syarat[k]) + '</option>').join('');
+  const lenc = '<option value="">Tanpa lencana</option>' + j.lencana.map(l => '<option>' + khE(l) + '</option>').join('');
+  const ds = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  el.innerHTML =
+    '<div class="kd-boks kd-info"><h3>Cara kerja kode hadiah</h3><ul>' +
+    '<li><b>Satu orang tertentu</b>: kode terkunci ke satu email dan hanya bisa ditebus sekali oleh orang itu.</li>' +
+    '<li><b>Banyak pengguna</b>: satu kode bersama dengan kuota. Tiap akun hanya bisa menebus sekali, dan hanya akun yang memenuhi syarat (semua pengguna, pengguna baru, pengguna setia, atau mitra aktif).</li>' +
+    '<li><b>Lewat notifikasi</b>: pengguna yang memenuhi syarat diberi tahu di lonceng dan kartu hadiahnya muncul sendiri di halaman Hadiah &amp; Apresiasi, jadi tidak perlu mengetik kode. <b>Rahasia</b>: tidak ada pemberitahuan; Anda membagikan kodenya sendiri (workshop, grup, acara).</li>' +
+    '<li><b>Cabut</b> menghentikan kode untuk penebus berikutnya. Orang yang sudah menebus <b>tetap memiliki</b> hadiahnya; Premium yang sudah aktif tidak ditarik.</li></ul></div>' +
+    '<div class="kd-boks"><h3>1. Jenis hadiah</h3><div class="gh-fg"><label>Pilih templat (mengisi otomatis, tetap bisa diubah)</label><select id="kh-jenis" onchange="khJenis()">' + jenis + '</select></div><div class="gh-fg"><label>Judul hadiah (tampil ke penerima)</label><input type="text" id="kh-judul" maxlength="80" oninput="khRingkas()"></div></div>' +
+    '<div class="kd-boks"><h3>2. Isi hadiah</h3><p class="sub">Boleh gabungan. Minimal satu.</p><div class="kd-g2"><div class="gh-fg"><label>Tambahan Premium (hari, 0 sampai 90)</label><input type="number" id="kh-hari" min="0" max="90" oninput="khRingkas()"></div><div class="gh-fg"><label>Lencana</label><select id="kh-lenc" onchange="khRingkas()">' + lenc + '</select></div></div>' +
+    '<label class="kd-cek"><input type="checkbox" id="kh-sert" onchange="khRingkas()"> Sertifikat Apresiasi (bisa dicetak penerima)</label>' +
+    '<div class="gh-fg"><label>Ucapan (maksimal 300 karakter)</label><textarea id="kh-ucap" rows="3" maxlength="300" class="kd-ta"></textarea></div>' +
+    '<div class="gh-fg"><label>Lampiran berkas (opsional)</label><input type="file" id="kh-file" accept=".pdf,.docx,.xlsx,.pptx,.zip,.png,.jpg,.jpeg,.txt" onchange="khFile(this)"><p class="sub" style="margin:4px 0 0">PDF, DOCX, XLSX, PPTX, ZIP, gambar, atau TXT, maksimal 2,5 MB. Penerima mengunduh setelah menebus; berkas disimpan privat di Drive Anda.</p><div class="gh-status-msg" id="kh-fst"></div></div></div>' +
+    '<div class="kd-boks"><h3>3. Untuk siapa</h3><div class="gh-fg"><label>Penerima</label><select id="kh-aud" onchange="khAud()"><option value="orang">' + KH_AUD.orang + '</option><option value="umum">' + KH_AUD.umum + '</option></select></div>' +
+    '<div id="kh-orang" class="gh-fg"><label>Email penerima</label><input type="text" id="kh-email" placeholder="nama@gmail.com" oninput="khRingkas()"></div>' +
+    '<div id="kh-umum" style="display:none"><div class="kd-g2"><div class="gh-fg"><label>Syarat penerima</label><select id="kh-syarat" onchange="khRingkas()">' + syarat + '</select></div><div class="gh-fg"><label>Kuota (jumlah akun)</label><input type="number" id="kh-kuota" min="1" max="5000" oninput="khRingkas()"></div></div></div></div>' +
+    '<div class="kd-boks"><h3>4. Cara diterbitkan dan masa berlaku</h3><div class="kd-g2"><div class="gh-fg"><label>Penyaluran</label><select id="kh-peny" onchange="khRingkas()"><option value="notifikasi">Lewat notifikasi (kartu hadiah muncul otomatis)</option><option value="rahasia">Rahasia (kode dibagikan sendiri)</option></select></div><div class="gh-fg"><label>Berlaku sampai</label><input type="date" id="kh-sampai" value="' + ds + '" oninput="khRingkas()"></div></div>' +
+    '<div class="kd-ringkas" id="kh-ringkas"></div><button type="button" class="gh-btn gh-btn-primary" id="kh-btn" onclick="khBuat()">Terbitkan hadiah</button><div class="gh-status-msg" id="kh-st"></div></div>' +
+    '<div class="kd-boks"><h3>Daftar kode (200 terbaru)</h3><div id="kh-daftar"></div></div>';
+  khJenis(); khDaftar();
+}
+function khJenis() {
+  const J = KH.meta.jenis[document.getElementById('kh-jenis').value], g = id => document.getElementById(id);
+  g('kh-judul').value = J.judul; g('kh-hari').value = J.hari; g('kh-lenc').value = J.lencana; g('kh-sert').checked = !!J.sertifikat; g('kh-ucap').value = J.ucapan;
+  g('kh-aud').value = J.audiens; g('kh-syarat').value = J.syarat; g('kh-kuota').value = J.kuota; g('kh-peny').value = J.penyaluran; khAud();
+}
+function khAud() { const u = document.getElementById('kh-aud').value === 'umum'; document.getElementById('kh-umum').style.display = u ? '' : 'none'; document.getElementById('kh-orang').style.display = u ? 'none' : ''; khRingkas(); }
+function khFile(inp) {
+  const st = document.getElementById('kh-fst'), f = inp.files[0]; KH.lamp = null; st.className = 'gh-status-msg'; st.textContent = '';
+  if (!f) { khRingkas(); return; }
+  if (f.size > KH.meta.lampiranMaks) { st.className = 'gh-status-msg err'; st.textContent = 'Berkas lebih dari 2,5 MB.'; inp.value = ''; return; }
+  const fr = new FileReader(); fr.onload = () => { KH.lamp = { nama: f.name, data: String(fr.result).split(',')[1] || '' }; st.textContent = f.name + ' siap diunggah.'; khRingkas(); }; fr.readAsDataURL(f);
+}
+function khVal(id) { return (document.getElementById(id) || {}).value || ''; }
+function khRingkas() {
+  const u = khVal('kh-aud') === 'umum', p = [];
+  if (+khVal('kh-hari') > 0) p.push('Premium +' + khVal('kh-hari') + ' hari'); if (document.getElementById('kh-sert').checked) p.push('sertifikat'); if (khVal('kh-lenc')) p.push('lencana ' + khVal('kh-lenc')); if (KH.lamp) p.push('berkas ' + KH.lamp.nama);
+  const siapa = u ? ('maksimal ' + (khVal('kh-kuota') || '?') + ' akun, syarat: ' + (KH.meta.syarat[khVal('kh-syarat')] || '').toLowerCase()) : ('khusus ' + (khVal('kh-email') || '(email belum diisi)'));
+  document.getElementById('kh-ringkas').innerHTML = '<b>Ringkasan:</b> ' + khE(khVal('kh-judul')) + ' berisi ' + (p.join(', ') || 'ucapan saja') + '. Untuk ' + khE(siapa) + '. ' + (khVal('kh-peny') === 'rahasia' ? 'Tanpa pemberitahuan; Anda membagikan kodenya.' : 'Penerima diberi tahu lewat notifikasi.') + ' Berlaku sampai ' + khTgl(khVal('kh-sampai')) + '.';
+}
+async function khBuat() {
+  const st = document.getElementById('kh-st'), b = document.getElementById('kh-btn'), u = khVal('kh-aud') === 'umum';
+  if (!confirm('Terbitkan hadiah ini?\n\n' + document.getElementById('kh-ringkas').innerText)) return;
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Menerbitkan...';
+  try {
+    const j = await mtPost('hadiahAdminBuat', { jenis: khVal('kh-jenis'), judul: khVal('kh-judul'), hari: +khVal('kh-hari') || 0, lencana: khVal('kh-lenc'), sertifikat: document.getElementById('kh-sert').checked, ucapan: khVal('kh-ucap'), lampiran: KH.lamp, audiens: khVal('kh-aud'), email: u ? '' : khVal('kh-email'), syarat: khVal('kh-syarat'), kuota: +khVal('kh-kuota') || 1, penyaluran: khVal('kh-peny'), sampai: khVal('kh-sampai') });
+    mtToast('Hadiah diterbitkan: ' + j.kode); await kdHadiahGambar();
+    const s2 = document.getElementById('kh-st'); s2.className = 'gh-status-msg ok'; s2.textContent = 'Kode ' + j.kode + ' diterbitkan' + (j.diberitahu > 0 ? ' dan ' + j.diberitahu + ' penerima diberi tahu.' : (j.diberitahu < 0 ? ' dan diumumkan lewat notifikasi.' : '.'));
+  } catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; b.disabled = false; }
+}
+function khDaftar() {
+  const L = KH.daftar, pill = s => s === 'tersedia' ? 'aktif' : (s === 'dicabut' || s === 'berakhir' ? 'ditolak' : 'diajukan');
+  document.getElementById('kh-daftar').innerHTML = L.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Hadiah</th><th>Untuk</th><th class="r">Dipakai</th><th>Berlaku</th><th>Status</th><th></th></tr>' + L.map((x, i) =>
+    '<tr><td><b>' + khE(x.kode) + '</b></td><td>' + khE(x.judul || x.ringkas) + '<div class="sub">' + khE(x.ringkas) + '</div></td><td>' + (x.audiens === 'umum' ? 'Banyak pengguna<div class="sub">' + khE(KH.meta.syarat[x.syarat] || '') + ' · ' + (x.penyaluran === 'rahasia' ? 'rahasia' : 'notifikasi') + '</div>' : khE(x.email)) + '</td><td class="r">' + x.terpakai + '/' + x.kuota + '</td><td>' + khTgl(x.berlakuSampai) + '</td><td><span class="mt-pill ' + pill(x.status) + '">' + khE(x.status) + '</span></td>' +
+    '<td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="khSalin(' + i + ')">Salin</button>' + (x.terpakai ? '<button class="gh-btn gh-btn-outline" onclick="khPenebus(' + i + ')">Penebus</button>' : '') + (x.status === 'tersedia' ? '<button class="gh-btn gh-btn-outline" onclick="khCabut(' + i + ')">Cabut</button>' : '') + '</div></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode hadiah.</p>';
+}
+function khSalin(i) { const k = KH.daftar[i].kode; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => mtToast('Kode disalin: ' + k)).catch(() => prompt('Salin kode ini:', k)); }
+async function khPenebus(i) { try { const j = await mtPost('hadiahAdminPenebus', { kode: KH.daftar[i].kode }); alert('Penebus ' + KH.daftar[i].kode + ' (' + j.penebus.length + '):\n\n' + j.penebus.map(p => p.email + ' · ' + khTgl(p.waktu)).join('\n')); } catch (e) { alert(e.message); } }
+async function khCabut(i) { const x = KH.daftar[i]; if (!confirm('Cabut kode ' + x.kode + '?\n\nKode tidak bisa ditebus lagi. Yang sudah menebus (' + x.terpakai + ' akun) tetap memiliki hadiahnya.')) return; try { await mtPost('hadiahAdminCabut', { kode: x.kode }); await kdHadiahGambar(); } catch (e) { alert(e.message); } }
 
 </script>
 </body>

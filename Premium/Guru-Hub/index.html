@@ -712,6 +712,8 @@ body.gh-free .gh-banding { display:block; }
 .gh-bd-cta { padding:12px 14px; background:rgba(201,162,39,.08); font-size:12.5px; color:var(--gray-mid); }
 .gh-pill-plan { display:none; margin-left:8px; padding:2px 10px; border-radius:12px; font-size:10.5px; font-weight:800; vertical-align:middle; background:#E3F5EC; color:#065F46; }
 body.gh-free .gh-pill-plan { display:inline-block; }
+.kd-nav-n { margin-left:auto; min-width:18px; padding:0 5px; border-radius:9px; background:#DC2626; color:#fff; font-size:10px; font-weight:800; text-align:center; line-height:18px; }
+.kd-nav-n[hidden] { display:none; }
 
 </style>
 <meta name="description" content="Ujian online, bank soal, koreksi esai, dan asisten AI perangkat ajar dalam satu aplikasi."><meta name="theme-color" content="#0589e8"><link rel="manifest" href="./manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Guru Hub · CBT Kabut Digital"><link rel="apple-touch-icon" href="./icons/icon-192.png"></head>
@@ -808,7 +810,10 @@ body.gh-free .gh-pill-plan { display:inline-block; }
       </button>
       <button class="gh-nav-item" id="gh-nav-masukan" onclick="ghUiGotoPage('masukan')">
         <span class="gh-nav-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/></svg></span><span class="gh-nav-lbl">Bantuan &amp; Masukan</span>
-      </button></button>
+      </button>
+      <button class="gh-nav-item" id="gh-nav-kendali" style="display:none" onclick="ghBukaKendali()">
+        <span class="gh-nav-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="gh-nav-lbl">Pusat Kendali</span><span class="kd-nav-n" id="gh-nav-kendali-n" hidden></span>
+      </button>
     </nav>
 
     <div class="gh-sb-foot">
@@ -5431,10 +5436,10 @@ const GH_URL_LISENSI = 'https://script.google.com/macros/s/AKfycbwt3_2vHymQRR5VP
 // kode klien seperti ini). MIDTRANS_PRODUCTION HARUS sama persis dengan
 // nilai di Lisensi_GuruHub.gs (sandbox+sandbox atau production+production,
 // tidak boleh dicampur).
-const MIDTRANS_CLIENT_KEY = 'SB-Mid-client-VASdD2i33B20GA78';
+const MIDTRANS_CLIENT_KEY = 'Mid-client-M0YhnqNbhFWgr7e2';
 /* Kontak resmi yang tampil di menu Bantuan & Masukan (kosongkan yang tidak dipakai) */
 const GH_KONTAK = { wa: '', email: '', instagram: '', youtube: '', tiktok: '', facebook: '', web: '' };
-const MIDTRANS_PRODUCTION = false;  // sama dengan server Lisensi (production). Bila server mengirim 'production', itu yang dipakai.
+const MIDTRANS_PRODUCTION = true;  // sama dengan server Lisensi (production). Bila server mengirim 'production', itu yang dipakai.
 
 // FITUR (2026-09): pembungkus fetch+parse KHUSUS untuk server Lisensi
 // pusat (GH_URL_LISENSI) -- supaya SEMUA pemanggilnya memberi pesan yang
@@ -6745,7 +6750,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminKodeDaftar', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -6786,9 +6791,8 @@ async function mtMuat() {
 function mtMainTabs(d) {
   if (window.MT_ADMIN_PAGE) return '';
   const on = (MT.view === 'admin') ? 'admin' : MT.tab;
-  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + (d.admin ? '<button onclick="mtKeKendali()">Pusat Kendali ↗</button>' : '') + '</div>';
+  return '<div class="mt-tabs mt-maintabs"><button class="' + (on === 'dash' ? 'on' : '') + '" onclick="mtTab(\'dash\')">' + (d.mitra ? 'Dashboard' : 'Daftar Mitra') + '</button><button class="' + (on === 'promo' ? 'on' : '') + '" onclick="mtTab(\'promo\')">🏆 Promo Reward 2027</button>' + '</div>';
 }
-function mtKeKendali() { window.open(typeof GH_URL_KENDALI !== 'undefined' ? GH_URL_KENDALI : 'kendali.html', '_blank'); }
 function mtGambar() {
   const root = document.getElementById('mt-root'), d = MT.d;
   if (!d) return;
@@ -6971,7 +6975,6 @@ async function mtKlaimKirim(no) {
 
 
 /* ───── panel admin ───── */
-async function mtAdminBuka() { MT.view = 'admin'; MT.adm.tab = 'ringkasan'; await mtAdminMuat(); }
 function mtAdminTutup() { MT.view = 'dash'; mtGambar(); }
 async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
@@ -7205,11 +7208,11 @@ function mtFaqHtml() {
     ['Bagaimana jika beberapa mitra bekerja sama mengadakan webinar atau pelatihan MGMP?', 'Anda dapat mengajukan Kode Kolaborasi Tim (2–4 mitra) sebelum acara berlangsung. Sistem akan otomatis membagi poin komisi dari seluruh peserta acara ke akun masing-masing mitra sesuai persentase yang disepakati.'],
     ['Apa bedanya Saldo Komisi dan Poin Reward?', 'Saldo Komisi (Rupiah) adalah penghasilan tunai: bisa ditarik mulai Rp50.000 atau ditukar menjadi Premium. Poin Reward adalah bonus tambahan di luar komisi untuk Promo Reward Mitra: bisa ditukar hadiah atau dicairkan Rp40 per poin pada kelipatan target tingkat. Keduanya bertambah bersamaan pada setiap transaksi binaan Anda dan tidak saling mengurangi.'],
     ['Bagaimana cara mendapatkan hadiah di Promo Reward Mitra 2027?', 'Saat saldo Poin Reward mencapai target sebuah tingkat (T1 sampai T11), tekan Klaim pada tingkat itu, lalu pilih salah satu hadiah atau cair tunai (target x Rp40). Hadiah pasti tanpa undian. Penukaran hanya pada kelipatan target tingkat, tidak ada eceran di bawah 3.000 poin. Bentuk hadiah dapat disesuaikan pada program tahun berikutnya.'],
-    ['Apa yang terjadi pada poin saya setelah klaim?', 'Setiap klaim memotong Poin Reward sebesar target tingkat yang dipilih (misalnya klaim Tingkat 1 memotong 3.000 poin; cair tunai dua kali kelipatan memotong 6.000 poin). Saldo Komisi Anda tidak berubah. Jika klaim ditolak, Poin Reward dikembalikan.'],
+    ['Apa yang terjadi pada poin saya setelah klaim?', 'Setiap klaim memotong Poin Reward sebesar target tingkat yang dipilih (Tingkat 1 = 3.000 poin). Memilih satu hadiah memotong 3.000 poin. Untuk cair tunai Anda memilih jumlah kelipatan: 1 kali memotong 3.000 poin dan menjadi Rp120.000, 2 kali memotong 6.000 poin dan menjadi Rp240.000. Poin tidak otomatis habis: saldo 6.000 poin yang diklaim 1 kali tunai pada Tingkat 1 hanya berkurang 3.000, sisanya tetap. Saldo Komisi Anda tidak berubah. Jika klaim ditolak, Poin Reward dikembalikan.'],
     ['Apakah saldo saya bisa kedaluwarsa?', 'Saldo Komisi (Rupiah) tidak pernah kedaluwarsa dan tetap menjadi hak Anda selama akun mitra tidak diblokir karena kecurangan. Hanya Poin Reward yang berlaku sampai akhir bulan yang sama 12 bulan setelah Approved (lintas tahun, tidak direset 31 Desember), dengan pemakaian poin tertua lebih dulu (FIFO). Dashboard menampilkan peringatan 60 hari sebelumnya beserta rincian per bulan, dan kami mengirim email pengingat tanggal 1 bulan bersangkutan. Bila akun tidak aktif 180 hari, pencairan tunai dikunci tetapi saldo tetap bisa ditukar menjadi Premium.'],
     ['Pengguna membuka tautan dua mitra, siapa yang berlaku?', 'Tautan terakhir yang diklik dalam 30 hari dan sebelum pembayaran pertama yang berlaku. Setelah pembayaran pertama berhasil, ikatan permanen.'],
     ['Bagaimana bila pengguna binaan saya butuh bantuan?', 'Pengguna dapat memakai tombol Bantuan Pusat Guru Hub di profilnya. Pusat membantu lebih dulu dan Anda diberi waktu 7 hari untuk menghubungi pengguna tersebut.'],
-    ['Bagaimana membagi komisi dengan mitra lain (misalnya kepala sekolah juga ingin bagian)?', 'Buka kartu Bagi Hasil di dashboard, masukkan kode mitra rekan, persentase untuk rekan, dan nama sekolah. Setelah rekan menyetujui, pilih kesepakatan itu saat membuat invoice Paket Sekolah dengan kode Anda. Pastikan penerima memang berhak menerima bagian tersebut menurut aturan tempatnya bekerja.'],
+    ['Bagaimana membagi komisi dengan mitra lain?', 'Buka kartu Bagi Hasil di dashboard, masukkan kode mitra rekan, persentase untuk rekan, dan nama sekolah. Setelah rekan menyetujui, pilih kesepakatan itu saat membuat invoice Paket Sekolah dengan kode Anda. Pastikan penerima memang berhak menerima bagian tersebut menurut aturan tempatnya bekerja.'],
     ['Saya salah memasukkan rekening atau ingin berhenti. Apa yang harus dilakukan?', 'Nomor WhatsApp dapat diubah di Pengaturan mitra. Untuk rekening yang salah atau bila ingin berhenti, gunakan tombol Berhenti menjadi mitra di bagian bawah halaman ini lalu daftar ulang dengan data yang benar.'],
     ['Nomor WhatsApp saya berganti, bagaimana?', 'Ubah di bagian Pengaturan mitra. Tombol WhatsApp pada kartu mentor di akun pengguna ikut diperbarui.']
   ];
@@ -7329,7 +7332,7 @@ function mtBagiHtml(d) {
     (x.arah === 'keluar' && (x.status === 'menunggu' || (x.status === 'disetujui' && x.lingkup === 'invoice')) ? '<button class="gh-btn gh-btn-outline" onclick="mtBagiTanggap(\'' + x.id + '\',\'batal\')">Batalkan</button>' : '') + '</div></div>';
   const masuk = L.filter(x => x.arah === 'masuk' && x.status === 'menunggu');
   return '<div class="mt-card" id="mt-bagi"><h3>🤝 Bagi Hasil dengan Mitra Lain' + (masuk.length ? ' (' + masuk.length + ' usulan masuk)' : '') + '</h3>' +
-    '<p class="sub">Contoh: saat menawarkan Paket Sekolah, kepala sekolah atau rekan mitra ingin ikut menerima bagian. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
+    '<p class="sub">Saat menawarkan Paket Sekolah, Anda dapat berbagi bagian dengan mitra lain. Total komisi dan Poin Reward tidak bertambah, hanya dibagi sesuai persentase yang disepakati kedua pihak.</p>' +
     (masuk.length ? masuk.map(item).join('') : '') +
     '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Buat usulan baru</summary><div class="gh-form-grid g2" style="margin-top:10px">' +
     '<div class="gh-fg"><label>Kode mitra rekan</label><input type="text" id="bg-kode" maxlength="24" placeholder="GURU-XXXXX"></div><div class="gh-fg"><label>Bagian untuk rekan (%)</label><input type="number" id="bg-persen" min="5" max="95" value="50"></div>' +
@@ -7398,12 +7401,31 @@ function mkKontakHtml() {
   if (!it.length) return '';
   return '<div class="mt-card"><h3>Hubungi kami</h3><p class="sub">Butuh bantuan langsung atau ingin mengikuti kabar terbaru Guru Hub?</p><div class="mk-links">' + it.map(x => '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener noreferrer" href="' + mtE(x[1]) + '">' + mtE(x[0]) + '</a>').join('') + '</div></div>';
 }
+function mkPembimbingHtml(PB) {
+  if (PB.terikat && PB.mentor) {
+    const wa = PB.mentor.wa ? 'https://wa.me/' + PB.mentor.wa + '?text=' + encodeURIComponent('Halo ' + PB.mentor.nama + ', saya pengguna Guru Hub dan ingin bertanya.') : '';
+    return '<div class="mt-card mk-pb"><h3>Pembimbing Anda</h3><p class="sub"><b>' + mtE(PB.mentor.nama) + '</b> adalah mitra Guru Hub yang mendampingi Anda. Tanyakan cara memakai aplikasi, pembayaran, atau butuh pelatihan. Nama dan email Anda ikut terkirim agar beliau bisa membalas.</p>' +
+      '<div class="gh-fg gh-span"><label>Pertanyaan Anda</label><textarea id="pb-pesan" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;resize:none" placeholder="Tulis pertanyaan atau bimbingan yang Anda butuhkan."></textarea></div>' +
+      '<div class="mt-aksi"><button class="gh-btn gh-btn-primary" id="pb-btn" onclick="mkTanyaPembimbing()">Kirim pertanyaan</button>' + (wa ? '<a class="gh-btn gh-btn-outline" target="_blank" rel="noopener noreferrer" href="' + mtE(wa) + '">Tanya lewat WhatsApp</a>' : '') + '</div><div class="gh-status-msg" id="pb-st"></div></div>';
+  }
+  return '<div class="mt-card mk-pb"><h3>Pembimbing Anda</h3><p class="sub">Anda belum terhubung ke mitra pembimbing. Jika ada mitra yang memperkenalkan Guru Hub, masukkan kode referralnya di halaman Langganan sebelum pembayaran pertama. Untuk bantuan lain, gunakan formulir di bawah atau hubungi tim pusat.</p>' + (typeof ghUiGotoPage === 'function' ? '<button class="gh-btn gh-btn-outline" onclick="ghUiGotoPage(\'langganan\')">Buka halaman Langganan</button>' : '') + '</div>';
+}
+async function mkTanyaPembimbing() {
+  const st = document.getElementById('pb-st'), b = document.getElementById('pb-btn'), v = document.getElementById('pb-pesan').value.trim();
+  if (v.length < 10) { st.className = 'gh-status-msg err'; st.textContent = 'Tulis pertanyaan minimal 10 karakter.'; return; }
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
+  try { await mtPost('pembimbingTanya', { pesan: v }); st.className = 'gh-status-msg ok'; st.textContent = 'Pertanyaan terkirim ke pembimbing Anda. Jawaban biasanya lewat email atau WhatsApp.'; document.getElementById('pb-pesan').value = ''; }
+  catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; }
+  b.disabled = false;
+}
 async function mkMuat() {
   const root = document.getElementById('mk-root'); if (!root) return;
   let L = [];
   try { L = (await mtPost('masukanSaya')).masukan || []; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
   MK_LAMP = [];
-  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Bantuan &amp; Masukan</h2><p>Laporkan kendala, usulkan fitur, atau hubungi tim Guru Hub.</p></div>' +
+  let PB = { terikat: false, mentor: null };
+  try { PB = await mtPost('pembimbingSaya'); } catch (e) {}
+  root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Bantuan &amp; Masukan</h2><p>Tanya pembimbing Anda, laporkan kendala, usulkan fitur, atau hubungi tim Guru Hub.</p></div>' + mkPembimbingHtml(PB) +
     '<div class="mt-card"><h3>Kirim laporan atau usulan</h3><p class="sub">Laporan yang dikonfirmasi pengelola dapat memperoleh apresiasi berupa tambahan akses Premium, sertifikat, dan lencana kontributor, sesuai dampaknya. Hadiah ditebus di menu Hadiah &amp; Apresiasi. Laporan ganda, tidak jelas, atau tidak dapat direproduksi tidak mendapat apresiasi.</p>' +
     '<div class="gh-form-grid g2"><div class="gh-fg"><label>Jenis</label><select id="mk-jenis"><option value="bug">Kendala / kesalahan</option><option value="fitur">Usulan fitur</option></select></div><div class="gh-fg"><label>Halaman terkait (opsional)</label><input type="text" id="mk-hal" maxlength="60" placeholder="mis. Link Ujian"></div>' +
     '<div class="gh-fg gh-span"><label>Judul singkat</label><input type="text" id="mk-judul" maxlength="100"></div>' +
@@ -7444,16 +7466,16 @@ async function mkKirim() {
 
 /* ───── Hadiah & Apresiasi ───── */
 let HD = { tersedia: [], diterima: [], nama: '' };
-function hdIsi(h) { return '<div class="hd-isi">' + (h.hari ? '<span class="hd-chip">Premium +' + h.hari + ' hari</span>' : '') + (h.sertifikat ? '<span class="hd-chip">Sertifikat Apresiasi</span>' : '') + (h.lencana ? '<span class="hd-chip hd-gold">Lencana ' + mtE(h.lencana) + '</span>' : '') + (!h.hari && !h.sertifikat && !h.lencana ? '<span class="hd-chip">Ucapan terima kasih</span>' : '') + '</div>'; }
+function hdIsi(h) { return '<div class="hd-isi">' + (h.hari ? '<span class="hd-chip">Premium +' + h.hari + ' hari</span>' : '') + (h.sertifikat ? '<span class="hd-chip">Sertifikat Apresiasi</span>' : '') + (h.lencana ? '<span class="hd-chip hd-gold">Lencana ' + mtE(h.lencana) + '</span>' : '') + (h.lampiran ? '<span class="hd-chip">Berkas: ' + mtE(h.lampiran) + '</span>' : '') + (!h.hari && !h.sertifikat && !h.lencana && !h.lampiran ? '<span class="hd-chip">Ucapan terima kasih</span>' : '') + '</div>'; }
 async function hdMuat() {
   const root = document.getElementById('hd-root'); if (!root) return;
   try { const j = await mtPost('hadiahSaya'); HD = { tersedia: j.tersedia || [], diterima: j.diterima || [], nama: j.nama || '' }; } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub">' + mtE(e.message) + '</p></div>'; return; }
   const lenc = Array.from(new Set(HD.diterima.map(x => x.lencana).filter(Boolean)));
   root.innerHTML = '<div class="mt-wrap"><div class="mt-hero"><h2>Hadiah &amp; Apresiasi</h2><p>Penghargaan dari tim Guru Hub untuk kontribusi Anda. Berlaku untuk semua pengguna, tidak harus menjadi mitra.</p></div>' +
     '<div class="mt-card"><h3>Tebus kode hadiah</h3><p class="sub">Punya kode hadiah dari tim Guru Hub, workshop, atau acara komunitas? Masukkan di sini.</p><div class="hd-redeem"><input type="text" id="hd-kode" maxlength="24" placeholder="HDY-XXXXXXXX" autocomplete="off" style="text-transform:uppercase"><button class="gh-btn gh-btn-primary" onclick="hdTebus()">Tebus</button></div><div class="gh-status-msg" id="hd-st"></div></div>' +
-    (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
+    (HD.tersedia.length ? '<div class="mt-card"><h3>Hadiah menunggu Anda</h3>' + HD.tersedia.map((h, i) => '<div class="hd-kartu"><div class="hd-judul">' + mtE(h.judul || h.ringkas) + '</div>' + hdIsi(h) + (h.ucapan ? '<p class="hd-ucap">' + mtE(h.ucapan) + '</p>' : '') + '<div class="hd-meta">Berlaku sampai ' + mtTgl(h.berlakuSampai) + '</div><button class="gh-btn gh-btn-primary" onclick="hdTebus(\'' + mtE(h.kode) + '\')">Tebus hadiah ini</button></div>').join('') + '</div>' : '') +
     '<div class="mt-card"><h3>Penghargaan Anda</h3>' + (lenc.length ? '<div class="hd-isi" style="margin-bottom:10px">' + lenc.map(l => '<span class="hd-chip hd-gold">Lencana ' + mtE(l) + '</span>').join('') + '</div>' : '') +
-    (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + (h.sertifikat ? '<div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button></div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
+    (HD.diterima.length ? HD.diterima.map((h, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(h.judul || h.ringkas) + '</b><span class="mt-pill aktif">Diterima</span></div><div class="hd-meta">Ditebus ' + mtTgl(h.tglTebus) + (h.ucapan ? '<br>' + mtE(h.ucapan) : '') + '</div>' + ((h.sertifikat || h.lampiran) ? '<div class="mt-aksi">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" onclick="hdSertifikat(' + i + ')">Lihat sertifikat</button>' : '') + (h.lampiran ? '<button class="gh-btn gh-btn-outline" onclick="hdUnduh(\'' + mtE(h.kode) + '\')">Unduh berkas</button>' : '') + '</div>' : '') + '</div>').join('') : '<p class="sub">Belum ada penghargaan. Kirim laporan kendala atau usulan fitur lewat menu Bantuan &amp; Masukan.</p>') + '</div></div>';
 }
 async function hdTebus(kode) {
   const st = document.getElementById('hd-st'), k = kode || (document.getElementById('hd-kode') || {}).value || '';
@@ -7467,11 +7489,18 @@ function hdSelamat(j) {
   const h = j.hadiah, ov = document.createElement('div'); ov.className = 'hd-ov';
   ov.innerHTML = '<div class="hd-modal" role="dialog" aria-modal="true"><div class="hd-seal">GH</div><h3>Hadiah berhasil ditebus</h3><p class="hd-ucap">' + mtE(h.ucapan || 'Terima kasih atas kontribusi Anda untuk Guru Hub.') + '</p>' + hdIsi(h) +
     (j.premiumSampai ? '<p class="sub" style="margin:10px 0 0">Akses Premium Anda aktif sampai <b>' + mtE(j.premiumSampai) + '</b>.</p>' : '') + (j.info ? '<p class="sub">' + mtE(j.info) + '</p>' : '') +
-    '<div class="mt-aksi" style="justify-content:center;margin-top:14px">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" id="hd-sert">Lihat sertifikat</button>' : '') + '<button class="gh-btn gh-btn-primary" id="hd-tutup">Selesai</button></div></div>';
+    '<div class="mt-aksi" style="justify-content:center;margin-top:14px">' + (h.sertifikat ? '<button class="gh-btn gh-btn-outline" id="hd-sert">Lihat sertifikat</button>' : '') + (h.lampiran ? '<button class="gh-btn gh-btn-outline" id="hd-unduh">Unduh berkas</button>' : '') + '<button class="gh-btn gh-btn-primary" id="hd-tutup">Selesai</button></div></div>';
   document.body.appendChild(ov);
   ov.querySelector('#hd-tutup').onclick = () => ov.remove();
+  const ub = ov.querySelector('#hd-unduh'); if (ub) ub.onclick = () => hdUnduh(h.kode);
   const sb = ov.querySelector('#hd-sert'); if (sb) sb.onclick = () => { ov.remove(); hdCetak(h); };
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
+async function hdUnduh(kode) {
+  try {
+    const j = await mtPost('hadiahUnduh', { kode: kode }), by = Uint8Array.from(atob(j.data), c => c.charCodeAt(0)), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([by], { type: j.mime })); a.download = j.nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { mtToast(e.message); }
 }
 function hdSertifikat(i) { hdCetak(HD.diterima[i]); }
 function hdCetak(h) {
@@ -7492,9 +7521,13 @@ function nfWaktu(iso) { const t = Date.parse(iso); if (!t) return ''; const d = 
 function nfPasangLonceng() {
   document.querySelectorAll('.nf-slot').forEach(function (s) { if (!s.firstElementChild) { s.outerHTML = '<button type="button" class="nf-bell" aria-label="Notifikasi" title="Notifikasi" onclick="nfToggle(event,this)">' + NF_IKON + '<span class="nf-badge" hidden>0</span></button>'; } });
 }
-function nfDibaca(it) { return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca; }
+/* Item "perlu tindakan" (virtual) dianggap sudah dilihat selama isinya tidak berubah; kalau jumlahnya berubah, muncul lagi. */
+function nfDibaca(it) {
+  if (it.virtual) return (nfLs('gh_nf_vread_v1', {}))[it.id] === it.isi;
+  return it.siaran ? (nfLs(NF.bacaKey, []).indexOf(it.id) >= 0) : !!it.dibaca;
+}
 function nfHitung() {
-  let n = 0; NF.items.forEach(function (it) { if (it.virtual || !nfDibaca(it)) n++; });
+  let n = 0; NF.items.forEach(function (it) { if (!nfDibaca(it)) n++; });
   NF.belum = n;
   document.querySelectorAll('.nf-badge').forEach(function (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; });
   try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {}
@@ -7531,7 +7564,7 @@ function nfPop() { let p = document.getElementById('nf-pop'); if (!p) { p = docu
 function nfIsi() {
   const p = nfPop(); const izin = ('Notification' in window) ? Notification.permission : 'unsupported';
   const L = NF.items.map(function (it, i) {
-    const baru = it.virtual || !nfDibaca(it);
+    const baru = !nfDibaca(it);
     return '<button type="button" class="nf-it' + (baru ? ' nf-baru' : '') + (it.virtual ? ' nf-adm' : '') + '" onclick="nfKlik(' + i + ')"><b>' + nfEsc(it.judul) + '</b><span>' + nfEsc(it.isi) + '</span>' + (it.virtual ? '' : '<small>' + nfWaktu(it.tgl) + '</small>') + '</button>';
   }).join('');
   p.innerHTML = '<div class="nf-hd"><span>Notifikasi</span><button type="button" onclick="nfBacaSemua()">Tandai semua dibaca</button></div><div class="nf-list">' + (L || '<div class="nf-kosong">Belum ada notifikasi.</div>') + '</div><div class="nf-ft"><span>' + (izin === 'granted' ? 'Pemberitahuan perangkat aktif' : '') + '</span>' + (izin === 'default' ? '<button type="button" onclick="nfIzin()">Aktifkan pemberitahuan perangkat</button>' : (izin === 'denied' ? '<span>Diblokir di pengaturan browser</span>' : '')) + '</div>';
@@ -7551,6 +7584,9 @@ function nfTutup() { NF.tampil = false; const p = document.getElementById('nf-po
 document.addEventListener('click', function (e) { if (NF.tampil && !e.target.closest('#nf-pop') && !e.target.closest('.nf-bell')) nfTutup(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nfTutup(); });
 async function nfTandai(ids, semua) {
+  const vr = nfLs('gh_nf_vread_v1', {});
+  NF.items.forEach(function (i) { if (i.virtual && (semua || ids.indexOf(i.id) >= 0)) vr[i.id] = i.isi; });
+  nfLsSet('gh_nf_vread_v1', vr);
   const siar = NF.items.filter(function (i) { return i.siaran && (semua || ids.indexOf(i.id) >= 0); }).map(function (i) { return i.id; });
   if (siar.length) nfLsSet(NF.bacaKey, Array.from(new Set(nfLs(NF.bacaKey, []).concat(siar))).slice(-300));
   NF.items.forEach(function (i) { if (!i.virtual && (semua || ids.indexOf(i.id) >= 0)) i.dibaca = true; });
@@ -7562,7 +7598,7 @@ function nfBacaSemua() { return nfTandai([], true); }
 async function nfKlik(i) {
   const it = NF.items[i]; if (!it) return;
   nfTutup();
-  if (!it.virtual) nfTandai([it.id]);
+  nfTandai([it.id]);
   if (it.tujuan) await nfNavigasi(it.tujuan);
 }
 async function nfNavigasi(t) { if (typeof window.nfNavigasiHost === 'function') return window.nfNavigasiHost(t); }
@@ -7598,6 +7634,12 @@ window.nfNavigasiHost = async function (t) {
   } else if (t.indexOf('kendali:') === 0) { window.open(GH_URL_KENDALI + '#' + t.slice(8), '_blank'); }
 };
 (function () { try { const g = new URLSearchParams(location.search).get('go'); if (g && /^[a-z]+$/.test(g)) { let n = 0; const c = setInterval(function () { n++; const ap = document.getElementById('gh-screen-app'); if (ap && ap.style.display !== 'none') { clearInterval(c); ghUiGotoPage(g); } if (n > 60) clearInterval(c); }, 1000); } } catch (e) {} })();
+function ghBukaKendali() { try { ghUiCloseSidebar(); } catch (e) {} window.open(GH_URL_KENDALI, '_blank'); }
+document.addEventListener('nf-muat', function () {
+  const p = NF.peran || {}, ok = !!(p.admin || p.pengelola || p.pemegang), el = document.getElementById('gh-nav-kendali'), n = document.getElementById('gh-nav-kendali-n');
+  if (el) el.style.display = ok ? '' : 'none';
+  if (n) { n.textContent = NF.perluTindakan || ''; n.hidden = !(ok && NF.perluTindakan); }
+});
 window.addEventListener('load', nfMulai);
 
 </script>
