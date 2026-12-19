@@ -50,7 +50,7 @@
     color-scheme: dark;
   }
 .gh-fg { margin-bottom:12px; min-width:0; } .gh-fg label { display:block; font-size:11.5px; font-weight:700; color:var(--gray-mid); text-transform:uppercase; letter-spacing:.02em; margin-bottom:5px; }
-.gh-fg input[type=text], .gh-fg input[type=number], .gh-fg input[type=date], .gh-fg input[type=password] { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); font-size:14px; color:var(--gray-dark); background:var(--white); font-family:inherit; min-height:42px; }
+.gh-fg input[type=text], .gh-fg input[type=number], .gh-fg input[type=date], .gh-fg input[type=password], .gh-fg input[type=datetime-local] { width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid var(--gray-line); border-radius:var(--r-md); font-size:14px; color:var(--gray-dark); background:var(--white); font-family:inherit; min-height:42px; }
 .gh-fg input:focus { outline:none; border-color:var(--blue-main); }
 .gh-form-grid { display:grid; gap:12px; margin-bottom:12px; } .gh-form-grid .gh-fg { margin-bottom:0; } .gh-form-grid.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .gh-form-grid .gh-span { grid-column:1 / -1; }
 @media (max-width:560px) { .gh-form-grid.g2 { grid-template-columns:minmax(0,1fr); } }
@@ -248,7 +248,7 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
 .kd-cek { display:flex; align-items:center; gap:8px; margin:6px 0 10px; font-size:13.5px; }
 .kd-ringkas { margin:6px 0 12px; padding:10px 12px; border-radius:10px; background:var(--blue-pale); font-size:13px; line-height:1.5; }
 .kd-info ul { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--gray-mid); } .kd-info li { margin-bottom:5px; }
-.kd-boks input[type=text], .kd-boks input[type=number], .kd-boks input[type=date], .kd-boks input[type=password], .kd-boks select { width:100%; box-sizing:border-box; }
+.kd-boks input[type=text], .kd-boks input[type=number], .kd-boks input[type=date], .kd-boks input[type=password], .kd-boks input[type=datetime-local], .kd-boks select { width:100%; box-sizing:border-box; }
 .kd-boks .sub { font-size:13px; color:var(--gray-mid); margin:0 0 10px; line-height:1.5; font-weight:400; }
 .kd-boks select { padding:9px 11px; border:1.5px solid var(--gray-line); border-radius:9px; background:var(--white); color:var(--gray-dark); font-family:inherit; font-size:14px; }
 .kd-boks input[type=file] { font-size:13px; max-width:100%; }
@@ -322,6 +322,7 @@ body { margin:0; background:var(--gray-bg); color:var(--gray-dark); font-family:
     <div id="mt-root" style="display:none"></div>
     <div id="kd-lap" style="display:none"><span id="who" hidden></span><div id="app"><div id="pane"></div></div></div>
     <div id="kd-siaran" style="display:none"></div>
+    <div id="kd-jejak" style="display:none"></div>
     <div id="kd-hadiah" style="display:none"></div>
   </main>
 </div>
@@ -1381,7 +1382,7 @@ const KD_TAB_MITRA = ['ringkasan', 'cair', 'mitra', 'hadiah', 'kolab', 'bantuan'
 function kdSet(id, h) { const e = document.getElementById(id); if (e) e.innerHTML = h; }
 function kdMenu() {
   const p = KD.m.peran, M = [];
-  if (p.admin) M.push({ sek: 'Admin', cls: 'adm', it: [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah & percobaan'], ['siaran', 'Siaran notifikasi']] });
+  if (p.admin) M.push({ sek: 'Admin', cls: 'adm', it: [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah & percobaan'], ['siaran', 'Siaran notifikasi'], ['jejak', 'Jejak aktivitas admin']] });
   if (p.pengelola) M.push({ sek: 'Pengelola', cls: 'png', it: [['kelola', 'Kelola laporan & biaya'], ['akses', 'Akses pemegang saham'], ['audit', 'Audit & integritas']] });
   if (p.pemegang) M.push({ sek: 'Laporan keuangan', cls: 'phs', it: [['laporan', 'Laporan terbit']] });
   return M;
@@ -1391,17 +1392,17 @@ function kdGambarNav() {
   kdSet('kd-peran', (peran.admin ? '<span class="kd-sec"><i class="adm">ADMIN</i></span>' : '') + (peran.pengelola ? '<span class="kd-sec"><i class="png">PENGELOLA</i></span>' : '') + (peran.pemegang && !peran.pengelola ? '<span class="kd-sec"><i class="phs">PEMEGANG SAHAM' + (peran.saham ? ' ' + peran.saham + '%' : '') + '</i></span>' : ''));
   kdSet('kd-side', kdMenu().map(function (g) { return '<div class="kd-sec">' + g.sek + ' <i class="' + g.cls + '">' + (g.cls === 'adm' ? 'staf' : g.cls === 'png' ? 'pengelola saja' : 'baca saja') + '</i></div>' + g.it.map(function (x) { return '<button type="button" class="kd-nav" id="kdn-' + x[0] + '" onclick="kdBuka(\'' + x[0] + '\')">' + x[1] + '<span class="kd-n" id="kdc-' + x[0] + '" hidden></span></button>'; }).join(''); }).join(''));
 }
-function kdAkses(h) { const p = KD.m.peran; if (['mitra', 'masukan', 'kodehadiah', 'siaran'].indexOf(h) >= 0) return p.admin; if (['kelola', 'akses', 'audit'].indexOf(h) >= 0) return p.pengelola; if (h === 'laporan') return p.pemegang; return false; }
+function kdAkses(h) { const p = KD.m.peran; if (['mitra', 'masukan', 'kodehadiah', 'siaran', 'jejak'].indexOf(h) >= 0) return p.admin; if (['kelola', 'akses', 'audit'].indexOf(h) >= 0) return p.pengelola; if (h === 'laporan') return p.pemegang; return false; }
 async function kdBuka(h, sub) {
   if (!KD.m) return;
   if (MT_TAB_ALIAS[h]) { sub = MT_TAB_ALIAS[h]; h = 'mitra'; }
   if (!kdAkses(h)) { h = KD.m.peran.admin ? 'mitra' : 'laporan'; }
   KD.sek = h; kdLihatTugas(h === 'masukan' ? 'masukan' : (h === 'mitra' ? 'mitra' : ''));
   document.querySelectorAll('.kd-nav').forEach(function (b) { b.classList.toggle('on', b.id === 'kdn-' + h); });
-  ['mt-root', 'kd-lap', 'kd-siaran', 'kd-hadiah'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+  ['mt-root', 'kd-lap', 'kd-siaran', 'kd-hadiah', 'kd-jejak'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
   document.getElementById('kd-side').classList.remove('on'); document.getElementById('kd-scrim').classList.remove('on');
   try { history.replaceState(null, '', '#' + h + (sub ? ':' + sub : '')); } catch (e) {}
-  const judul = { mitra: 'Mitra & keuangan mitra', masukan: 'Laporan bug & usulan fitur', kodehadiah: 'Kode hadiah & percobaan', siaran: 'Siaran notifikasi', kelola: 'Kelola laporan & biaya', akses: 'Akses pemegang saham', audit: 'Audit & integritas data', laporan: 'Laporan keuangan' }[h];
+  const judul = { mitra: 'Mitra & keuangan mitra', masukan: 'Laporan bug & usulan fitur', kodehadiah: 'Kode hadiah & percobaan', siaran: 'Siaran notifikasi', jejak: 'Jejak aktivitas admin', kelola: 'Kelola laporan & biaya', akses: 'Akses pemegang saham', audit: 'Audit & integritas data', laporan: 'Laporan keuangan' }[h];
   document.getElementById('kd-judul').textContent = judul;
   document.getElementById('kd-sub').textContent = { mitra: 'Pencairan, mitra, hadiah promo, Bagi Hasil, Ikat Khusus.', masukan: 'Tinjau laporan pengguna, beri status dan imbalan.', kodehadiah: 'Satu pintu untuk semua kode: hadiah dan percobaan Premium.', siaran: 'Kirim pengumuman ke semua pengguna.', kelola: 'Input biaya, terbitkan laporan bulanan.', akses: 'Siapa yang boleh melihat laporan terbit.', audit: 'Catatan akses dan pemeriksaan rantai hash.', laporan: 'Laporan bulanan yang sudah diterbitkan pengelola.' }[h];
   if (h === 'mitra') {
@@ -1412,6 +1413,7 @@ async function kdBuka(h, sub) {
     return;
   }
   if (h === 'kodehadiah') { document.getElementById('kd-hadiah').style.display = ''; await kdHadiahGambar(); return; }
+  if (h === 'jejak') { document.getElementById('kd-jejak').style.display = ''; await kdJejak(); return; }
   if (h === 'siaran') { document.getElementById('kd-siaran').style.display = ''; kdSiaranGambar(); return; }
   const L = document.getElementById('kd-lap'); L.style.display = '';
   document.getElementById('pane').innerHTML = '<p class="sub">Memuat...</p>';
@@ -1433,22 +1435,55 @@ async function kdLapSiap() {
     } catch (e) { document.getElementById('pane').innerHTML = '<div class="card"><p class="msg err">' + E(e.message) + '</p></div>'; }
   } else { KD.lapSiap = true; }
 }
-function kdSiaranGambar() {
-  document.getElementById('kd-siaran').innerHTML = '<div class="kd-boks"><h3>Kirim siaran ke semua pengguna</h3><p class="sub">Muncul di lonceng notifikasi semua pengguna Guru Hub. Isi sampai 400 karakter, tampil utuh. Maksimal 3 siaran per 6 jam.</p>' +
+const SR = { daftar: [], edit: null };
+function kdIsoLokal(iso) { if (!iso) return ''; const d = new Date(iso), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function kdWaktuFmt(iso) { if (!iso) return '-'; return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+async function kdSiaranGambar() {
+  const box = document.getElementById('kd-siaran');
+  box.innerHTML = '<div class="kd-boks kd-info"><h3>Cara kerja siaran</h3><ul><li><b>Kirim sekarang</b> atau <b>jadwalkan</b> (maksimal 60 hari ke depan). Siaran terjadwal muncul otomatis di lonceng semua pengguna pada waktunya.</li><li><b>Waktu berakhir</b> (opsional): setelah itu siaran hilang sendiri dari lonceng.</li><li><b>Ubah</b> memperbaiki teks tanpa memunculkan penanda baru. Pilih <b>kirim ulang</b> bila ingin pengguna diberi tahu lagi.</li><li><b>Tarik</b> menyembunyikan siaran (bisa ditayangkan lagi). <b>Hapus</b> menghilangkannya permanen. Semua tindakan tercatat di Jejak aktivitas.</li></ul></div><div class="kd-boks" id="sr-form"></div><div class="kd-boks"><h3>Daftar siaran</h3><div id="sr-daftar"><p class="sub">Memuat...</p></div></div>';
+  kdSiarForm();
+  try { const j = await mtPost('notifSiarDaftar', {}); SR.daftar = j.daftar; kdSiarDaftar(); } catch (e) { document.getElementById('sr-daftar').innerHTML = '<p class="gh-status-msg err">' + E(e.message) + '</p>'; }
+}
+function kdSiarForm() {
+  const x = SR.edit, f = document.getElementById('sr-form');
+  f.innerHTML = '<h3>' + (x ? 'Ubah siaran' : 'Siaran baru') + '</h3><p class="sub">Muncul di lonceng semua pengguna Guru Hub. Isi sampai 400 karakter, tampil utuh. Siaran baru maksimal 3 per 6 jam.</p>' +
     '<div class="gh-fg"><label>Judul</label><input type="text" id="sr-j" maxlength="80"></div><div class="gh-fg"><label>Isi pesan</label><textarea id="sr-i" rows="5" maxlength="400" class="kd-ta" oninput="kdSiarHitung()"></textarea><div class="kd-hitung" id="sr-n">0 / 400</div></div>' +
     '<div class="gh-fg"><label>Tujuan saat diklik</label><select id="sr-t"><option value="">Tidak ada (hanya info)</option><option value="page:langganan">Halaman Langganan</option><option value="page:hadiah">Hadiah &amp; Apresiasi</option><option value="page:masukan">Bantuan &amp; Masukan</option><option value="page:mitra">Program Mitra</option><option value="page:premium">Alat Premium</option></select></div>' +
-    '<button type="button" class="gh-btn gh-btn-primary" onclick="kdSiarKirim(this)">Kirim siaran</button><div class="gh-status-msg" id="sr-st"></div></div>';
+    '<div class="kd-g2"><div class="gh-fg"><label>Tayang pada (kosong = sekarang)</label><input type="datetime-local" id="sr-tay"></div><div class="gh-fg"><label>Berakhir pada (opsional)</label><input type="datetime-local" id="sr-akh"></div></div>' +
+    (x ? '<label class="kd-cek"><input type="checkbox" id="sr-ulang"> Kirim ulang sebagai siaran baru (pengguna diberi tahu lagi)</label>' : '') +
+    '<button type="button" class="gh-btn gh-btn-primary" onclick="kdSiarKirim(this)">' + (x ? 'Simpan perubahan' : 'Kirim / jadwalkan') + '</button> ' + (x ? '<button type="button" class="gh-btn gh-btn-outline" onclick="kdSiarBatal()">Batal</button>' : '') + '<div class="gh-status-msg" id="sr-st"></div>';
+  if (x) { document.getElementById('sr-j').value = x.judul; document.getElementById('sr-i').value = x.isi; document.getElementById('sr-t').value = x.tujuan || ''; document.getElementById('sr-tay').value = kdIsoLokal(x.tayang); document.getElementById('sr-akh').value = kdIsoLokal(x.berakhir); kdSiarHitung(); }
 }
+function kdSiarDaftar() {
+  const w = { tayang: 'aktif', terjadwal: 'diajukan', berakhir: 'ditolak', ditarik: 'ditolak' }, lab = { tayang: 'Tayang', terjadwal: 'Terjadwal', berakhir: 'Berakhir', ditarik: 'Ditarik' };
+  document.getElementById('sr-daftar').innerHTML = SR.daftar.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><thead><tr><th>Siaran</th><th>Tayang</th><th>Berakhir</th><th>Status</th><th></th></tr></thead><tbody>' + SR.daftar.map(function (x, i) {
+    return '<tr><td><b>' + E(x.judul) + '</b><div class="sub">' + E(x.isi.length > 90 ? x.isi.slice(0, 90) + '...' : x.isi) + '</div></td><td>' + kdWaktuFmt(x.tayang) + '</td><td>' + (x.berakhir ? kdWaktuFmt(x.berakhir) : '-') + '</td><td><span class="mt-pill ' + w[x.status] + '">' + lab[x.status] + '</span></td><td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="kdSiarEdit(' + i + ')">Ubah</button><button class="gh-btn gh-btn-outline" onclick="kdSiarTarik(' + i + ')">' + (x.status === 'ditarik' ? 'Tayangkan' : 'Tarik') + '</button><button class="gh-btn gh-btn-outline" onclick="kdSiarHapus(' + i + ')">Hapus</button></div></td></tr>';
+  }).join('') + '</tbody></table></div>' : '<p class="sub">Belum ada siaran.</p>';
+}
+function kdSiarEdit(i) { SR.edit = SR.daftar[i]; kdSiarForm(); document.getElementById('sr-form').scrollIntoView({ behavior: 'smooth' }); }
+function kdSiarBatal() { SR.edit = null; kdSiarForm(); }
+async function kdSiarTarik(i) { const x = SR.daftar[i]; try { await mtPost('notifSiarTarik', { id: x.id, aktif: x.status === 'ditarik' }); await kdSiaranGambar(); } catch (e) { alert(e.message); } }
+async function kdSiarHapus(i) { const x = SR.daftar[i]; if (!confirm('Hapus permanen siaran ini?\n\n' + x.judul)) return; try { await mtPost('notifSiarHapus', { id: x.id }); SR.edit = null; await kdSiaranGambar(); } catch (e) { alert(e.message); } }
 async function kdSiarKirim(b) {
   const j = document.getElementById('sr-j').value.trim(), i = document.getElementById('sr-i').value.trim(), t = document.getElementById('sr-t').value, st = document.getElementById('sr-st');
+  const tay = document.getElementById('sr-tay').value, akh = document.getElementById('sr-akh').value, x = SR.edit;
   if (j.length < 5 || i.length < 5) { st.className = 'gh-status-msg err'; st.textContent = 'Judul dan isi minimal 5 karakter.'; return; }
-  if (!confirm('Kirim siaran ini ke SEMUA pengguna?\n\n' + j)) return;
-  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Mengirim...';
-  try { await mtPost('notifSiar', { judul: j, isi: i, tujuan: t }); st.textContent = 'Siaran terkirim. Siaran lama berjudul sama otomatis ditarik.'; document.getElementById('sr-j').value = ''; document.getElementById('sr-i').value = ''; }
-  catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; }
-  b.disabled = false;
+  const ulang = x && document.getElementById('sr-ulang').checked;
+  if (!x && !confirm((tay ? 'Jadwalkan' : 'Kirim') + ' siaran ini ke SEMUA pengguna?\n\n' + j)) return;
+  b.disabled = true; st.className = 'gh-status-msg'; st.textContent = 'Menyimpan...';
+  const data = { judul: j, isi: i, tujuan: t, tayang: tay ? new Date(tay).toISOString() : '', berakhir: akh ? new Date(akh).toISOString() : '' };
+  try {
+    if (x) await mtPost('notifSiarUbah', Object.assign({ id: x.id, kirimUlang: !!ulang }, data)); else await mtPost('notifSiar', data);
+    SR.edit = null; await kdSiaranGambar();
+    const s2 = document.getElementById('sr-st'); if (s2) { s2.className = 'gh-status-msg ok'; s2.textContent = x ? 'Perubahan tersimpan.' : (tay ? 'Siaran dijadwalkan.' : 'Siaran terkirim.'); }
+  } catch (e) { st.className = 'gh-status-msg err'; st.textContent = e.message; b.disabled = false; }
 }
 function kdSiarHitung() { const v = document.getElementById('sr-i').value.length; document.getElementById('sr-n').textContent = v + ' / 400'; }
+async function kdJejak() {
+  const box = document.getElementById('kd-jejak'); box.innerHTML = '<div class="kd-boks"><h3>Jejak aktivitas admin</h3><p class="sub">200 tindakan terakhir: siapa melakukan apa dan kapan (siaran, kode hadiah dan percobaan). Catatan ini tidak bisa diubah dari aplikasi.</p><div id="jj-isi"><p class="sub">Memuat...</p></div></div>';
+  try { const j = await mtPost('notifJejak', {}); document.getElementById('jj-isi').innerHTML = j.log.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><thead><tr><th>Waktu</th><th>Admin</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody>' + j.log.map(function (x) { return '<tr><td>' + kdWaktuFmt(x.waktu) + '</td><td>' + E(x.email) + '</td><td><b>' + E(x.aksi) + '</b></td><td>' + E(x.rincian) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Belum ada aktivitas tercatat.</p>'; }
+  catch (e) { document.getElementById('jj-isi').innerHTML = '<p class="gh-status-msg err">' + E(e.message) + '</p>'; }
+}
 function kdBagianTugas(it) { return /^kendali:masukan/.test(it.tujuan) ? 'masukan' : 'mitra'; }
 function kdTandaiTugas() {
   const hit = { mitra: 0, masukan: 0 };
@@ -1566,7 +1601,7 @@ function khDaftar() {
   const L = KH.daftar, pill = s => s === 'tersedia' ? 'aktif' : (s === 'dicabut' || s === 'berakhir' ? 'ditolak' : 'diajukan');
   document.getElementById('kh-daftar').innerHTML = L.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Kode</th><th>Isi</th><th>Untuk</th><th class="r">Dipakai</th><th>Berlaku</th><th>Status</th><th></th></tr>' + L.map((x, i) =>
     '<tr><td><b>' + khE(x.kode) + '</b><div class="sub">' + (x.jenis === 'percobaan' ? 'Percobaan' : 'Hadiah') + '</div></td><td>' + khE(x.judul || x.ringkas) + '<div class="sub">' + khE(x.ringkas) + '</div></td><td>' + (x.jenis === 'percobaan' ? 'Pengguna baru<div class="sub">' + (x.mitra ? 'terikat mitra ' + khE(x.mitra) : 'tanpa mitra') + '</div>' : x.audiens === 'umum' ? 'Banyak pengguna<div class="sub">' + khE(KH.meta.syarat[x.syarat] || '') + ' · ' + (x.penyaluran === 'rahasia' ? 'rahasia' : 'notifikasi') + '</div>' : khE(x.email)) + '</td><td class="r">' + x.terpakai + (x.jenis === 'percobaan' && !x.kuota ? '' : '/' + x.kuota) + '</td><td>' + khTgl(x.berlakuSampai) + '</td><td><span class="mt-pill ' + pill(x.status) + '">' + khE(x.status) + '</span></td>' +
-    '<td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="khSalin(' + i + ')">Salin</button>' + '<button class="gh-btn gh-btn-outline" onclick="khPenebus(' + i + ')">Penebus</button>' + (x.jenis === 'percobaan' && x.status === 'dicabut' ? '<button class="gh-btn gh-btn-outline" onclick="khAktif(' + i + ')">Aktifkan</button>' : '') + (x.status === 'tersedia' ? '<button class="gh-btn gh-btn-outline" onclick="khCabut(' + i + ')">Cabut</button>' : '') + '</div></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode hadiah.</p>';
+    '<td><div class="mt-aksi"><button class="gh-btn gh-btn-outline" onclick="khSalin(' + i + ')">Salin</button>' + '<button class="gh-btn gh-btn-outline" onclick="khPenebus(' + i + ')">Penebus</button>' + '<button class="gh-btn gh-btn-outline" onclick="khUbah(' + i + ')">Ubah</button>' + (x.jenis === 'percobaan' && x.status === 'dicabut' ? '<button class="gh-btn gh-btn-outline" onclick="khAktif(' + i + ')">Aktifkan</button>' : '') + (x.status === 'tersedia' ? '<button class="gh-btn gh-btn-outline" onclick="khCabut(' + i + ')">Cabut</button>' : '') + '</div></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada kode hadiah.</p>';
 }
 function khSalin(i) { const k = KH.daftar[i].kode; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => mtToast('Kode disalin: ' + k)).catch(() => prompt('Salin kode ini:', k)); }
 async function khPenebus(i) {
@@ -1575,6 +1610,16 @@ async function khPenebus(i) {
 }
 async function khAktif(i) { try { await mtPost('hadiahAdminCabut', { kode: KH.daftar[i].kode, aktif: true }); await kdHadiahGambar(); } catch (e) { alert(e.message); } }
 async function khCabut(i) { const x = KH.daftar[i]; if (!confirm('Cabut kode ' + x.kode + '?\n\nKode tidak bisa ditebus lagi. Yang sudah menebus (' + x.terpakai + ' akun) tetap memiliki hadiahnya.')) return; try { await mtPost('hadiahAdminCabut', { kode: x.kode }); await kdHadiahGambar(); } catch (e) { alert(e.message); } }
+
+async function khUbah(i) {
+  const x = KH.daftar[i];
+  const kuota = prompt('Kuota baru untuk ' + x.kode + (x.jenis === 'percobaan' ? ' (0 = tanpa batas)' : '') + '. Kosongkan bila tidak diubah. Saat ini: ' + x.kuota + ', terpakai: ' + x.terpakai, '');
+  if (kuota === null) return;
+  const tgl = prompt('Berlaku sampai (format TTTT-BB-HH, mis. 2027-03-31). Kosongkan bila tidak diubah.', '');
+  if (tgl === null) return;
+  if (kuota.trim() === '' && tgl.trim() === '') return;
+  try { await mtPost('hadiahAdminUbah', { kode: x.kode, kuota: kuota.trim(), berlakuSampai: tgl.trim() }); await kdHadiahGambar(); } catch (e) { alert(e.message); }
+}
 
 </script>
 </body>
