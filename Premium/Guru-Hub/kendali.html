@@ -579,15 +579,20 @@ async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
   root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
   try {
-    const [c, m, pr, kb, bp, rg, ik] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan'), mtPost('adminIkatDaftar')]);
-    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan; MT.adm.ikat = ik.permintaan || [];
+    const B = mtBagian(), kosong = Promise.resolve({});
+    const [c, m, pr, kb, bp, rg, ik] = await Promise.all([B('cair') ? mtPost('adminCairDaftar') : kosong, B('mitra') ? mtPost('adminMitra') : kosong, (B('promo') || B('klaim')) ? mtPost('adminPromo') : kosong, B('kolab') ? mtPost('adminKolabDaftar') : kosong, B('bantuan') ? mtPost('adminBantuanDaftar') : kosong, B('ringkasan') ? mtPost('adminRingkasan') : kosong, B('ikat') ? mtPost('adminIkatDaftar') : kosong]);
+    MT.adm.cair = c.pencairan || []; MT.adm.mitra = m.mitra || []; MT.adm.promo = pr.klaim ? pr : null; MT.adm.kolab = kb.kolab || []; MT.adm.bantuan = bp.bantuan || []; MT.adm.rg = rg.ringkasan || null; MT.adm.ikat = ik.permintaan || [];
+    const tb = mtAdminTabBoleh(); if (tb.indexOf(MT.adm.tab) < 0) MT.adm.tab = tb[0] || 'mitra';
   } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
   mtAdminGambar();
 }
+function mtBagian() { const p = (window.KD && KD.m && KD.m.peran) ? KD.m.peran : null; return function (b) { return !p || p.admin || (p.bagian || []).indexOf(b) >= 0; }; }
+function mtAdminTabBoleh() { const B = mtBagian(), o = []; if (B('ringkasan')) o.push('ringkasan'); if (B('cair')) o.push('cair'); if (B('mitra')) o.push('mitra'); if (B('promo') || B('klaim')) o.push('hadiah'); if (B('kolab')) o.push('kolab'); if (B('bantuan')) o.push('bantuan'); if (B('ikat')) o.push('ikat'); if (!window.KD || !KD.m || KD.m.peran.admin) o.push('pindah'); return o; }
 function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tabs0 = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tbb = mtAdminTabBoleh(); const tabs = tabs0.filter(t => tbb.indexOf(t[0]) >= 0);
   let isi = '';
   if (A.tab === 'ringkasan') isi = mtAdminRingkasanHtml(A);
   else if (A.tab === 'cair') {
@@ -1264,10 +1269,11 @@ function ringkas(i, judul, pill) {
   const bk = Object.keys(i.biayaOperasional || {});
   return '<div class="card"><h3>' + E(judul) + ' ' + (pill || '') + '</h3><div class="grid">' +
     '<div class="stat"><div class="l">Pendapatan</div><div class="n">' + Rp(i.pendapatan.total) + '</div></div><div class="stat"><div class="l">Komisi mitra</div><div class="n">' + Rp(i.komisiMitra) + '</div></div>' +
-    '<div class="stat"><div class="l">Biaya operasional</div><div class="n">' + Rp(i.totalBiayaOperasional) + '</div></div><div class="stat"><div class="l">Laba bersih</div><div class="n ' + (i.labaBersih < 0 ? 'neg' : 'pos') + '">' + Rp(i.labaBersih) + '</div></div></div>' +
+    '<div class="stat"><div class="l">Biaya operasional</div><div class="n">' + Rp(i.totalBiayaOperasional) + '</div></div><div class="stat"><div class="l">' + (i.labaDapatDibagi !== undefined ? 'Laba dapat dibagi' : 'Laba bersih') + '</div><div class="n ' + ((i.labaDapatDibagi !== undefined ? i.labaDapatDibagi : i.labaBersih) < 0 ? 'neg' : 'pos') + '">' + Rp(i.labaDapatDibagi !== undefined ? i.labaDapatDibagi : i.labaBersih) + '</div></div></div>' +
     '<div class="tw"><table>' + baris('Pendapatan langganan individu (' + i.pendapatan.trxB2C + ' transaksi)', Rp(i.pendapatan.b2c)) + baris('Pendapatan Paket Sekolah (' + i.pendapatan.invoiceB2B + ' invoice)', Rp(i.pendapatan.b2b)) +
     baris('Komisi mitra yang timbul', '-' + Rp(i.komisiMitra)) + bk.map(k => baris('Biaya: ' + k, '-' + Rp(i.biayaOperasional[k]))).join('') + baris('Laba bersih', Rp(i.labaBersih), i.labaBersih < 0) +
-    baris('Dividen dibagikan', Rp(i.dividen)) + baris('Setoran modal', Rp(i.modalMasuk)) + baris('Komisi dicairkan ke mitra (arus kas)', Rp(i.pencairanDibayar)) + baris('Poin Reward diterbitkan (belum bernilai uang sampai diklaim)', (+i.poinRewardDiterbitkan || 0).toLocaleString('id-ID') + ' poin') + '</table></div>' +
+    (i.labaDapatDibagi !== undefined ? baris('Beban poin reward (poin diterbitkan x Rp40)', '-' + Rp(i.poin.beban)) + baris('Pembalikan poin (kedaluwarsa, dilepas, ditukar hadiah non-tunai)', '+' + Rp(i.poin.pembalikan)) + baris('Laba Dapat Dibagi (LDD)', Rp(i.labaDapatDibagi), i.labaDapatDibagi < 0) + (i.rugiDibawaMasuk ? baris('Rugi periode lalu yang dibawa', Rp(i.rugiDibawaMasuk), true) : '') + baris('Dana cadangan (' + i.cadanganPersen + '%)', '-' + Rp(i.danaCadangan)) + baris('Dividen dapat dibagi', Rp(i.dividenDapatDibagi)) : '') +
+    baris('Dividen dibayarkan', Rp(i.dividen)) + baris('Setoran modal', Rp(i.modalMasuk)) + baris('Komisi dicairkan ke mitra (arus kas)', Rp(i.pencairanDibayar)) + baris('Poin Reward diterbitkan (belum bernilai uang sampai diklaim)', (+i.poinRewardDiterbitkan || 0).toLocaleString('id-ID') + ' poin') + '</table></div>' +
     (i.liabilitasSaatTerbit ? '<p class="sub" style="margin-top:10px">Kewajiban kepada mitra saat laporan diterbitkan: Saldo Komisi ' + Rp(i.liabilitasSaatTerbit.saldoKomisi) + ' + Poin Reward ' + (+i.liabilitasSaatTerbit.poinReward).toLocaleString('id-ID') + ' poin (nilai maksimum ' + Rp(i.liabilitasSaatTerbit.nilaiPoinReward) + ' bila seluruhnya ditunaikan) · ' + i.liabilitasSaatTerbit.mitraAktif + ' mitra aktif.</p>' : '') +
     (i.catatan ? '<p class="sub">Catatan pengelola: ' + E(i.catatan) + '</p>' : '') + '</div>';
 }
@@ -1279,19 +1285,23 @@ function detail() {
   if (d.terbit) {
     h += ringkas(d.terbit.isi, 'Laporan ' + namaBln(d.periode), '<span class="pill ok">Terbit v' + d.terbit.versi + '</span>');
     h += '<div class="card"><p class="sub" style="margin:0">Diterbitkan ' + E(new Date(d.terbit.waktu).toLocaleString('id-ID')) + '. Sidik jari (SHA-256, terkait ke laporan sebelumnya):</p><div class="hash">' + E(d.terbit.hash) + '</div>' +
-      (d.bagianAnda !== null && d.bagianAnda !== undefined && d.saham ? '<p style="margin:10px 0 0"><b>Bagian laba bersih Anda (' + d.saham + '%):</b> ' + Rp(d.bagianAnda) + ' <span class="sub">(proporsional, bukan jaminan dividen)</span></p>' : '') +
+      (d.bagianAnda !== null && d.bagianAnda !== undefined && d.saham ? '<p style="margin:10px 0 0"><b>Bagian dividen Anda (' + (d.sahamEfektif !== undefined ? d.sahamEfektif : d.saham) + '% efektif' + (d.sahamEfektif !== undefined && d.sahamEfektif !== d.saham ? ' dari ' + d.saham + '% menurut vesting' : '') + '):</b> ' + Rp(d.bagianAnda) + ' <span class="sub">(dibayar bila syarat kas Pasal 4.4 terpenuhi, bukan jaminan)</span></p>' + (d.catatanLama ? '<p class="sub">' + E(d.catatanLama) + '</p>' : '') : '') +
       '<p class="noprint" style="margin:10px 0 0"><button class="btn o" onclick="csv()">Unduh CSV</button></p></div>';
   } else h += '<div class="note">Periode ini belum diterbitkan. Angka di bawah hanya terlihat oleh pengelola.</div>';
   if (d.berjalan) {
     h += ringkas(d.berjalan, 'Angka berjalan (pengelola)', '<span class="pill">belum final</span>');
     if (d.terbit && JSON.stringify(d.terbit.isi.pendapatan) !== JSON.stringify(d.berjalan.pendapatan) + '') { /* perbedaan terlihat dari angka */ }
   }
+  if (d.pembagian && d.pembagian.length) {
+    h += '<div class="card"><h3>Pembagian dividen per pemegang saham</h3><div class="tw"><table><tr><th>Pemegang</th><th>Peran</th><th class="r">Saham</th><th class="r">Hak vesting</th><th class="r">Efektif</th><th class="r">Dividen</th></tr>' + d.pembagian.map(x => '<tr><td>' + E(x.nama || x.email) + '</td><td>' + E(x.peran || '-') + '</td><td class="r">' + x.saham + '%</td><td class="r">' + Math.round(x.hak * 100) + '%</td><td class="r">' + x.efektif + '%</td><td class="r">' + (x.dividen === null ? '-' : Rp(x.dividen)) + '</td></tr>').join('') + '</table></div>' +
+      (d.saldoDividen ? '<p class="sub" style="margin-top:8px">Dividen terutang seluruh laporan terbit: ' + Rp(d.saldoDividen.terutang) + ' · sudah dicatat dibayar: ' + Rp(d.saldoDividen.dibayar) + ' · sisa: <b>' + Rp(d.saldoDividen.sisa) + '</b>. Saham yang belum menjadi hak dicatat atas Pihak Pertama.</p>' : '') + '</div>';
+  }
   box.innerHTML = h;
 }
 function csv() {
   const d = ST.data; if (!d || !d.terbit) return; const i = d.terbit.isi;
   const rows = [['Periode', d.periode], ['Versi', d.terbit.versi], ['Pendapatan individu', i.pendapatan.b2c], ['Pendapatan Paket Sekolah', i.pendapatan.b2b], ['Pendapatan total', i.pendapatan.total], ['Komisi mitra', i.komisiMitra], ['Biaya operasional', i.totalBiayaOperasional]]
-    .concat(Object.keys(i.biayaOperasional || {}).map(k => ['Biaya ' + k, i.biayaOperasional[k]])).concat([['Laba bersih', i.labaBersih], ['Dividen', i.dividen], ['Setoran modal', i.modalMasuk], ['Hash', d.terbit.hash]]);
+    .concat(Object.keys(i.biayaOperasional || {}).map(k => ['Biaya ' + k, i.biayaOperasional[k]])).concat([['Laba bersih versi lama (tanpa poin)', i.labaBersih], ['Laba dapat dibagi', i.labaDapatDibagi === undefined ? '' : i.labaDapatDibagi], ['Dana cadangan', i.danaCadangan === undefined ? '' : i.danaCadangan], ['Dividen dapat dibagi', i.dividenDapatDibagi === undefined ? '' : i.dividenDapatDibagi], ['Dividen dibayarkan', i.dividen], ['Setoran modal', i.modalMasuk], ['Hash', d.terbit.hash]]);
   const t = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'laporan-' + d.periode + '.csv'; a.click();
 }
@@ -1329,11 +1339,11 @@ async function akses() {
   try {
     const j = await api('lapAksesDaftar');
     p.innerHTML = '<div class="card"><h3>Pemegang saham yang boleh melihat</h3><p class="sub">Pengelola ditetapkan pemilik proyek melalui Script Property LAP_PENGELOLA dan tidak dapat diubah dari sini: ' + E(j.pengelola.join(', ') || '-') + '</p>' +
-      (j.akses.length ? '<div class="tw"><table><tr><th>Email</th><th>Nama</th><th class="r">Saham %</th><th>Status</th><th></th></tr>' + j.akses.map(x => '<tr><td>' + E(x.email) + '</td><td>' + E(x.nama) + '</td><td class="r">' + x.saham + '</td><td>' + (x.aktif ? '<span class="pill ok">aktif</span>' : '<span class="pill bad">nonaktif</span>') + '</td><td><button class="btn o" style="padding:4px 8px" onclick="setAkses(\'' + E(x.email) + '\',' + x.saham + ',' + (!x.aktif) + ',\'' + E(x.nama) + '\')">' + (x.aktif ? 'Cabut' : 'Aktifkan') + '</button></td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada pemegang saham.</p>') +
-      '<h3 style="margin-top:14px">Tambah / ubah</h3><div class="g2"><div class="fg"><label>Email Google</label><input id="a-em"></div><div class="fg"><label>Nama</label><input id="a-nm" maxlength="80"></div><div class="fg"><label>Saham (%)</label><input type="number" id="a-sh" min="0" max="100" step="0.01" value="0"></div></div><button class="btn" onclick="setAkses(document.getElementById(\'a-em\').value,+document.getElementById(\'a-sh\').value,true,document.getElementById(\'a-nm\').value)">Simpan</button><div class="msg" id="a-st"></div></div>';
+      (j.akses.length ? '<div class="tw"><table><tr><th>Email</th><th>Nama</th><th>Peran</th><th class="r">Saham %</th><th>Vesting</th><th>Status</th><th></th></tr>' + j.akses.map(x => '<tr><td>' + E(x.email) + '</td><td>' + E(x.nama) + '</td><td>' + E(x.peran || '-') + '</td><td class="r">' + x.saham + '</td><td>' + (x.mulaiVesting ? E(x.mulaiVesting) + ' · ' + x.bulanVesting + ' bln · cliff ' + x.cliffBulan : '-') + '</td><td>' + (x.aktif ? '<span class="pill ok">aktif</span>' : '<span class="pill bad">nonaktif</span>') + '</td><td>' + (ST.peran === 'pengelola' ? '<button class="btn o" style="padding:4px 8px" onclick="setAkses(\'' + E(x.email) + '\',' + x.saham + ',' + (!x.aktif) + ',\'' + E(x.nama) + '\',\'' + E(x.peran || '') + '\',\'' + E(x.mulaiVesting || '') + '\',' + x.bulanVesting + ',' + x.cliffBulan + ')">' + (x.aktif ? 'Cabut' : 'Aktifkan') + '</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="sub">Belum ada pemegang saham.</p>') +
+      (ST.peran !== 'pengelola' ? '<p class="sub">Tampilan baca saja. Perubahan akses dilakukan pengelola.</p></div>' : '<h3 style="margin-top:14px">Tambah / ubah</h3><div class="g2"><div class="fg"><label>Email Google</label><input id="a-em"></div><div class="fg"><label>Nama</label><input id="a-nm" maxlength="80"></div><div class="fg"><label>Saham (%)</label><input type="number" id="a-sh" min="0" max="100" step="0.01" value="0"></div><div class="fg"><label>Peran</label><select id="a-pr"><option value="pendiri">Pendiri / pengembang</option><option value="kerja">Pemegang saham bekerja (vesting)</option><option value="pasif">Pemegang saham pasif</option><option value="komisaris">Komisaris (tanpa honor)</option></select></div><div class="fg"><label>Mulai vesting</label><input type="date" id="a-mv"></div><div class="fg"><label>Bulan vesting</label><input type="number" id="a-bv" min="0" value="36"></div><div class="fg"><label>Cliff (bulan)</label><input type="number" id="a-cl" min="0" value="6"></div></div><button class="btn" onclick="var g=function(i){return document.getElementById(i).value};setAkses(g(\'a-em\'),+g(\'a-sh\'),true,g(\'a-nm\'),g(\'a-pr\'),g(\'a-mv\'),+g(\'a-bv\'),+g(\'a-cl\'))">Simpan</button><div class="msg" id="a-st"></div></div>');
   } catch (e) { p.innerHTML = '<div class="note">' + E(e.message) + '</div>'; }
 }
-async function setAkses(email, saham, aktif, nama) { try { await api('lapAksesSet', { email, saham, aktif, nama }); await akses(); } catch (e) { const s = document.getElementById('a-st'); if (s) { s.className = 'msg err'; s.textContent = '❌ ' + e.message; } else alert(e.message); } }
+async function setAkses(email, saham, aktif, nama, peran, mulaiVesting, bulanVesting, cliffBulan) { try { await api('lapAksesSet', { email, saham, aktif, nama, peran, mulaiVesting, bulanVesting, cliffBulan }); await akses(); } catch (e) { const s = document.getElementById('a-st'); if (s) { s.className = 'msg err'; s.textContent = '❌ ' + e.message; } else alert(e.message); } }
 const MK_ST = ['dikonfirmasi', 'dikerjakan', 'selesai', 'ditolak', 'duplikat'];
 const JN = { bug: 'Kendala', fitur: 'Usulan fitur' };
 async function masukan() {
@@ -1367,7 +1377,7 @@ async function audit() {
   const p = document.getElementById('pane'); p.innerHTML = '<div class="card"><p class="sub">Memeriksa...</p></div>';
   try {
     const v = await api('lapVerifikasi'); let log = null;
-    if (ST.peran === 'pengelola') log = (await api('lapAudit')).log;
+    if (ST.peran === 'pengelola' || ST.peran === 'komisaris') log = (await api('lapAudit')).log;
     p.innerHTML = '<div class="card"><h3>Integritas laporan terbit</h3><p>' + (v.ok ? '<span class="pill ok">Rantai hash utuh</span> ' + v.jumlah + ' laporan terbit saling terkait dan tidak ada yang berubah.' : '<span class="pill bad">PERINGATAN</span> Rantai hash tidak cocok: ada data laporan terbit yang diubah di luar sistem. Hubungi pemilik proyek.') + '</p><div class="hash">Hash terakhir: ' + E(v.hashTerakhir || '-') + '</div></div>' +
       (log ? '<div class="card"><h3>Log akses &amp; perubahan (150 terakhir)</h3><div class="tw"><table><tr><th>Waktu</th><th>Akun</th><th>Aksi</th><th>Detail</th></tr>' + log.map(x => '<tr><td>' + E(new Date(x.waktu).toLocaleString('id-ID')) + '</td><td>' + E(x.email) + '</td><td>' + E(x.aksi) + '</td><td>' + E(x.detail) + '</td></tr>').join('') + '</table></div></div>' : '');
   } catch (e) { p.innerHTML = '<div class="note">' + E(e.message) + '</div>'; }
@@ -1382,21 +1392,27 @@ const KD_TAB_MITRA = ['ringkasan', 'cair', 'mitra', 'hadiah', 'kolab', 'bantuan'
 function kdSet(id, h) { const e = document.getElementById(id); if (e) e.innerHTML = h; }
 function kdMenu() {
   const p = KD.m.peran, M = [];
-  if (p.admin) M.push({ sek: 'Admin', cls: 'adm', it: [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah & percobaan'], ['siaran', 'Siaran notifikasi'], ['jejak', 'Jejak aktivitas admin']] });
+  const ad = [['mitra', 'Mitra & keuangan mitra'], ['masukan', 'Laporan bug & usulan'], ['kodehadiah', 'Kode hadiah & percobaan'], ['siaran', 'Siaran notifikasi'], ['jejak', p.komisaris && !p.staf ? 'Jejak aktivitas admin (baca)' : 'Jejak aktivitas admin']].filter(function (x) { return kdAkses(x[0]); });
+  if (ad.length) M.push({ sek: p.admin ? 'Admin' : (p.pemasaran && p.bendahara ? 'Pemasaran & keuangan' : p.pemasaran ? 'Pemasaran' : p.bendahara ? 'Bendahara' : 'Pusat Kendali'), cls: 'adm', it: ad });
   if (p.pengelola) M.push({ sek: 'Pengelola', cls: 'png', it: [['kelola', 'Kelola laporan & biaya'], ['akses', 'Akses pemegang saham'], ['audit', 'Audit & integritas']] });
+  else if (p.komisaris) M.push({ sek: 'Komisaris', cls: 'phs', it: [['akses', 'Daftar pemegang saham'], ['audit', 'Audit & integritas']] });
   if (p.pemegang) M.push({ sek: 'Laporan keuangan', cls: 'phs', it: [['laporan', 'Laporan terbit']] });
   return M;
 }
 function kdGambarNav() {
   const peran = KD.m.peran;
-  kdSet('kd-peran', (peran.admin ? '<span class="kd-sec"><i class="adm">ADMIN</i></span>' : '') + (peran.pengelola ? '<span class="kd-sec"><i class="png">PENGELOLA</i></span>' : '') + (peran.pemegang && !peran.pengelola ? '<span class="kd-sec"><i class="phs">PEMEGANG SAHAM' + (peran.saham ? ' ' + peran.saham + '%' : '') + '</i></span>' : ''));
+  kdSet('kd-peran', (peran.admin ? '<span class="kd-sec"><i class="adm">ADMIN</i></span>' : '') + (peran.pemasaran ? '<span class="kd-sec"><i class="adm">PEMASARAN</i></span>' : '') + (peran.bendahara ? '<span class="kd-sec"><i class="adm">BENDAHARA</i></span>' : '') + (peran.komisaris ? '<span class="kd-sec"><i class="phs">KOMISARIS</i></span>' : '') + (peran.pengelola ? '<span class="kd-sec"><i class="png">PENGELOLA</i></span>' : '') + (peran.pemegang && !peran.pengelola && !peran.komisaris ? '<span class="kd-sec"><i class="phs">PEMEGANG SAHAM' + (peran.saham ? ' ' + peran.saham + '%' : '') + '</i></span>' : ''));
   kdSet('kd-side', kdMenu().map(function (g) { return '<div class="kd-sec">' + g.sek + ' <i class="' + g.cls + '">' + (g.cls === 'adm' ? 'staf' : g.cls === 'png' ? 'pengelola saja' : 'baca saja') + '</i></div>' + g.it.map(function (x) { return '<button type="button" class="kd-nav" id="kdn-' + x[0] + '" onclick="kdBuka(\'' + x[0] + '\')">' + x[1] + '<span class="kd-n" id="kdc-' + x[0] + '" hidden></span></button>'; }).join(''); }).join(''));
 }
-function kdAkses(h) { const p = KD.m.peran; if (['mitra', 'masukan', 'kodehadiah', 'siaran', 'jejak'].indexOf(h) >= 0) return p.admin; if (['kelola', 'akses', 'audit'].indexOf(h) >= 0) return p.pengelola; if (h === 'laporan') return p.pemegang; return false; }
+function kdBag(p, b) { return p.admin || (p.bagian || []).indexOf(b) >= 0; }
+function kdAkses(h) { const p = KD.m.peran;
+  if (h === 'mitra') return p.admin || ['mitra', 'cair', 'klaim', 'kolab', 'promo', 'bantuan', 'ikat', 'ringkasan'].some(function (b) { return kdBag(p, b); });
+  if (h === 'masukan') return !!p.masukan; if (h === 'kodehadiah') return !!p.kode; if (h === 'siaran') return !!p.siaran; if (h === 'jejak') return !!p.jejak;
+  if (['kelola'].indexOf(h) >= 0) return p.pengelola; if (['akses', 'audit'].indexOf(h) >= 0) return p.pengelola || p.komisaris; if (h === 'laporan') return p.pemegang; return false; }
 async function kdBuka(h, sub) {
   if (!KD.m) return;
   if (MT_TAB_ALIAS[h]) { sub = MT_TAB_ALIAS[h]; h = 'mitra'; }
-  if (!kdAkses(h)) { h = KD.m.peran.admin ? 'mitra' : 'laporan'; }
+  if (!kdAkses(h)) { h = kdMenu().length ? kdMenu()[0].it[0][0] : 'laporan'; }
   KD.sek = h; kdLihatTugas(h === 'masukan' ? 'masukan' : (h === 'mitra' ? 'mitra' : ''));
   document.querySelectorAll('.kd-nav').forEach(function (b) { b.classList.toggle('on', b.id === 'kdn-' + h); });
   ['mt-root', 'kd-lap', 'kd-siaran', 'kd-hadiah', 'kd-jejak'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
@@ -1424,7 +1440,7 @@ async function kdBuka(h, sub) {
 const MT_TAB_ALIAS = { ikat: 'ikat', cair: 'cair', ringkasan: 'ringkasan', kolab: 'kolab', bantuan: 'bantuan', hadiah: 'hadiah', pindah: 'pindah' };
 async function kdLapSiap() {
   const p = KD.m.peran;
-  ST.peran = p.pengelola ? 'pengelola' : (p.pemegang ? 'pemegang' : 'admin'); ST.per = []; ST.kat = [];
+  ST.peran = p.pengelola ? 'pengelola' : (p.komisaris ? 'komisaris' : (p.pemegang ? 'pemegang' : 'admin')); ST.per = []; ST.kat = [];
   if (p.pemegang) {
     try {
       const m = await api('lapMasuk'), d = await api('lapDaftar');
@@ -1513,7 +1529,7 @@ async function kdMulai() {
     kdGambarNav(); document.getElementById('kd-shell').classList.add('on');
     nfMulai(); nfMuat();
     const h = (location.hash || '').replace('#', '').split(':');
-    await kdBuka(h[0] || (KD.m.peran.admin ? 'mitra' : 'laporan'), h[1]);
+    await kdBuka(h[0] || (kdMenu().length ? kdMenu()[0].it[0][0] : 'laporan'), h[1]);
   } catch (e) {
     MH_TOKEN = ''; TOK = ''; try { sessionStorage.removeItem('mh_tok'); } catch (x) {}
     document.getElementById('kd-login').style.display = '';

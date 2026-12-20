@@ -6982,15 +6982,20 @@ async function mtAdminMuat() {
   const root = document.getElementById('mt-root');
   root.innerHTML = '<div class="mt-card"><p class="sub">Memuat panel admin...</p></div>';
   try {
-    const [c, m, pr, kb, bp, rg, ik] = await Promise.all([mtPost('adminCairDaftar'), mtPost('adminMitra'), mtPost('adminPromo'), mtPost('adminKolabDaftar'), mtPost('adminBantuanDaftar'), mtPost('adminRingkasan'), mtPost('adminIkatDaftar')]);
-    MT.adm.cair = c.pencairan; MT.adm.mitra = m.mitra; MT.adm.promo = pr; MT.adm.kolab = kb.kolab; MT.adm.bantuan = bp.bantuan; MT.adm.rg = rg.ringkasan; MT.adm.ikat = ik.permintaan || [];
+    const B = mtBagian(), kosong = Promise.resolve({});
+    const [c, m, pr, kb, bp, rg, ik] = await Promise.all([B('cair') ? mtPost('adminCairDaftar') : kosong, B('mitra') ? mtPost('adminMitra') : kosong, (B('promo') || B('klaim')) ? mtPost('adminPromo') : kosong, B('kolab') ? mtPost('adminKolabDaftar') : kosong, B('bantuan') ? mtPost('adminBantuanDaftar') : kosong, B('ringkasan') ? mtPost('adminRingkasan') : kosong, B('ikat') ? mtPost('adminIkatDaftar') : kosong]);
+    MT.adm.cair = c.pencairan || []; MT.adm.mitra = m.mitra || []; MT.adm.promo = pr.klaim ? pr : null; MT.adm.kolab = kb.kolab || []; MT.adm.bantuan = bp.bantuan || []; MT.adm.rg = rg.ringkasan || null; MT.adm.ikat = ik.permintaan || [];
+    const tb = mtAdminTabBoleh(); if (tb.indexOf(MT.adm.tab) < 0) MT.adm.tab = tb[0] || 'mitra';
   } catch (e) { root.innerHTML = '<div class="mt-card"><p class="sub" style="color:var(--red)">❌ ' + mtE(e.message) + '</p><button class="gh-btn gh-btn-outline" onclick="mtAdminTutup()">Kembali</button></div>'; return; }
   mtAdminGambar();
 }
+function mtBagian() { const p = (window.KD && KD.m && KD.m.peran) ? KD.m.peran : null; return function (b) { return !p || p.admin || (p.bagian || []).indexOf(b) >= 0; }; }
+function mtAdminTabBoleh() { const B = mtBagian(), o = []; if (B('ringkasan')) o.push('ringkasan'); if (B('cair')) o.push('cair'); if (B('mitra')) o.push('mitra'); if (B('promo') || B('klaim')) o.push('hadiah'); if (B('kolab')) o.push('kolab'); if (B('bantuan')) o.push('bantuan'); if (B('ikat')) o.push('ikat'); if (!window.KD || !KD.m || KD.m.peran.admin) o.push('pindah'); return o; }
 function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tabs0 = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tbb = mtAdminTabBoleh(); const tabs = tabs0.filter(t => tbb.indexOf(t[0]) >= 0);
   let isi = '';
   if (A.tab === 'ringkasan') isi = mtAdminRingkasanHtml(A);
   else if (A.tab === 'cair') {
@@ -7632,7 +7637,7 @@ window.nfNavigasiHost = async function (t) {
 (function () { try { const g = new URLSearchParams(location.search).get('go'); if (g && /^[a-z]+$/.test(g)) { let n = 0; const c = setInterval(function () { n++; const ap = document.getElementById('gh-screen-app'); if (ap && ap.style.display !== 'none') { clearInterval(c); ghUiGotoPage(g); } if (n > 60) clearInterval(c); }, 1000); } } catch (e) {} })();
 function ghBukaKendali() { try { ghUiCloseSidebar(); } catch (e) {} window.open(GH_URL_KENDALI, '_blank'); }
 document.addEventListener('nf-muat', function () {
-  const p = NF.peran || {}, ok = !!(p.admin || p.pengelola || p.pemegang), el = document.getElementById('gh-nav-kendali'), n = document.getElementById('gh-nav-kendali-n');
+  const p = NF.peran || {}, ok = !!(p.staf || p.admin || p.pengelola || p.pemegang || p.komisaris), el = document.getElementById('gh-nav-kendali'), n = document.getElementById('gh-nav-kendali-n');
   if (el) el.style.display = ok ? '' : 'none';
   const baru = (NF.items || []).filter(function (i) { return i.virtual && !nfDibaca(i); }).length;
   if (n) { n.textContent = baru || ''; n.hidden = !(ok && baru); }
