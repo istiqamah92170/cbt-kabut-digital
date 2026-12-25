@@ -1101,7 +1101,7 @@ body.gh-free .gh-pill-plan { display:inline-block; }
     <div class="ghp-grid">
       <button class="ghp-tile" onclick="ghpBukaApp('kea')"><span class="ghp-ico ghp-ico-kea"></span><b>Smart Bloom &amp; Topic Analyzer</b><span class="ghp-sub">Klasifikasi topik, level Bloom &amp; kesulitan soal, plus Database Materi Anda.</span></button>
       <button class="ghp-tile" onclick="ghpBukaApp('guruai')"><span class="ghp-ico ghp-ico-guruai"></span><b>GuruAI Builder</b><span class="ghp-sub">Susun perangkat ajar dan konten dengan bantuan AI.</span></button>
-      <button class="ghp-tile" onclick="ghpBukaApp('media')"><span class="ghp-ico ghp-ico-media"></span><b>Media Interaktif</b><span class="ghp-sub">Ubah ATP jadi media belajar interaktif: kuis teracak, studi kasus, mode tamu, ekspor soal CBT. Premium: 16 tema ceria 5 warna + ornamen, tautan kustom terbaca Google, tautkan siswa dari Sheet luar, materi bersama antar guru, nilai refleksi otomatis, izin ulang massal. Gratis 1 kelas; 3, 6, atau tanpa batas sesuai paket.</span></button>
+      <button class="ghp-tile" onclick="ghpBukaApp('media')"><span class="ghp-ico ghp-ico-media"></span><b>Media Interaktif</b><span class="ghp-sub">Ubah ATP jadi media belajar interaktif: kuis teracak, studi kasus, mode tamu, ekspor soal CBT. Premium: tanpa batas pertemuan terbit, gambar ilustrasi, 16 tema + ornamen, logo pribadi, kartu pilar dan petunjuk yang bisa diubah, tautan kustom terbaca Google, tautkan siswa dari Sheet luar, materi bersama antar guru, nilai refleksi otomatis, izin ulang massal, mode pelatihan, tanpa watermark. Gratis 1 kelas; 3, 6, atau tanpa batas sesuai paket.</span></button>
     </div>
     <p class="gh-hint" id="gh-premium-paketlink" style="display:none;text-align:center;margin-top:18px;">Butuh fitur lengkap? <a href="#" onclick="ghUiGotoPage('langganan');return false;" style="color:var(--blue-main);font-weight:600;">Lihat paket premium</a></p>
   </div>
@@ -6752,7 +6752,7 @@ async function mtPost(aksi, extra) {
   const c = mtCfg(), a = c.auth();
   if (!a) throw new Error('Belum masuk. Masuk dengan akun Google Anda dahulu.');
   const body = JSON.stringify(Object.assign({ action: aksi }, a, extra || {}));
-  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
+  const baca = ['mitraDashboard', 'adminRingkasan', 'adminCairDaftar', 'adminMitra', 'adminAkun', 'adminPromo', 'adminKolabDaftar', 'adminBantuanDaftar', 'adminIkatDaftar', 'masukanSaya', 'hadiahSaya', 'notifSaya', 'pembimbingSaya'].indexOf(aksi) >= 0;
   /* Apps Script kadang lambat di permintaan pertama (cold start) atau terputus: permintaan BACA dicoba ulang otomatis sampai 3 kali dengan batas waktu 25 detik. Aksi yang mengubah data tidak diulang. */
   let t = '', salah = null;
   for (let i = 0; i < (baca ? 3 : 1); i++) {
@@ -6990,11 +6990,45 @@ async function mtAdminMuat() {
   mtAdminGambar();
 }
 function mtBagian() { const p = (window.KD && KD.m && KD.m.peran) ? KD.m.peran : null; return function (b) { return !p || p.admin || (p.bagian || []).indexOf(b) >= 0; }; }
-function mtAdminTabBoleh() { const B = mtBagian(), o = []; if (B('ringkasan')) o.push('ringkasan'); if (B('cair')) o.push('cair'); if (B('mitra')) o.push('mitra'); if (B('promo') || B('klaim')) o.push('hadiah'); if (B('kolab')) o.push('kolab'); if (B('bantuan')) o.push('bantuan'); if (B('ikat')) o.push('ikat'); if (!window.KD || !KD.m || KD.m.peran.admin) o.push('pindah'); return o; }
-function mtAdminTab(t) { MT.adm.tab = t; mtAdminGambar(); }
+function mtAdminTabBoleh() { const B = mtBagian(), o = []; if (B('ringkasan')) o.push('ringkasan'); if (B('cair')) o.push('cair'); if (B('mitra')) o.push('mitra'); if (B('promo') || B('klaim')) o.push('hadiah'); if (B('kolab')) o.push('kolab'); if (B('bantuan')) o.push('bantuan'); if (B('ikat')) o.push('ikat'); if (B('akun')) o.push('akun'); if (!window.KD || !KD.m || KD.m.peran.admin) o.push('pindah'); return o; }
+async function mtAdminTab(t) {
+  MT.adm.tab = t;
+  if (t === 'akun' && !MT.adm.akun) { document.getElementById('mt-root').innerHTML = '<div class="mt-card"><p class="sub">Memuat daftar akun...</p></div>'; try { const r = await mtPost('adminAkun'); MT.adm.akun = r.akun || []; MT.adm.akunTotal = r.total || 0; } catch (e) { mtToast('❌ ' + e.message); MT.adm.tab = 'ringkasan'; } }
+  mtAdminGambar();
+}
+const AK = { q: '', jenis: 'semua', aktif: 'semua' };
+function akHari(a) { if (!a.terakhir) return 1e9; return (Date.now() - new Date(a.terakhir).getTime()) / 86400000; }
+function akSaring() {
+  const q = AK.q.toLowerCase().trim();
+  return (MT.adm.akun || []).filter(a => {
+    if (q && (a.email + ' ' + a.nama + ' ' + a.sekolah + ' ' + a.kodeMitra).toLowerCase().indexOf(q) < 0) return false;
+    if (AK.jenis === 'premium' && !a.premium) return false;
+    if (AK.jenis === 'gratis' && a.premium) return false;
+    if (AK.jenis === 'mitra' && !a.mitra) return false;
+    if (AK.jenis === 'biasa' && (a.mitra || a.terikatKe)) return false;
+    if (AK.jenis === 'terikat' && !a.terikatKe) return false;
+    const d = akHari(a);
+    if (AK.aktif === '7' && d > 7) return false;
+    if (AK.aktif === '30' && d > 30) return false;
+    if (AK.aktif === 'tidak30' && d <= 30) return false;
+    if (AK.aktif === 'tidak90' && d <= 90) return false;
+    return true;
+  });
+}
+function akSet(k, v) { AK[k] = v; akGambar(); }
+function akGambar() {
+  const L = akSaring(), el = document.getElementById('ak-isi'); if (!el) return;
+  el.innerHTML = '<p class="sub">' + L.length + ' dari ' + (MT.adm.akun || []).length + ' akun.</p>' + (L.length ? '<div class="mt-tbl-wrap"><table class="mt-tbl"><tr><th>Akun</th><th>Paket</th><th>Mitra</th><th>Terikat ke</th><th class="r">Perangkat</th><th>Pertama</th><th>Terakhir aktif</th></tr>' + L.slice(0, 500).map(a => '<tr><td><b>' + mtE(a.nama || a.email) + '</b><div class="sub" style="margin:0">' + (a.nama ? mtE(a.email) : '') + (a.sekolah ? '<br>' + mtE(a.sekolah) : '') + '</div></td><td>' + (a.premium ? 'Premium' + (a.masa ? '<div class="sub" style="margin:0">s.d. ' + mtE(a.masa) + '</div>' : '') : 'Gratis') + '</td><td>' + (a.mitra ? mtE(a.mitra) + (a.kodeMitra ? '<div class="sub" style="margin:0">' + mtE(a.kodeMitra) + '</div>' : '') : '-') + '</td><td>' + mtE(a.terikatKe || '-') + '</td><td class="r">' + a.perangkat + '</td><td>' + (a.pertama ? mtTgl(a.pertama) : '-') + '</td><td>' + (a.terakhir ? mtTgl(a.terakhir) + '<div class="sub" style="margin:0">' + Math.floor(akHari(a)) + ' hari lalu</div>' : '-') + '</td></tr>').join('') + '</table></div>' + (L.length > 500 ? '<p class="sub">Menampilkan 500 teratas; persempit dengan filter atau pencarian.</p>' : '') : '<p class="sub">Tidak ada akun yang cocok.</p>');
+}
+function akCsv() {
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const L = [['Email', 'Nama', 'Sekolah', 'Paket', 'Berlaku sampai', 'Mitra', 'Kode mitra', 'Terikat ke', 'Perangkat', 'Pertama', 'Terakhir aktif'].map(q).join(',')];
+  akSaring().forEach(a => L.push([a.email, a.nama, a.sekolah, a.premium ? 'Premium' : 'Gratis', a.masa, a.mitra, a.kodeMitra, a.terikatKe, a.perangkat, a.pertama, a.terakhir].map(q).join(',')));
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob(['\ufeff' + L.join('\n')], { type: 'text/csv' })); l.download = 'akun-guru-hub.csv'; l.click();
+}
 function mtAdminGambar() {
   const A = MT.adm, root = document.getElementById('mt-root');
-  const tabs0 = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['pindah', 'Pindah mitra']];
+  const tabs0 = [['ringkasan', '📊 Ringkasan'], ['cair', 'Pencairan' + (A.cair.filter(c => c.status === 'diajukan').length ? ' (' + A.cair.filter(c => c.status === 'diajukan').length + ')' : '')], ['mitra', 'Mitra'], ['hadiah', 'Hadiah' + (A.promo && A.promo.klaim.filter(k => k.status === 'diajukan').length ? ' (' + A.promo.klaim.filter(k => k.status === 'diajukan').length + ')' : '')], ['kolab', 'Kolaborasi'], ['bantuan', 'Bantuan' + (A.bantuan.filter(b => b.status === 'baru').length ? ' (' + A.bantuan.filter(b => b.status === 'baru').length + ')' : '')], ['ikat', 'Ikat khusus' + ((A.ikat || []).filter(x => x.status === 'diajukan').length ? ' (' + A.ikat.filter(x => x.status === 'diajukan').length + ')' : '')], ['akun', 'Akun'], ['pindah', 'Pindah mitra']];
   const tbb = mtAdminTabBoleh(); const tabs = tabs0.filter(t => tbb.indexOf(t[0]) >= 0);
   let isi = '';
   if (A.tab === 'ringkasan') isi = mtAdminRingkasanHtml(A);
@@ -7062,6 +7096,11 @@ function mtAdminLain(A) {
       '<div class="gh-fg gh-span"><label>Anggota, satu per baris: KodeMitra | persen | * untuk Koordinator Utama</label><textarea id="kb-ang" rows="4" style="width:100%;box-sizing:border-box" placeholder="GURU-AAAAA | 60 | *&#10;GURU-BBBBB | 40"></textarea></div></div><button class="gh-btn gh-btn-primary" onclick="mtKolabBuat()">Buat kode</button><div class="gh-status-msg" id="kb-st"></div></div>';
     const l = A.kolab.length ? A.kolab.map((k, i) => '<div class="mt-adm-item"><div class="hd"><b>' + mtE(k.kode) + ' · ' + mtE(k.nama) + '</b><span class="mt-pill ' + (k.aktif ? 'aktif' : 'diblokir') + '">' + (k.aktif ? 'aktif' : 'nonaktif') + '</span></div><div class="sub" style="margin:0 0 8px">' + k.anggota.map(x => mtE(x.nama) + ' (' + mtE(x.kode) + ') ' + x.persen + '%' + (x.koordinator ? ' ★' : '')).join(' · ') + '</div><button class="gh-btn gh-btn-outline" onclick="mtKolabMatikan(' + i + ')">' + (k.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>').join('') : '<p class="sub">Belum ada kode kolaborasi.</p>';
     return f + l;
+  }
+  if (t === 'akun') {
+    const op = (v, l, c) => '<option value="' + v + '"' + (c === v ? ' selected' : '') + '>' + l + '</option>';
+    setTimeout(akGambar, 0);
+    return '<p class="sub">Semua akun yang pernah terhubung ke Guru Hub. "Terakhir aktif" diambil dari aktivitas perangkat terakhir akun itu.</p><div class="gh-form-grid g2"><div class="gh-fg"><label>Cari</label><input type="text" value="' + mtE(AK.q) + '" placeholder="Email, nama, sekolah, atau kode mitra" oninput="AK.q=this.value;akGambar()"></div><div class="gh-fg"><label>Jenis akun</label><select onchange="akSet(\'jenis\',this.value)">' + op('semua', 'Semua', AK.jenis) + op('biasa', 'Pengguna biasa (bukan mitra, tidak terikat mitra)', AK.jenis) + op('premium', 'Premium aktif', AK.jenis) + op('gratis', 'Gratis', AK.jenis) + op('mitra', 'Mitra', AK.jenis) + op('terikat', 'Terikat ke mitra', AK.jenis) + '</select></div><div class="gh-fg"><label>Keaktifan (login terakhir)</label><select onchange="akSet(\'aktif\',this.value)">' + op('semua', 'Semua', AK.aktif) + op('7', 'Aktif 7 hari terakhir', AK.aktif) + op('30', 'Aktif 30 hari terakhir', AK.aktif) + op('tidak30', 'Tidak aktif lebih dari 30 hari', AK.aktif) + op('tidak90', 'Tidak aktif lebih dari 90 hari', AK.aktif) + '</select></div><div class="gh-fg"><label>&nbsp;</label><button class="gh-btn gh-btn-outline" onclick="akCsv()">Unduh CSV (sesuai filter)</button></div></div><div id="ak-isi"></div>';
   }
   if (t === 'ikat') {
     const L = A.ikat || [];
