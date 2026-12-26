@@ -302,6 +302,10 @@ MJF();</script>
     <label class="m">Alamat kustom (huruf kecil, angka, strip; 3-30 karakter)<input id="al_a" placeholder="contoh: ipa-8a-mtsn1" maxlength="30"></label>
     <button class="btn" onclick="aSimpan()">Simpan alamat</button> <button class="btn o" onclick="aSalin()">Salin tautan siswa</button>
     <div id="al_u" class="m" style="word-break:break-all;margin-top:8px"></div>
+    <hr style="border:0;border-top:1px solid var(--b)"><b>Gambar pratinjau tautan</b>
+    <p class="m">Saat tautan dibagikan di WhatsApp atau Telegram, tampil kartu bergambar seperti kartu depan kelas. Buat ulang jika judul, warna, atau alamat tautan berubah.</p>
+    <canvas id="og_c" width="1200" height="630" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:6px 0"></canvas>
+    <button class="btn" onclick="ogBuat()">Buat dan aktifkan pratinjau</button>
     <hr style="border:0;border-top:1px solid var(--b)">
     <label class="m"><input type="checkbox" id="p_publik"> Izinkan mesin pencari (Google) membaca halaman depan kelas ini</label>
     <textarea id="p_deskripsi" maxlength="300" placeholder="Deskripsi singkat untuk hasil pencarian Google (maks 300 huruf). Jangan tulis data siswa."></textarea>
@@ -482,7 +486,7 @@ MJF();</script>
 var MODE='guru',EDISI='premium',FIT={},$=function(i){return document.getElementById(i)};
 var NL=0;
 function lod(d){NL=Math.max(0,NL+d);var e=$('lo');if(e)e.classList.toggle('hide',NL<=0)}
-var API='https://script.google.com/macros/s/AKfycbx4yPx6LtdCQYqmj9Qi_ULWEjZJ4Ir2sk0D8fBdSh9VXdM7UFfmEpAJZDjbTkObCbBk3g/exec',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
+var API='GANTI_URL_API_MEDIA',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
 function run(fn){var a=[].slice.call(arguments,1),q=fn!='cariNama'&&fn!='siswaLanggar'&&!/^akunDb(Baca|Rencana|Susun|Rekap)/.test(fn);if(q)lod(1);var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},/^akunDb/.test(fn)?170000:60000):0,ab=false;return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a,t:MT,tiket:TK}),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(o){clearTimeout(tm);if(q)lod(-1);if(!o.ok)throw new Error(o.msg||'Gagal.');return o.v},function(e){clearTimeout(tm);if(q)lod(-1);throw new Error(e&&e.name=='AbortError'?'Waktu habis (timeout) saat menghubungi server.':(e instanceof Error&&e.message&&!/fetch|network|Failed|json|JSON|Unexpected/i.test(e.message)?e.message:'Tidak bisa terhubung ke server.'))})}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function T(s){$('msg').textContent=s||''}
@@ -1365,6 +1369,15 @@ function temaIsi(){var lama=EDISI=='premium'&&!('tema' in FIT),A=typeof ACC!='un
 function tSimpan(){var o=tCur();if(o.ornamen_ikon.length>48000){T('Ornamen terlalu besar. Kecilkan atau kurangi foto.');return}o.tema=TID;o.publik=$('p_publik').checked?'ya':'tidak';o.deskripsi=$('p_deskripsi').value;run('guruSimpanPengaturan',K,o).then(function(){Object.assign(CFG,o);tema(CFG);T('Tema dan pengaturan pencarian tersimpan.')}).catch(er)}
 function aUrl(){var A=typeof ACC!='undefined'&&ACC?ACC:null;if(!A)return'';var a=($('al_a').value||'').trim().toLowerCase(),u=(A.urlSiswa||'')+(a?'?m='+a:'?t='+MT);$('al_u').textContent='Tautan siswa: '+u;return u}
 function aSimpan(){var a=($('al_a').value||'').trim().toLowerCase();run('guruAturAlias',K,a).then(function(r){var A=typeof ACC!='undefined'&&ACC;if(A){var m=A.media.filter(function(x){return x.t==MT})[0];if(m)m.alias=r.alias}aUrl();T(r.alias?'Alamat tersimpan. Bagikan tautan baru ke siswa.':'Alamat kustom dihapus; tautan acak dipakai.')}).catch(er)}
+function ogBuat(){var c=$('og_c'),x=c.getContext('2d'),W=1200,H=630,a=(CFG&&CFG.warna)||'#2563EB',b=(CFG&&CFG.warna2)||'#1E3A8A';var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.arc(W-60,H+40,300,0,7);x.fill();x.beginPath();x.arc(W-380,-60,170,0,7);x.fill();
+ function fin(logo){var L=70;if(logo){var r=Math.min(150/logo.width,150/logo.height),w=logo.width*r,h=logo.height*r;x.fillStyle='#fff';x.beginPath();x.arc(L+75,L+75,82,0,7);x.fill();x.drawImage(logo,L+75-w/2,L+75-h/2,w,h)}
+  var f='-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.font='600 30px '+f;x.fillText('MEDIA PEMBELAJARAN INTERAKTIF',L,logo?300:210);
+  var t=String((CFG&&CFG.judul)||'Media Pembelajaran'),ln=[],cur='';x.font='800 64px '+f;t.split(/\s+/).forEach(function(k){var u=cur?cur+' '+k:k;if(x.measureText(u).width>W-2*L&&cur){ln.push(cur);cur=k}else cur=u});if(cur)ln.push(cur);ln=ln.slice(0,3);x.fillStyle='#fff';var y=(logo?375:285);ln.forEach(function(s,i){x.fillText(s+(i==2&&ln.length==3&&t.length>60?'':''),L,y+i*74)});
+  var sb=[(CFG&&CFG.mapel)||'',(CFG&&CFG.kelas_nama)||''].filter(Boolean).join('  \u00b7  ');if(sb){x.font='500 36px '+f;x.fillStyle='rgba(255,255,255,.92)';x.fillText(sb,L,y+ln.length*74+14)}
+  x.font='500 26px '+f;x.fillStyle='rgba(255,255,255,.75)';x.fillText('cbtkabutdigital.com',L,H-48);
+  var u=c.toDataURL('image/jpeg',.85);T('Mengirim pratinjau...');run('guruSimpanOg',K,u).then(function(){T('Pratinjau aktif. Tautan baru yang dibagikan akan tampil bergambar (WhatsApp menyimpan pratinjau lama beberapa hari).')}).catch(er)}
+ var lg=(CFG&&/^data:image\/(png|jpeg);base64,/.test(CFG.logo_app||''))?CFG.logo_app:((document.querySelector('#hd .lg img')||{}).dataset||{}).d||((document.querySelector('#hd .lg img')||{}).src||'');
+ if(!lg)return fin(null);var im=new Image();im.onload=function(){fin(im)};im.onerror=function(){fin(null)};im.src=lg}
 function aSalin(){var u=aUrl();salinTeks(u,function(o){T(o?'Tautan siswa disalin.':'Salin manual: '+u)})}
 var NDB=null;
 function ndbMuat(){var b=$('ndb_b');if(!b||!K)return;run('guruNamaDb',K).then(function(r){NDB=r;ndbGambar()}).catch(function(e){b.textContent='Tidak dapat membaca database: '+(e&&e.message||e)})}
