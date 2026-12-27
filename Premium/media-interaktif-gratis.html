@@ -297,6 +297,12 @@ MJF();</script>
       <p class="m">Ubah media ini menjadi kelas pelatihan. Alur hari dibaca otomatis dari dokumen Anda (Word, PDF, atau teks); tidak ada materi pelatihan bawaan. Mode tamu dimatikan dan PIN diwajibkan saat mode aktif. Pengaturan pelatihan punya tombol simpan sendiri di dalamnya.</p>
       <div id="pelb" class="m" style="margin-top:8px">Membuka...</div></details>
     <button class="btn" onclick="gPeng()">Simpan pengaturan utama</button>
+  <details id="c9" class="pdet"><summary><b>Unduh Isi Media</b></summary>
+    <p class="m">Kumpulkan seluruh isi pertemuan (tujuan, materi, glosarium) menjadi satu dokumen, misalnya sebagai bahan konten untuk tim pemasaran atau arsip. Soal dan kunci kuis tidak ikut. Dokumen Word dapat dibuka di Word dan Google Dokumen.</p>
+    <label class="m"><input type="checkbox" id="ex_draf"> Sertakan pertemuan yang belum terbit</label>
+    <button class="btn" onclick="ekspSemua('doc')">Unduh dokumen Word</button> <button class="btn o" onclick="ekspSemua('pdf')">Simpan sebagai PDF</button>
+    <div id="ex_s" class="m"></div>
+  </details>
   <div id="c8k" class="hide"></div><details id="c8" class="pdet"><summary><b>Alamat Tautan Siswa</b> <span class="chip" style="background:#d97706;color:#fff">PREMIUM</span></summary>
     <p class="m">Ganti tautan acak dengan alamat yang mudah diingat, misalnya <b>?m=ipa-8a</b>. Tautan lama (kode acak) tetap berlaku, jadi siswa yang sudah menyimpan tautan tidak terputus.</p>
     <label class="m">Alamat kustom (huruf kecil, angka, strip; 3-30 karakter)<input id="al_a" placeholder="contoh: ipa-8a-mtsn1" maxlength="30"></label>
@@ -486,7 +492,7 @@ MJF();</script>
 var MODE='guru',EDISI='gratis',FIT={},$=function(i){return document.getElementById(i)};
 var NL=0;
 function lod(d){NL=Math.max(0,NL+d);var e=$('lo');if(e)e.classList.toggle('hide',NL<=0)}
-var API='https://script.google.com/macros/s/AKfycbx4yPx6LtdCQYqmj9Qi_ULWEjZJ4Ir2sk0D8fBdSh9VXdM7UFfmEpAJZDjbTkObCbBk3g/exec',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
+var API='GANTI_URL_API_MEDIA',MT='',TK='';try{TK=sessionStorage.getItem('ghp_tiket_media')||''}catch(x){}
 function run(fn){var a=[].slice.call(arguments,1),q=fn!='cariNama'&&fn!='siswaLanggar'&&!/^akunDb(Baca|Rencana|Susun|Rekap)/.test(fn);if(q)lod(1);var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},/^akunDb/.test(fn)?170000:60000):0,ab=false;return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a,t:MT,tiket:TK}),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(o){clearTimeout(tm);if(q)lod(-1);if(!o.ok)throw new Error(o.msg||'Gagal.');return o.v},function(e){clearTimeout(tm);if(q)lod(-1);throw new Error(e&&e.name=='AbortError'?'Waktu habis (timeout) saat menghubungi server.':(e instanceof Error&&e.message&&!/fetch|network|Failed|json|JSON|Unexpected/i.test(e.message)?e.message:'Tidak bisa terhubung ke server.'))})}
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function T(s){$('msg').textContent=s||''}
@@ -2486,6 +2492,20 @@ function ctCetak(jenis){run('guruAmbil',K,NO).then(function(o){if(!o){T('Belum a
   var t0=Date.now();(function tunggu(){var im=[].slice.call(w.document.images||[]),sisa=im.filter(function(x){return!x.complete}).length;if(sisa&&Date.now()-t0<8000)return setTimeout(tunggu,200);try{w.focus();w.print()}catch(e){T('Cetak gagal: '+e.message)}setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},60000)})()}
  if(jenis!='kuis')return cetak(ctMateri(o,ctG()));
  return run('guruAmbilKuisGame',K,NO).catch(function(){return null}).then(function(g){if(g&&g.kode)o.kuisgame=g;if(!KG(o))return cetak(ctKuis(o));return ctParse(o.kuisgame.kode).then(function(S){cetak(Array.isArray(S)&&S.length?ctKuisHtml({judul:o.kuisgame.judul||o.judul},S):'')}).catch(function(e){T('Soal kuis game tidak terbaca: '+e.message)})}).catch(function(){cetak(ctKuis(o))})}).catch(er)}
+var EXPCSS='body{font:11pt/1.5 Calibri,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0 0 6pt}h2.pt{font-size:16pt;color:#0f766e;border-bottom:1.5pt solid #0f766e;padding-bottom:3pt;margin:0 0 8pt}h3{font-size:12.5pt;margin:12pt 0 4pt;color:#1e293b}p{margin:0 0 6pt}ul,ol{margin:0 0 6pt 18pt;padding:0}li{margin:0 0 3pt}table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}th,td{border:.5pt solid #94a3b8;padding:3pt 5pt;vertical-align:top;font-size:10pt}th{background:#e2e8f0}.k{margin:0 0 8pt}.pb{page-break-before:always}.g,.fai{display:none}.o{margin:0 0 3pt}.sampul{font-size:11pt;color:#475569;margin:0 0 14pt}';
+function ekspSemua(mode){var st=$('ex_s'),dr=$('ex_draf')&&$('ex_draf').checked,ls=D.filter(function(x){return dr||x.status=='terbit'}).sort(function(a,b){return a.no-b.no});
+ if(!ls.length){st.textContent=dr?'Belum ada pertemuan.':'Belum ada pertemuan yang terbit. Centang "Sertakan pertemuan yang belum terbit" untuk memasukkan draf.';return}
+ var h='',n=0,ada=0,jd=CFG.judul||'Media Pembelajaran';
+ function lanjut(i){if(i>=ls.length){if(!ada){st.textContent='Pertemuan yang dipilih belum punya isi.';return}return selesai()}
+  st.textContent='Mengambil pertemuan '+(i+1)+' dari '+ls.length+'...';
+  return run('guruAmbil',K,ls[i].no).catch(function(){return null}).then(function(o){if(o){ada++;h+='<div'+(ada>1?' class="pb"':'')+'><h2 class="pt">Pertemuan '+E(ls[i].no)+'</h2>'+ctMateri(o,false)+'</div>'}return lanjut(i+1)})}
+ function selesai(){var cov='<h1>'+E(jd)+'</h1><p class="sampul">'+[CFG.mapel,CFG.jenjang&&('Jenjang '+CFG.jenjang),CFG.kelas&&('Kelas '+CFG.kelas),CFG.sekolah].filter(Boolean).map(E).join(' | ')+'<br>'+ada+' pertemuan | Diunduh '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'</p>',
+  d='<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+E(jd)+'</title><style>'+EXPCSS+(mode=='pdf'?'@page{size:A4;margin:16mm}':'')+'</style></head><body>'+cov+ctIkon(h,false)+'</body></html>',
+  nm=String(jd).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'Media';
+  if(mode=='doc'){var bl=new Blob(['\ufeff',d],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='Isi_'+nm+'.doc';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);st.textContent='Selesai: '+ada+' pertemuan diunduh.';return}
+  var f=document.createElement('iframe');f.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';document.body.appendChild(f);var w=f.contentWindow;w.document.open();w.document.write(d);w.document.close();
+  setTimeout(function(){try{w.focus();w.print();st.textContent='Pilih "Simpan sebagai PDF" pada jendela cetak.'}catch(e){st.textContent='Cetak gagal: '+e.message}setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},60000)},400)}
+ lanjut(0)}
 function gTerbit(){var d=D.filter(function(x){return x.no==NO})[0],on=d.status!='terbit',t=hariIni(),jd=d.tanggal;
  var p=(on&&!jd)?run('guruAtur',K,NO,'tanggal',t):Promise.resolve();
  p.then(function(){return run('guruAtur',K,NO,'status',on?'terbit':'draft')}).then(function(x){D=x;gDaftar();gPilih(NO);T(on?((jd&&jd>t)?'Diterbitkan, terjadwal dibuka '+jd+'.':'Diterbitkan dan terbuka untuk siswa.'):'Ditarik dari siswa.')}).catch(er)}
