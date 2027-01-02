@@ -2452,7 +2452,7 @@ function pkbPasang(){var tg=[];PKB.forEach(function(x,i){var v=$('pkb_s'+i).valu
  var h=[],j=0;$('pkb_p').disabled=true;
  function lanjut(){if(j>=tg.length){$('pkb_p').disabled=false;$('pkb_h').innerHTML=h.join('');gDaftar();T('');return}
   var z=tg[j++],p=D.filter(function(q){return String(q.no)==z.no})[0];T('Memasang '+j+' dari '+tg.length+'...');
-  run('guruSimpanJson',K,z.no,JSON.stringify(z.m),!!(p&&p.status=='terbit')).then(function(r){
+  (z.m&&Array.isArray(z.m.kuis)&&z.m.kuis.length?Promise.resolve(null):run('guruAmbil',K,z.no).catch(function(){return null})).then(function(o0){if(o0&&Array.isArray(o0.kuis)&&o0.kuis.length&&z.m&&!(Array.isArray(z.m.kuis)&&z.m.kuis.length))z.m.kuis=o0.kuis;return run('guruSimpanJson',K,z.no,JSON.stringify(z.m),!!(p&&p.status=='terbit'))}).then(function(r){
    if(r.ok){D=r.daftar;h.push('<p class="ok">'+E(LB(p))+': tersimpan'+(r.arsip?' ('+r.arsip+' baris nilai lama dipindah ke Arsip)':'')+'.</p>')}
    else h.push('<p class="no"><b>'+E(LB(p))+' gagal:</b> '+r.errors.map(E).join('; ')+'</p>');lanjut()}).catch(function(e){h.push('<p class="no">'+E(LB(p))+' gagal: '+E(e&&e.message||e)+'</p>');lanjut()})}
  lanjut()}
